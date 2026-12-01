@@ -27,6 +27,12 @@
     .preview-tab { border: 0; border-radius: 8px; background: transparent; color: #aaa2bc; font: 600 11px -apple-system, sans-serif; min-width:0; min-height: 42px; }
     .preview-tab[aria-current="page"] { color: #ff479f; background: #361129; box-shadow: inset 0 2px #ff479f; }
 
+    .pinkman-home-warning{position:absolute;left:10px;right:10px;bottom:80px;height:91px;z-index:12;display:flex;flex-direction:column;justify-content:center;padding:8px 12px;border:1px solid #ff479f;border-radius:12px;background:#180b1b;color:#ffe2f1;font:600 12px/1.45 -apple-system,BlinkMacSystemFont,sans-serif;text-align:center;box-shadow:0 0 14px #ff2e9322}
+    .pinkman-home-warning[hidden]{display:none!important}
+    .pinkman-home-warning strong{color:#ff79bd;font-size:14px;letter-spacing:.04em}
+    .pinkman-home-warning b{color:#fff;font-size:12px}
+    .phone-frame #frame-home{bottom:177px;height:calc(100% - 177px)}
+    @media(max-height:600px){.pinkman-home-warning{height:80px;font-size:11px;padding:5px 8px}.pinkman-home-warning strong{font-size:12px}.pinkman-home-warning b{font-size:11px}.phone-frame #frame-home{bottom:166px;height:calc(100% - 166px)}}
   </style>
 </head>
 <body>
@@ -37,6 +43,7 @@
       <iframe id="frame-meet" class="screen-frame" title="③ 出会う"></iframe>
       <iframe id="frame-log" class="screen-frame" title="④ 記録"></iframe>
       <iframe id="frame-settings" class="screen-frame" title="⑤ 設定"></iframe>
+      <aside id="pinkman-home-warning" class="pinkman-home-warning" aria-label="ピンクマン道案内の注意事項"><strong>⚠️ ピンクマン道案内</strong><span>たまに右足ストライキする為</span><span>あてになりません</span><b>出来ればOFFがおススメです！</b></aside>
       <nav class="preview-nav" aria-label="5画面切替"><button class="preview-tab" data-tab="home" aria-current="page">ホーム</button><button class="preview-tab" data-tab="map">マップ</button><button class="preview-tab" data-tab="meet">出会う</button><button class="preview-tab" data-tab="log">記録</button><button class="preview-tab" data-tab="settings">設定</button></nav>
     </div>
   </div>
@@ -68,6 +75,7 @@
       function switchTab(tab) {
         if (TAB_KEYS.indexOf(tab) === -1) return;
         currentTab = tab;
+        document.getElementById('pinkman-home-warning').hidden = tab !== 'home';
         document.querySelectorAll('.preview-tab').forEach(function (button) {
           if (button.dataset.tab === tab) button.setAttribute('aria-current', 'page');
           else button.removeAttribute('aria-current');

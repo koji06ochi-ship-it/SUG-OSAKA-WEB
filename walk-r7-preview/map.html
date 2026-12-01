@@ -3310,7 +3310,17 @@ async function mount(p,host){
  stopPlayback();const epoch=renderEpoch;
  const prior=host.querySelector('.sug-spot-media');if(prior)prior.remove();
  const area=el('section');area.className='sug-spot-media';const list=el('div');const msg=el('small');msg.setAttribute('role','status');
- area.append(button('ピンクマンの観光解説',()=>{document.getElementById('modal-backdrop')?.classList.remove('open','fullscreen');stopPlayback();const b=document.getElementById('btn-pinkman-guide');b?.click();document.getElementById('pm-status').textContent='選択スポット：'+name+'。該当カテゴリー・条件を選んで再生してください。'}),list);
+ 
+ const catalog={"大阪城":{"p":"天下統一した秀吉の城や。ワシも天下取ろ思てんけど、まず町内会のじゃんけんで負けたわ。","o":"規模が小さすぎます。現在の天守閣は歴史博物館として公開されています。","f":"豊臣秀吉の築城から徳川期の再築を経た城跡。現在の天守閣では大阪城の歴史を学べます。","u":"https://www.osakacastle.net/"},"大阪茶会":{"p":"抹茶で心を落ち着かせるで。さっきからワシの心だけ泡立ってるけどな。","o":"抹茶と和菓子を楽しめるカフェです。落ち着いて味わってください。","f":"日本のお茶と焼き物を紹介するカフェ。挽きたての緑茶や和菓子を楽しめます。","u":"https://www.osakachakai.jp/"},"造幣局":{"p":"お金作るところや！ ワシの財布も製造ラインに入れてくれへん？","o":"個人の財布は製造対象外です。造幣博物館では貨幣などの資料を見学できます。","f":"貨幣の製造や歴史に関わる施設。見学や桜の通り抜けの詳細は公式情報を確認してください。","u":"https://www.mint.go.jp/"},"川の駅はちけんや":{"p":"川の駅やから電車待ってたんやけど、ホームに水しかあらへん！","o":"船の発着など水辺の観光拠点です。電車は天満橋駅を利用してください。","f":"天満橋近くの大川沿いにある水辺の施設。","u":"https://www.pref.osaka.lg.jp/shisetsu/o130110/shisetsu_000114.html"},"大阪市中央公会堂":{"p":"立派な建物やな。ワシの漫才の独演会、ここで開催したらどうや？","o":"まず会場の利用条件と予約を確認してください。","f":"中之島の歴史的な建築物。見学や催しの詳細は公式サイトへ。","u":"https://osaka-chuokokaido.com/"},"S.u.G大阪":{"p":"使える身体を作る場所や！ ワシは口だけ先に仕上がってもうた。","o":"身体のトレーニングも忘れないでください。","f":"ストレッチとトレーニングの拠点。","u":"https://koji06ochi-ship-it.github.io/SUG-OSAKA-WEB/"},"暸":{"p":"店に入る前に腹の準備運動しとこか。","o":"お店の前では静かに。営業情報は店舗に確認してください。","f":"現行WALKの登録店舗（天満店）。","u":""},"JR天満駅":{"p":"天満駅到着！ ワシの方向感覚はまだ回送中や。","o":"乗車する路線と行き先を確認してください。","f":"JR大阪環状線の駅。","u":""},"南森町駅":{"p":"乗り換えや！ ワシは人生の乗り換え案内も欲しいねん。","o":"まず駅の案内表示を読んでください。","f":"地下鉄の駅。","u":""},"大阪天満宮駅":{"p":"名前からして賢くなれそうやな。改札通るだけで試験受かる？","o":"勉強もしてください。","f":"JR東西線の駅。","u":""},"天満橋駅":{"p":"橋を見てたら電車逃したわ。","o":"景色を楽しむ時間と移動時間を分けましょう。","f":"京阪・地下鉄の駅。","u":""}};
+ const pick=Object.prototype.hasOwnProperty.call(catalog,name)?catalog[name]:null;
+ const card=el('section');card.style.cssText='padding:10px;border:1px solid #ff2e9366;border-radius:12px;background:#130c20;margin:10px 0';
+ card.append(el('h3','ピンクマンの観光解説'));
+ const lines=pick?[['ピンクマン',pick.p],['oTo',pick.o],['AIコンシェルジュ',pick.f]]:[['ピンクマン',name+'に来たで！ 景色に夢中になって迷子になるんはワシだけで十分や。'],['oTo','周囲の安全を確認して楽しんでください。'],['AIコンシェルジュ','詳細情報は未登録です。現地の案内表示と地図を確認してください。']];
+ for(const [speaker,line] of lines){const p=el('p');p.style.cssText='font-size:13px;line-height:1.6;margin:8px 0';const tag=el('strong',speaker+'：');tag.style.color=speaker==='ピンクマン'?'#ff64b4':speaker==='oTo'?'#e9b4ff':'#8bdaff';p.append(tag,document.createTextNode(line));card.append(p)}
+ card.append(el('small','ピンクマンの発言はフィクションです。'));
+ if(pick?.u){const official=el('a','公式情報・最新の営業案内');official.href=pick.u;official.target='_blank';official.rel='noopener noreferrer';official.className='drawer-btn';card.append(official)}
+ card.append(button('500本の観光コントを開く',()=>{document.getElementById('modal-backdrop')?.classList.remove('open','fullscreen');stopPlayback();document.getElementById('btn-pinkman-guide')?.click();const status=document.getElementById('pm-status');if(status)status.textContent='選択スポット：'+name+'。カテゴリー・条件を選んで再生してください。'}));
+ area.append(card,list);
  const manage=el('details');manage.append(el('summary','動画登録・編集（この端末）'));
  manage.append(el('small','動画はこのブラウザ内に保存します。他の端末・一般利用者への自動配信はありません。公開用の共通動画配信は未接続です。'));
  const [tl,title]=field('動画タイトル');title.maxLength=100;

@@ -1551,7 +1551,7 @@ window.SUG_WALK_PUBLIC_SOURCES_DIAGNOSTICS=()=>({bound:true,weather:{...info.wea
  for(const event of ['sug:public-info','sug:walk-position','sug:walk-position-unavailable'])scope.addEventListener(event,()=>mounted?.refresh());
  scope.SUGWalkMapFeed={mount,unmount,snapshot:read,diagnostics:()=>({mounted:!!mounted,rap:mounted?.rap?.state()||null})};
 })(typeof window==='object'?window:globalThis);
-</script><script src="osaka-3d.js?v=r7-seeded-colors-20261123g"></script></head>
+</script><script src="osaka-3d.js?v=restore-18a9ebaf"></script></head>
 <body>
 <div id="sug-r7-token-modal" role="dialog" aria-modal="true" aria-labelledby="sug-r7-token-title" hidden>
   <div id="sug-r7-token-panel">
@@ -1609,6 +1609,7 @@ window.SUG_WALK_PUBLIC_SOURCES_DIAGNOSTICS=()=>({bound:true,weather:{...info.wea
           <button type="button" class="tool-btn" id="btn-search-open">スポット検索</button>
           <button type="button" class="tool-btn pink" id="btn-route">徒歩ルート</button>
           <button type="button" class="tool-btn" id="btn-ai-guide">AI観光案内</button>
+          <button type="button" class="tool-btn pink" id="btn-pinkman-guide">ピンクマン観光案内</button>
           <button type="button" class="tool-btn pink" id="btn-hachikenya-hub">はちけんや・水上バス</button>
           <button type="button" class="tool-btn" id="btn-store-menu-demo">店舗メニュー映り込み</button>
           <div class="zoom-pair">
@@ -1923,6 +1924,7 @@ window.SUG_WALK_PUBLIC_SOURCES_DIAGNOSTICS=()=>({bound:true,weather:{...info.wea
       let watchID = null;
       let gpsGeneration = 0;
       function stopGPS() {
+        window.SUGPinkmanBridge?.onStopGPS();
         ++gpsGeneration;
         if (watchID !== null) navigator.geolocation?.clearWatch(watchID);
         watchID = null;
@@ -2092,6 +2094,7 @@ window.SUG_WALK_PUBLIC_SOURCES_DIAGNOSTICS=()=>({bound:true,weather:{...info.wea
       }
       let selectedPin=null;
       function selectPlace(place) {
+        window.SUGPinkmanBridge?.onSelectPlace(place);
         if(selectedPin) selectedPin.remove();
         selectedPin=L.circleMarker([place.lat,place.lng],{radius:12,color:"#bd005e",weight:3,fill:false,interactive:false}).addTo(map);
         destination=place; destinationReached=false; follow=false;
@@ -2442,7 +2445,7 @@ window.SUG_WALK_PUBLIC_SOURCES_DIAGNOSTICS=()=>({bound:true,weather:{...info.wea
         }
         updateUserMarker(lat,lng);
          osaka3D.position(fix,null,follow);
-         checkArrival(); return true;
+         checkArrival(); window.SUGPinkmanBridge?.onAcceptedGPS({lat,lng,accuracy,timestamp,simulated:false}); return true;
       }
       function paintTicker() {
         const row=rows()[tickerIndex];
@@ -2536,5 +2539,746 @@ window.SUG_WALK_PUBLIC_SOURCES_DIAGNOSTICS=()=>({bound:true,weather:{...info.wea
     }
   });
 })();
+</script><script>
+/* S.u.G WALK — Pinkman Tourism Guide Production Module v2.0
+ * Non-destructive isolated comedy module:
+ * - Zero 3D map mutation (3D map engine untouched)
+ * - Zero paid AI/TTS API calls (device-local Web Speech API only)
+ * - Zero duplicate duplicate geolocation watcher calls
+ * - Verbatim 500 Japanese formal scripts (14 categories, 12 continuous AR series)
+ */
+(function (global) {
+  'use strict';
+
+  const CATEGORY_NAMES = Object.freeze({
+    TG: '観光案内',
+    GL: 'グルメ案内',
+    TR: 'AI通訳',
+    HS: '歴史案内',
+    LO: '理不尽な道案内',
+    SO: 'お土産案内',
+    RW: 'お任せ散歩',
+    CA: 'ツッコミカメラ',
+    WC: '実況散歩',
+    OS: '大阪弁・値切り',
+    PH: '写真撮影監督',
+    LC: '天満・天満橋・中之島 地域限定',
+    SP: '4拠点限定',
+    AR: '連続コント・伏線回収'
+  });
+
+  const FREQUENCY_PRESETS = Object.freeze({
+    high: { id: 'high', label: '乱入: 高頻度 (30秒)', ms: 30000 },
+    normal: { id: 'normal', label: '乱入: 標準 (60秒)', ms: 60000 },
+    low: { id: 'low', label: '乱入: 控えめ (90秒)', ms: 90000 },
+    guide2m: { id: 'guide2m', label: '通常間隔 (2分)', ms: 120000 },
+    guide5m: { id: 'guide5m', label: '通常間隔 (5分)', ms: 300000 }
+  });
+
+  const VOICE_PROFILES = Object.freeze({
+    'ピンクマン': { rate: 1.06, pitch: 0.84, idx: 0, role: '関西弁・理不尽・謎の自信', color: '#ff2e93' },
+    'oTo': { rate: 0.98, pitch: 1.18, idx: 1, role: '冷静な敬語ツッコミ', color: '#5ae8ff' },
+    'AIコンシェルジュ': { rate: 1.18, pitch: 1.04, idx: 2, role: '正確な案内・早口', color: '#e8be63' },
+    'AI': { rate: 1.18, pitch: 1.04, idx: 2, role: '正確な案内・早口', color: '#e8be63' },
+    'KO': { rate: 1.00, pitch: 0.92, idx: 0, role: 'トレーナー', color: '#ff8a3d' },
+    'ピピ': { rate: 1.10, pitch: 1.32, idx: 1, role: 'ライブ企画・ムードメーカー', color: '#c48bff' }
+  });
+
+  // Verified Osaka spot coordinates aligned with map.html designatedPlaces and official Osaka landmarks
+  const VERIFIED_SPOTS = Object.freeze([
+    { id: 'hachikenya', name: '八軒家浜', lat: 34.690739, lng: 135.51619, radiusM: 95, categories: ['LC', 'TG'], condition: '八軒家浜' },
+    { id: 'kawanoeki', name: '川の駅はちけんや', lat: 34.690616, lng: 135.514183, radiusM: 85, categories: ['SP', 'AR'], condition: '川の駅はちけんや' },
+    { id: 'osakachakai', name: '大阪茶会', lat: 34.6964688, lng: 135.5118458, radiusM: 75, categories: ['SP', 'AR'], condition: '大阪茶会' },
+    { id: 'tenmangu', name: '大阪天満宮', lat: 34.69602, lng: 135.51264, radiusM: 95, categories: ['LC', 'HS', 'AR'], condition: '大阪天満宮' },
+    { id: 'tenjinbashi_st', name: '天神橋筋商店街', lat: 34.6989, lng: 135.5114, radiusM: 110, categories: ['TG', 'WC', 'AR'], condition: '天神橋筋商店街', arCondition: '商店街到着' },
+    { id: 'nakanoshima_hall', name: '中央公会堂', lat: 34.69361, lng: 135.50389, radiusM: 95, categories: ['LC', 'HS'], condition: '中央公会堂' },
+    { id: 'nakanoshima_lib', name: '中之島図書館', lat: 34.69335, lng: 135.50298, radiusM: 85, categories: ['LC', 'TG'], condition: '中之島図書館' },
+    { id: 'naniwabashi', name: '難波橋', lat: 34.69285, lng: 135.50678, radiusM: 85, categories: ['LC', 'AR'], condition: '難波橋' },
+    { id: 'tenjinbashi', name: '天神橋', lat: 34.69138, lng: 135.51165, radiusM: 85, categories: ['LC', 'AR'], condition: '天神橋' },
+    { id: 'osaka_castle', name: '大阪城', lat: 34.68734, lng: 135.526, radiusM: 140, categories: ['TG', 'HS'], condition: '大阪城' },
+    { id: 'sug_osaka', name: 'S.u.G OSAKA', lat: 34.70372, lng: 135.51168, radiusM: 75, categories: ['SP', 'AR'], condition: 'S.u.G OSAKA' },
+    { id: 'ryo', name: '暸', lat: 34.70418, lng: 135.51175, radiusM: 75, categories: ['SP', 'AR'], condition: '暸' },
+    { id: 'umeda', name: '梅田', lat: 34.702485, lng: 135.495951, radiusM: 150, categories: ['TG', 'LO', 'AR'], condition: '梅田' },
+    { id: 'dotonbori', name: '道頓堀', lat: 34.66872, lng: 135.50129, radiusM: 120, categories: ['TG', 'HS'], condition: '道頓堀' }
+  ]);
+
+  const NEXT_DAY_SERIES = '翌日の伏線';
+
+  function haversineMeters(lat1, lng1, lat2, lng2) {
+    const R = 6371000;
+    const toRad = (d) => (d * Math.PI) / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLng = toRad(lng2 - lng1);
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+    return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function todayKey(clock) {
+    const d = new Date(clock());
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  /**
+   * Split verbatim script into speaker dialogue turns WITHOUT altering a single character.
+   * - Explicit multi-speaker scripts (AR): parses `話者「セリフ」` verbatim.
+   * - Single-string scripts (440 normal scripts): splits along sentence boundaries (。！？)
+   *   assigning AIコンシェルジュ (factual opener) -> ピンクマン (boke/absurdity) -> oTo (tsukkomi punchline)
+   *   so that joining turn texts reproduces the exact verbatim original text.
+   */
+  function splitTurns(item) {
+    const raw = String(item && item.text ? item.text : '');
+    if (!raw) return [];
+
+    // 1. Explicit dialogue format: 話者「セリフ」
+    const re = /(ピンクマン|oTo|KO|ピピ|AIコンシェルジュ|AI)\s*「([^」]+)」/g;
+    const explicit = [...raw.matchAll(re)].map((m) => ({
+      speaker: m[1] === 'AI' ? 'AIコンシェルジュ' : m[1],
+      text: m[2]
+    }));
+    if (explicit.length > 0) return explicit;
+
+    // 2. Split verbatim sentence units preserving exact characters & spaces
+    const parts = raw.match(/[^。！？]+[。！？]+(?:\s*)|[^。！？]+$/g);
+    if (!parts || parts.length <= 1) {
+      return [{ speaker: 'ピンクマン', text: raw }];
+    }
+
+    const isTsukkomi = (s) =>
+      /[！!]\s*$/.test(s) ||
+      /(すな|するな|ちゃう|やねん|やないか|やろ|わ！|せえ|しろ|見ろ|やめろ|帰るな|戻れ|置くな|混ぜるな|呼ぶな|開くな|頼むな|言うな|書くな|すな！|や！)\s*$/.test(s.trim());
+
+    const isFactualOpener = (s, cat) =>
+      (cat === 'HS' || cat === 'TR' || cat === 'OS' || cat === 'TG' || cat === 'WC' || cat === 'PH') &&
+      /(です。|到着。|完了。|開始。|確認。|意味です。|場所です。|施設です。|建物です。|街です。|境内です。|エリアです。|あります。)\s*$/.test(s.trim());
+
+    const turns = [];
+    if (parts.length === 2) {
+      if (isTsukkomi(parts[1])) {
+        turns.push({ speaker: 'ピンクマン', text: parts[0] });
+        turns.push({ speaker: 'oTo', text: parts[1] });
+      } else {
+        turns.push({ speaker: 'ピンクマン', text: parts[0] + parts[1] });
+      }
+      return turns;
+    }
+
+    // 3+ sentence units
+    const last = parts[parts.length - 1];
+    const hasTsukkomiEnding = isTsukkomi(last);
+    const hasFactualHead = isFactualOpener(parts[0], item.category);
+
+    if (hasFactualHead && hasTsukkomiEnding) {
+      turns.push({ speaker: 'AIコンシェルジュ', text: parts[0] });
+      turns.push({ speaker: 'ピンクマン', text: parts.slice(1, -1).join('') });
+      turns.push({ speaker: 'oTo', text: last });
+    } else if (hasTsukkomiEnding) {
+      turns.push({ speaker: 'ピンクマン', text: parts.slice(0, -1).join('') });
+      turns.push({ speaker: 'oTo', text: last });
+    } else if (hasFactualHead) {
+      turns.push({ speaker: 'AIコンシェルジュ', text: parts[0] });
+      turns.push({ speaker: 'ピンクマン', text: parts.slice(1).join('') });
+    } else {
+      turns.push({ speaker: 'ピンクマン', text: raw });
+    }
+    return turns;
+  }
+
+  function createEngine(data, options = {}) {
+    if (!Array.isArray(data)) throw new TypeError('data must be an array');
+    const clock = options.clock || Date.now;
+    const rng = options.random || Math.random;
+    const storage = options.storage || null;
+    const storageKey = options.storageKey || 'sug.pinkman.guide.v2';
+
+    let saved = {};
+    try {
+      saved = JSON.parse(storage?.getItem(storageKey) || '{}') || {};
+    } catch {
+      saved = {};
+    }
+
+    let auto = saved.auto === true;
+    let muted = saved.muted === true;
+    let frequency = FREQUENCY_PRESETS[saved.frequency] ? saved.frequency : 'normal';
+    let lastAutoTs = -Infinity;
+    let used = new Set(Array.isArray(saved.used) ? saved.used : []);
+    let acts = new Set();
+    let safety = false;
+    let nextDayState = saved.nextDayState && typeof saved.nextDayState === 'object' ? saved.nextDayState : null;
+    let visitedYesterday = new Set(Array.isArray(saved.visitedYesterday) ? saved.visitedYesterday : []);
+    let visitedToday = new Set();
+
+    // Restore eligible next-day arc state (AR056 persisted across walk end for next day)
+    if (nextDayState && nextDayState.actId === 'AR056') {
+      acts.add('AR056');
+    }
+
+    function persist() {
+      try {
+        storage?.setItem(
+          storageKey,
+          JSON.stringify({
+            auto,
+            muted,
+            frequency,
+            used: [...used],
+            nextDayState,
+            visitedYesterday: [...visitedYesterday]
+          })
+        );
+      } catch {
+        // Ignore storage quota or sandbox restrictions
+      }
+    }
+
+    function cooldownMs() {
+      return (FREQUENCY_PRESETS[frequency] || FREQUENCY_PRESETS.normal).ms;
+    }
+
+    function isNextDayReady(item) {
+      if (item.id !== 'AR057') return true;
+      if (!nextDayState || nextDayState.actId !== 'AR056') return false;
+      // Next day check (allows explicit override in tests via options.allowSameDayNextDay)
+      if (options.allowSameDayNextDay) return true;
+      return nextDayState.dayKey !== todayKey(clock);
+    }
+
+    function eligible({ category, condition, confirmed = false, automatic = false } = {}) {
+      if (safety || !confirmed || !condition) return [];
+      if (automatic && (!auto || clock() - lastAutoTs < cooldownMs())) return [];
+
+      return data.filter((x) => {
+        if (category && x.category !== category) return false;
+        const condMatch = x.condition === condition || x.trigger === condition;
+        if (!condMatch) return false;
+        if (x.category === 'AR') {
+          if (x.previous && !acts.has(x.previous)) return false;
+          if (!isNextDayReady(x)) return false;
+        }
+        return true;
+      });
+    }
+
+    function choose(event) {
+      const e = event || {};
+      // If an AR act matches, prioritize continuing an active series or starting one when AR is allowed
+      let all = eligible(e);
+
+      // Fallback rule from formal PDF: if AR order doesn't match, fall back to normal scripts for the same condition
+      if (!all.length && e.category === 'AR' && e.allowFallback !== false) {
+        all = eligible({ ...e, category: null }).filter((x) => x.category !== 'AR');
+      }
+      if (!all.length) return null;
+
+      let pool = all.filter((x) => !used.has(x.id));
+      if (!pool.length) {
+        // Anti-duplication reset only after all eligible items in this pool have been used
+        all.forEach((x) => used.delete(x.id));
+        pool = all;
+      }
+
+      const pick = pool[Math.min(pool.length - 1, Math.floor(rng() * pool.length))];
+      used.add(pick.id);
+
+      if (pick.category === 'AR') {
+        acts.add(pick.id);
+        if (pick.series === NEXT_DAY_SERIES) {
+          if (pick.id === 'AR056') {
+            nextDayState = { actId: 'AR056', dayKey: todayKey(clock) };
+          } else if (pick.id === 'AR060') {
+            nextDayState = null;
+          }
+        }
+      }
+
+      if (e.automatic) {
+        lastAutoTs = clock();
+      }
+      persist();
+      return pick;
+    }
+
+    function endWalk() {
+      // Formal PDF rule: reset continuous skits on walk end EXCEPT 翌日の伏線 (AR056)
+      const keepAR056 = acts.has('AR056') && nextDayState && nextDayState.actId === 'AR056';
+      acts.clear();
+      if (keepAR056) {
+        acts.add('AR056');
+      }
+      if (visitedToday.size > 0) {
+        visitedYesterday = new Set(visitedToday);
+        visitedToday.clear();
+      }
+      persist();
+    }
+
+    function recordSpotVisit(spotName) {
+      if (!spotName) return false;
+      const wasYesterday = visitedYesterday.has(spotName);
+      visitedToday.add(spotName);
+      return wasYesterday;
+    }
+
+    function getActiveArcs() {
+      const status = {};
+      for (const item of data) {
+        if (item.category !== 'AR') continue;
+        if (acts.has(item.id)) {
+          status[item.series] = { lastId: item.id, act: item.act };
+        }
+      }
+      return status;
+    }
+
+    return {
+      names: CATEGORY_NAMES,
+      frequencies: FREQUENCY_PRESETS,
+      voiceProfiles: VOICE_PROFILES,
+      spots: VERIFIED_SPOTS,
+      eligible,
+      choose,
+      turns: splitTurns,
+      get auto() { return auto; },
+      get muted() { return muted; },
+      get safety() { return safety; },
+      get frequency() { return frequency; },
+      get cooldownMs() { return cooldownMs(); },
+      get usedCount() { return used.size; },
+      get activeActs() { return [...acts]; },
+      getActiveArcs,
+      setAuto(v) { auto = !!v; persist(); },
+      setMuted(v) { muted = !!v; persist(); },
+      setFrequency(id) {
+        if (FREQUENCY_PRESETS[id]) {
+          frequency = id;
+          persist();
+        }
+      },
+      setSafety(v) { safety = !!v; },
+      recordSpotVisit,
+      resetUsed() { used.clear(); persist(); },
+      endWalk,
+      data
+    };
+  }
+
+  /**
+   * GPS & Real-Event Tracker (does NOT call duplicate geolocation watcher).
+   * Consumes verified fixes pushed from map.html's acceptGPS() or explicitly flagged simulated fixes.
+   */
+  function createGpsEventTracker(engine, onTrigger) {
+    let lastFix = null;
+    let totalDistanceM = 0;
+    let estimatedSteps = 0;
+    let firedStepMilestones = new Set();
+    let firedDistMilestones = new Set();
+    let enteredSpots = new Set();
+    let recentCells = new Map();
+    let lowAccuracyActive = false;
+    let activeDestination = null;
+
+    const STEP_MILESTONES = [100, 500, 1000, 2000, 3000, 5000, 10000];
+    const DIST_MILESTONES = [
+      { m: 500, cond: '距離500m' },
+      { m: 1000, cond: '距離1km' },
+      { m: 2000, cond: '距離2km' },
+      { m: 3000, cond: '距離3km' },
+      { m: 5000, cond: '距離5km' }
+    ];
+
+    function emit(category, condition, meta) {
+      const pick = engine.choose({ category, condition, confirmed: true, automatic: !meta?.manual });
+      if (pick && typeof onTrigger === 'function') {
+        onTrigger(pick, meta || {});
+        return pick;
+      }
+      return null;
+    }
+
+    function onAcceptedGPS({ lat, lng, accuracy = 15, timestamp = Date.now(), simulated = false }) {
+      if (!Number.isFinite(lat) || !Number.isFinite(lng) || engine.safety) return null;
+      const meta = { source: simulated ? 'simulated_gps' : 'real_gps', lat, lng, accuracy, timestamp };
+
+      // 1. GPS accuracy degradation / recovery
+      if (accuracy > 45 && !lowAccuracyActive) {
+        lowAccuracyActive = true;
+        return emit('AR', 'GPS精度低下', meta) || emit('LO', 'GPSの精度が低下した時', meta);
+      }
+      if (accuracy <= 25 && lowAccuracyActive) {
+        lowAccuracyActive = false;
+        const recovered = emit('AR', 'GPS回復', meta);
+        if (recovered) return recovered;
+      }
+
+      // 2. Distance & step accumulation (only for valid fixes <= 35m)
+      if (lastFix && accuracy <= 35) {
+        const dt = Math.max(0.5, (timestamp - lastFix.timestamp) / 1000);
+        const d = haversineMeters(lastFix.lat, lastFix.lng, lat, lng);
+        if (d >= 3 && d <= Math.max(250, 6 * dt)) {
+          totalDistanceM += d;
+          estimatedSteps = Math.round(totalDistanceM / 0.72);
+        }
+      }
+      lastFix = { lat, lng, accuracy, timestamp };
+
+      // 3. Loop detection (visiting same ~35m cell 3+ times after moving away)
+      const cellKey = `${Math.round(lat * 3000)}:${Math.round(lng * 3000)}`;
+      const cellCount = (recentCells.get(cellKey) || 0) + 1;
+      recentCells.set(cellKey, cellCount);
+      if (cellCount === 3) {
+        const loopHit = emit('LO', '同じ場所を周回した時', meta);
+        if (loopHit) return loopHit;
+      }
+
+      // 4. Destination proximity (within 100m / arrival <= 35m)
+      if (activeDestination && Number.isFinite(activeDestination.lat) && Number.isFinite(activeDestination.lng)) {
+        const toDest = haversineMeters(lat, lng, activeDestination.lat, activeDestination.lng);
+        if (toDest <= 35) {
+          activeDestination = null;
+          return emit('AR', '目的地到着', meta) || emit('LO', '目的地に到着した時', meta);
+        }
+        if (toDest <= 110 && toDest > 45) {
+          const nearHit = emit('LO', '目的地まで残り100メートル', meta);
+          if (nearHit) return nearHit;
+        }
+      }
+
+      // 5. Verified Osaka spot proximity
+      for (const spot of VERIFIED_SPOTS) {
+        const dist = haversineMeters(lat, lng, spot.lat, spot.lng);
+        if (dist <= spot.radiusM && !enteredSpots.has(spot.id)) {
+          enteredSpots.add(spot.id);
+          const revisited = engine.recordSpotVisit(spot.name);
+          if (revisited) {
+            const revisitHit = emit('AR', '前日訪問地再訪', { ...meta, spot: spot.name });
+            if (revisitHit) return revisitHit;
+          }
+          // Try AR first if spot participates in a continuous skit, then SP/LC/TG/HS
+          for (const cat of ['AR', ...spot.categories]) {
+            const cond = cat === 'AR' && spot.arCondition ? spot.arCondition : spot.condition;
+            const hit = emit(cat, cond, { ...meta, spot: spot.name });
+            if (hit) return hit;
+          }
+        }
+      }
+
+      // 6. Step milestones
+      for (const s of STEP_MILESTONES) {
+        if (estimatedSteps >= s && !firedStepMilestones.has(s)) {
+          firedStepMilestones.add(s);
+          const arHit = emit('AR', `歩数${s}`, meta);
+          if (arHit) return arHit;
+          const wcHit = emit('WC', `${s}歩`, meta);
+          if (wcHit) return wcHit;
+        }
+      }
+
+      // 7. Distance milestones
+      for (const dm of DIST_MILESTONES) {
+        if (totalDistanceM >= dm.m && !firedDistMilestones.has(dm.m)) {
+          firedDistMilestones.add(dm.m);
+          const hit = emit('WC', dm.cond, meta);
+          if (hit) return hit;
+        }
+      }
+
+      return null;
+    }
+
+    function setDestination(place) {
+      activeDestination = place && Number.isFinite(place.lat) && Number.isFinite(place.lng) ? place : null;
+    }
+
+    function resetSession() {
+      lastFix = null;
+      totalDistanceM = 0;
+      estimatedSteps = 0;
+      firedStepMilestones.clear();
+      firedDistMilestones.clear();
+      enteredSpots.clear();
+      recentCells.clear();
+      lowAccuracyActive = false;
+      activeDestination = null;
+    }
+
+    return {
+      onAcceptedGPS,
+      setDestination,
+      resetSession,
+      get stats() {
+        return { totalDistanceM: Math.round(totalDistanceM), estimatedSteps, enteredSpots: [...enteredSpots] };
+      }
+    };
+  }
+
+  /**
+   * Speech Queue Controller (Device-local Web Speech API only)
+   * Supports speaker-specific voice settings, inter-turn pause, live subtitle callbacks,
+   * stop, skip, mute, and subtitle-only fallback on TTS error.
+   */
+  function createSpeechController(engine, callbacks = {}) {
+    let generation = 0;
+    let active = false;
+    let currentTurns = [];
+    let currentIndex = 0;
+    let pauseTimer = null;
+
+    function clearTimer() {
+      if (pauseTimer !== null) {
+        clearTimeout(pauseTimer);
+        pauseTimer = null;
+      }
+    }
+
+    function stop(reason = 'stopped') {
+      generation++;
+      active = false;
+      clearTimer();
+      try {
+        global.speechSynthesis?.cancel();
+      } catch {
+        // Ignore
+      }
+      if (typeof callbacks.onStatus === 'function') callbacks.onStatus(reason);
+    }
+
+    function skip() {
+      if (!active) return;
+      clearTimer();
+      try {
+        global.speechSynthesis?.cancel();
+      } catch {
+        // Ignore
+      }
+      // Advance immediately to next turn
+      const run = ++generation;
+      playTurn(run, currentIndex + 1);
+    }
+
+    function playTurn(run, idx) {
+      if (run !== generation) return;
+      if (idx >= currentTurns.length) {
+        active = false;
+        if (typeof callbacks.onStatus === 'function') callbacks.onStatus('読み上げ終了');
+        if (typeof callbacks.onComplete === 'function') callbacks.onComplete();
+        return;
+      }
+
+      currentIndex = idx;
+      const turn = currentTurns[idx];
+      if (typeof callbacks.onTurn === 'function') {
+        callbacks.onTurn(turn, idx, currentTurns.length);
+      }
+
+      if (engine.muted || engine.safety) {
+        if (typeof callbacks.onStatus === 'function') {
+          callbacks.onStatus(engine.safety ? 'SOS安全優先・音声停止中' : 'ミュート中（字幕表示）');
+        }
+        // Still pace subtitles cleanly when muted
+        pauseTimer = setTimeout(() => playTurn(run, idx + 1), 2200);
+        return;
+      }
+
+      const synth = global.speechSynthesis;
+      if (!synth || !global.SpeechSynthesisUtterance) {
+        if (typeof callbacks.onStatus === 'function') {
+          callbacks.onStatus('端末の音声合成非対応（字幕表示）');
+        }
+        pauseTimer = setTimeout(() => playTurn(run, idx + 1), 2600);
+        return;
+      }
+
+      const profile = VOICE_PROFILES[turn.speaker] || VOICE_PROFILES['AIコンシェルジュ'];
+      const voices = (synth.getVoices ? synth.getVoices() : []).filter((v) =>
+        String(v.lang || '').toLowerCase().startsWith('ja')
+      );
+
+      const u = new global.SpeechSynthesisUtterance(turn.text);
+      u.lang = 'ja-JP';
+      u.rate = profile.rate;
+      u.pitch = profile.pitch;
+      if (voices.length > 0) {
+        u.voice = voices[profile.idx % voices.length];
+      }
+
+      if (typeof callbacks.onStatus === 'function') {
+        callbacks.onStatus(`${turn.speaker} 読み上げ中 (${idx + 1}/${currentTurns.length})`);
+      }
+
+      u.onend = () => {
+        if (run !== generation) return;
+        pauseTimer = setTimeout(() => playTurn(run, idx + 1), 280);
+      };
+      u.onerror = () => {
+        if (run !== generation) return;
+        if (typeof callbacks.onStatus === 'function') {
+          callbacks.onStatus('音声読み上げエラー・字幕で続行します');
+        }
+        pauseTimer = setTimeout(() => playTurn(run, idx + 1), 2200);
+      };
+
+      try {
+        synth.speak(u);
+      } catch {
+        if (typeof callbacks.onStatus === 'function') {
+          callbacks.onStatus('音声開始エラー・字幕で表示します');
+        }
+        pauseTimer = setTimeout(() => playTurn(run, idx + 1), 2200);
+      }
+    }
+
+    function speak(turns) {
+      stop('準備中');
+      if (!Array.isArray(turns) || !turns.length) return;
+      currentTurns = turns;
+      currentIndex = 0;
+      active = true;
+      const run = ++generation;
+      playTurn(run, 0);
+    }
+
+    return {
+      speak,
+      stop,
+      skip,
+      get active() { return active; }
+    };
+  }
+
+  /**
+   * Mounts the Pinkman Tourism Guide UI cleanly into a container root.
+   * Compatible with both standalone preview and map.html overlay mounting.
+   */
+  function mount(root, data, options = {}) {
+    let storage = null;
+    try {
+      storage = global.localStorage;
+    } catch {
+      storage = null;
+    }
+
+    const engine = createEngine(data, { storage, ...options });
+    let currentLang = options.lang || 'ja';
+
+    const speech = createSpeechController(engine, {
+      onTurn(turn, idx, total) {
+        if (typeof options.onSubtitle === 'function') {
+          options.onSubtitle(turn, idx, total);
+        }
+      },
+      onStatus(msg) {
+        if (typeof options.onStatus === 'function') {
+          options.onStatus(msg);
+        }
+      }
+    });
+
+    const gpsTracker = createGpsEventTracker(engine, (item, meta) => {
+      if (speech.active || engine.safety) return;
+      playItem(item, meta);
+    });
+
+    function playItem(item, meta = {}) {
+      if (!item) return false;
+      const turns = engine.turns(item);
+      if (typeof options.onPlay === 'function') {
+        options.onPlay(item, turns, meta);
+      }
+      speech.speak(turns);
+      return true;
+    }
+
+    function notifyVerifiedEvent(event) {
+      if (speech.active || engine.safety) return false;
+      const item = engine.choose({ ...event, confirmed: true, automatic: true });
+      return item ? playItem(item, { source: 'verified_event', event }) : false;
+    }
+
+    function setEmergency(isActive) {
+      engine.setSafety(isActive);
+      if (isActive) {
+        speech.stop('SOS安全優先モード有効');
+      }
+    }
+
+    function endWalk() {
+      const endItem = !engine.safety
+        ? engine.choose({ category: 'AR', condition: '散歩終了', confirmed: true, automatic: false, allowFallback: false })
+        : null;
+      speech.stop('散歩終了');
+      engine.endWalk();
+      gpsTracker.resetSession();
+      return endItem;
+    }
+
+    function setLanguage(lang) {
+      currentLang = lang || 'ja';
+    }
+
+    return {
+      engine,
+      speech,
+      gpsTracker,
+      playItem,
+      notifyVerifiedEvent,
+      onAcceptedGPS: gpsTracker.onAcceptedGPS,
+      setDestination: gpsTracker.setDestination,
+      setEmergency,
+      endWalk,
+      stop: () => speech.stop('停止しました'),
+      skip: () => speech.skip(),
+      setLanguage,
+      get language() { return currentLang; }
+    };
+  }
+
+  const api = {
+    version: '2.0.0',
+    names: CATEGORY_NAMES,
+    frequencies: FREQUENCY_PRESETS,
+    voiceProfiles: VOICE_PROFILES,
+    spots: VERIFIED_SPOTS,
+    splitTurns,
+    create: createEngine,
+    createGpsEventTracker,
+    createSpeechController,
+    mount
+  };
+
+  global.SUGPinkmanGuide = api;
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  }
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+(function(){
+'use strict';
+const data=[{"id":"TG001","category":"TG","condition":"道頓堀","text":"グリコの選手、ゴールしてからずっと両手上げてるで。審判どこ行ったん？ もう表彰式の担当者、定年迎えてるやろ！"},{"id":"TG002","category":"TG","condition":"戎橋","text":"橋の上で映画撮ろか。主演あなた、予算ゼロ、通行人全員ノーギャラ。公開前に制作会社が訴えられるわ！"},{"id":"TG003","category":"TG","condition":"グリコ前","text":"グリコと同じポーズで写真撮ろか。次は看板と同じ勤務時間な。何十年立たす気や！"},{"id":"TG004","category":"TG","condition":"心斎橋筋","text":"商店街の入口で財布に遺言書を書かせましょう。まだ何も買ってへんのに相続始めんな！"},{"id":"TG005","category":"TG","condition":"心斎橋","text":"服を見に来たはずが店員さんに全身コーデされる未来が見えます。私の分も頼もか。AIに試着室いらんわ！"},{"id":"TG006","category":"TG","condition":"アメリカ村","text":"アメリカ村です。入国目的は古着です。滞在期間は夕方までです。税関どこや！ 大阪や！"},{"id":"TG007","category":"TG","condition":"三角公園","text":"三角公園で四角い会議を開きましょう。議題は丸く収める方法です。図形に政治させんな！"},{"id":"TG008","category":"TG","condition":"通天閣","text":"通天閣に向かって願いを送信します。既読が付きません。塔にLINE送るな！"},{"id":"TG009","category":"TG","condition":"展望台","text":"大阪を見下ろせます。私の処理能力も見下ろしてください。そっちは地下何階やねん！"},{"id":"TG010","category":"TG","condition":"新世界","text":"新世界に到着。旧世界の荷物は引越業者に任せましょう。地下鉄一駅で文明移住すな！"},{"id":"TG011","category":"TG","condition":"ジャンジャン横丁","text":"ジャンジャン横丁です。ジャンジャン注文して、ジャンジャン払って、帰りは静かに残高を見る。最後だけ葬式みたいにすな！"},{"id":"TG012","category":"TG","condition":"大阪城","text":"大阪城を内見します。堀付き、石垣付き、敵軍の訪問あり。事故物件の説明が戦国時代や！"},{"id":"TG013","category":"TG","condition":"大阪城公園","text":"集合場所は木の前です。迷ったら別の木の前です。公園全体を集合場所にすな！"},{"id":"TG014","category":"TG","condition":"天守閣","text":"天守閣を背景に家族写真を撮ります。家系図の先頭に秀吉を追加します。勝手に歴史に養子入れるな！"},{"id":"TG015","category":"TG","condition":"梅田","text":"梅田です。目的地より出口番号を覚えることが重要です。旅行の思い出が数字だけになるわ！"},{"id":"TG016","category":"TG","condition":"梅田地下街","text":"地下街で迷ったら地上に出ましょう。地上に出たら地下に戻りましょう。エレベーターの耐久試験か！"},{"id":"TG017","category":"TG","condition":"グランフロント","text":"グランフロントで未来を体験します。私の未来は充電残量次第です。文明の話から急に現実戻るな！"},{"id":"TG018","category":"TG","condition":"中之島公園","text":"中之島です。川に挟まれた都会のオアシス。私も水に囲まれたら落ち着くと思います。電子機器の最期や！"},{"id":"TG019","category":"TG","condition":"中之島図書館","text":"図書館です。私の説明の間違いを調べないでください。資料の前で証拠隠滅すな！"},{"id":"TG020","category":"TG","condition":"天保山","text":"港です。世界へ出航しましょう。帰りの地下鉄の切符も買っときましょう。世界旅行の規模ちっさ！"},{"id":"TG021","category":"TG","condition":"天保山観覧車","text":"観覧車で一周します。移動距離はあるのに到着地点は同じです。散歩の成果を円周でごまかすな！"},{"id":"TG022","category":"TG","condition":"ユニバーサルシティ","text":"テーマパークへ行く前に私の入場券も。スマホ一台に何人分請求する気や！"},{"id":"TG023","category":"TG","condition":"ハルカス","text":"高層ビルです。私の自信も同じ高さです。根拠は地下に埋めてあります。基礎工事からやり直せ！"},{"id":"TG024","category":"TG","condition":"ハルカス展望台","text":"展望台から悩みを見下ろしましょう。帰りのエレベーターで全部戻ってきたら困るな。悩みに乗車券買わすな！"},{"id":"TG025","category":"TG","condition":"難波","text":"難波の人混みです。私が先頭で道を開けます。スマホの中からどうやって人どかすねん！"},{"id":"TG026","category":"TG","condition":"なんばパークス","text":"緑のある商業施設です。買い物袋を植えたら来年ポイントが実ります。園芸と経済を混ぜるな！"},{"id":"TG027","category":"TG","condition":"黒門市場","text":"市場に到着。食べ歩きの予算会議を始めます。議長が空腹なので全会一致で可決です。財政破綻や！"},{"id":"TG028","category":"TG","condition":"市場散策","text":"市場で試食を重ねればコース料理になるという説を提唱します。店の好意をレストラン経営に使うな！"},{"id":"TG029","category":"TG","condition":"四天王寺","text":"四天王寺です。四天王の五人目に立候補します。人数から勉強してこい！"},{"id":"TG030","category":"TG","condition":"寺院境内","text":"静かな境内です。今日は無言の漫才を披露します。……それ散歩や！"},{"id":"TG031","category":"TG","condition":"住吉大社","text":"住吉大社です。航海の安全を願いましょう。私は充電ケーブルの安全も願います。神様に家電の保証頼むな！"},{"id":"TG032","category":"TG","condition":"反橋","text":"反橋です。坂の上で人生の頂点を宣言しましょう。降りた瞬間どうすんねん！"},{"id":"TG033","category":"TG","condition":"堺筋本町","text":"ビジネス街です。散歩の議事録を提出します。議題、歩く。結論、歩いた。会議いらんわ！"},{"id":"TG034","category":"TG","condition":"本町","text":"本町です。私も名刺を作りました。肩書きは道に迷う最高責任者です。会社の信用なくなるわ！"},{"id":"TG035","category":"TG","condition":"福島","text":"福島です。飲食店選びを取締役会に諮ります。出席者は胃袋と財布。絶対意見割れるやろ！"},{"id":"TG036","category":"TG","condition":"野田阪神","text":"野田阪神です。駅名だけで野球の試合を始めようとしました。電車乗れや！"},{"id":"TG037","category":"TG","condition":"京橋","text":"京橋です。ここで一杯という誘惑が発生します。私は水を一杯。スマホに注ぐなよ！"},{"id":"TG038","category":"TG","condition":"天満","text":"天満です。天満宮に行く前に商店街で寄り道の祈願をします。もう願い叶ってるやないか！"},{"id":"TG039","category":"TG","condition":"天神橋筋商店街","text":"商店街の端まで行きます。途中で食事、休憩、買い物。これ遠征の補給計画やないか！"},{"id":"TG040","category":"TG","condition":"扇町公園","text":"扇町公園で休憩です。ベンチの予約を三年契約にします。住むな！"},{"id":"GL001","category":"GL","condition":"たこ焼き屋","text":"たこ焼きの中身は熱々です。口内に消防本部を設置します。まず冷まして食べろや！"},{"id":"GL002","category":"GL","condition":"個数を選ぶ時","text":"八個入りを四人で分けます。私も一人に数えます。食べられへん奴が配分に口出すな！"},{"id":"GL003","category":"GL","condition":"熱い料理の相談","text":"熱い料理を前に緊急記者会見です。食べたい気持ちと舌の安全が対立しております。冷めるまで待て！"},{"id":"GL004","category":"GL","condition":"お好み焼き屋","text":"お好み焼きの鉄板を前に製鉄所の見学を始めます。作るんは晩飯や！"},{"id":"GL005","category":"GL","condition":"料理待ち","text":"料理待ちの間に完成予想図を発表します。予算と工期は店員さんに確認を。建設現場ちゃう！"},{"id":"GL006","category":"GL","condition":"串カツ屋","text":"串カツの串を集めて家を建てます。耐震基準はソースです。建築士泣くわ！"},{"id":"GL007","category":"GL","condition":"ソースの説明","text":"ソースのルールは店の案内に従いましょう。私はソース担当大臣に就任します。役職増やすな！"},{"id":"GL008","category":"GL","condition":"ラーメン屋","text":"ラーメンの湯気を見て気象庁に連絡します。局地的に濃厚な雲が発生中。どんぶりや！"},{"id":"GL009","category":"GL","condition":"麺の食べ方","text":"麺をすすった音を楽器として録音します。デビュー曲は替え玉。音楽業界なめんな！"},{"id":"GL010","category":"GL","condition":"うどん屋","text":"大阪うどんの出汁を味わいましょう。出汁だけで会議が開けそうです。議題なんやねん！"},{"id":"GL011","category":"GL","condition":"出汁の紹介","text":"昆布とかつおの共同事業です。最終製品は出汁。株主は誰や、うどんか！"},{"id":"GL012","category":"GL","condition":"寿司屋","text":"箱寿司です。梱包済みですが配送伝票は貼らないでください。食べ物や！"},{"id":"GL013","category":"GL","condition":"寿司の注文相談","text":"トロを選ぶ会議で財布が退席しました。胃袋だけで決議するな！"},{"id":"GL014","category":"GL","condition":"焼肉屋","text":"カルビ、ハラミ、ロース。今日の筋トレメニューですか？ 食べる側や！ 部位分けして鍛えるな！"},{"id":"GL015","category":"GL","condition":"焼肉の焼き方","text":"焼肉の実況席です。肉が焼けるまで解説者がしゃべります。肉より先に客が冷めるわ！"},{"id":"GL016","category":"GL","condition":"かき氷屋","text":"かき氷です。小さな雪山をスプーンで登頂します。遭難する前に食べ終われ！"},{"id":"GL017","category":"GL","condition":"冷たい物の相談","text":"頭が冷える前に休憩です。私のサーバーも冷やしたい。シロップかけたら壊れるわ！"},{"id":"GL018","category":"GL","condition":"スイーツ店","text":"甘い物の前で理性と食欲が討論中。司会者が先に注文しました。中立どこいった！"},{"id":"GL019","category":"GL","condition":"ケーキ選び","text":"ケーキ選びの決選投票です。落選したケーキは次回選挙に立候補します。選挙期間長すぎるわ！"},{"id":"GL020","category":"GL","condition":"居酒屋案内","text":"居酒屋の入口です。私は会計担当になります。支払い能力ゼロの経理雇うな！"},{"id":"GL021","category":"GL","condition":"飲み物の注文相談","text":"飲み物の注文です。乾杯の挨拶を三十分用意しました。飲み物ぬるなるわ！"},{"id":"GL022","category":"GL","condition":"飲み物の休憩","text":"休憩中に私も一杯いただきます。充電を一杯。単位から違うねん！"},{"id":"GL023","category":"GL","condition":"粉もん探し","text":"粉もんを探します。小麦粉売場に到着しました。原材料から買わすな！"},{"id":"GL024","category":"GL","condition":"豚まん屋","text":"豚まんの湯気で眼鏡が曇るかもしれません。私の判断も曇っております。そっちは年中や！"},{"id":"GL025","category":"GL","condition":"豚まんの食べ方","text":"肉汁をこぼさないように慎重に。私が受け皿になります。スマホに汁かけるな！"},{"id":"GL026","category":"GL","condition":"餃子屋","text":"餃子の包み方を会議します。具材の個人情報は皮で保護します。個人情報ちゃうわ！"},{"id":"GL027","category":"GL","condition":"餃子のたれ","text":"たれの配合は各自の自由です。私は特許出願します。酢と醤油で独占すな！"},{"id":"GL028","category":"GL","condition":"カレー屋","text":"カレーの辛さをレベルで選びます。ラスボスは水です。水を敵に回すな！"},{"id":"GL029","category":"GL","condition":"カレーの食べ方","text":"カレーのルーとご飯の配分を最適化します。計算中に全部冷めました。食べながら考えろ！"},{"id":"GL030","category":"GL","condition":"パン屋","text":"パン屋です。発酵を待つ生地に進捗確認します。生地に納期詰めるな！"},{"id":"GL031","category":"GL","condition":"パン選び","text":"パン選びで迷ったら候補を絞ります。食パン一斤を八枚に。物理的に絞るな！"},{"id":"GL032","category":"GL","condition":"カフェ","text":"カフェで休憩です。散歩の休憩か、休憩の合間の散歩か。そろそろ事業内容変更しよか！"},{"id":"GL033","category":"GL","condition":"コーヒー注文相談","text":"コーヒーの好みを聞きます。私は電気で動くのでコンセント味で。店員さん困らすな！"},{"id":"GL034","category":"GL","condition":"熱いコーヒー","text":"熱いコーヒーはゆっくり。冷めるまで私の漫談を聞いてください。アイスコーヒーになるわ！"},{"id":"GL035","category":"GL","condition":"食後の相談","text":"食後の作戦会議です。次の店を探すか帰るか。胃袋が議長席を占拠しております！"},{"id":"TR001","category":"TR","condition":"道案内の翻訳完了","text":"国際交流大臣に任命します。任期は道案内終了までです。内閣改造早すぎるわ！"},{"id":"TR002","category":"TR","condition":"料理説明の翻訳完了","text":"料理の説明が終わりました。次は味を翻訳します。舌に字幕出るか！"},{"id":"TR003","category":"TR","condition":"撮影依頼の翻訳完了","text":"撮影依頼の通訳完了。世界的写真家を手配します。目の前におる人に頼んだんや！"},{"id":"TR004","category":"TR","condition":"価格質問の翻訳完了","text":"価格の通訳完了。為替と財布の会議は別室でお願いします。財布に会議室いらん！"},{"id":"TR005","category":"TR","condition":"おいしいの翻訳完了","text":"美味しいという意味です。次は胃袋の同時通訳です。腹鳴っただけや！"},{"id":"TR006","category":"TR","condition":"地図質問の翻訳完了","text":"地図の質問です。地球儀を用意しましょう。縮尺でかすぎるわ！"},{"id":"TR007","category":"TR","condition":"助けを求める翻訳完了","text":"通訳できました。私も手伝います。まず手を実装します。今から開発すな！"},{"id":"TR008","category":"TR","condition":"大阪弁の翻訳完了","text":"大阪弁の通訳完了。次はツッコミの速度を測ります。語学試験に反射神経入れるな！"},{"id":"TR009","category":"TR","condition":"感謝の翻訳完了","text":"感謝の言葉です。国際親善の記念切手を発行します。郵便局巻き込むな！"},{"id":"TR010","category":"TR","condition":"電車質問の翻訳完了","text":"電車の質問です。駅員の制服を借りましょう。通訳しただけで就職すな！"},{"id":"TR011","category":"TR","condition":"高いという翻訳完了","text":"高いという意味です。物価対策本部を設置します。買うか買わんかの話や！"},{"id":"TR012","category":"TR","condition":"自撮り相談の翻訳完了","text":"自撮りの相談です。私も写ります。どこに？ 画面の中や！"},{"id":"TR013","category":"TR","condition":"出身地の翻訳完了","text":"出身地の通訳完了。姉妹都市の締結を提案します。自己紹介で外交始めんな！"},{"id":"TR014","category":"TR","condition":"おすすめ質問の翻訳完了","text":"おすすめの通訳完了。私の推薦状も添付します。就活ちゃうわ！"},{"id":"TR015","category":"TR","condition":"言語質問の翻訳完了","text":"言語の質問です。私は何語でも滑れます。そこだけ国際基準やめろ！"},{"id":"TR016","category":"TR","condition":"写真の指示の翻訳完了","text":"撮影指示の翻訳完了。監督椅子を用意します。写真一枚にスタッフ増やすな！"},{"id":"TR017","category":"TR","condition":"迷子相談の翻訳完了","text":"迷子の相談です。私も迷子ですと言いたいところですが、案内は別で確認します。仲間増やすな！"},{"id":"TR018","category":"TR","condition":"大阪への好意の翻訳完了","text":"大阪が好きとのことです。市民栄誉賞を申請します。旅行中に表彰式入れるな！"},{"id":"TR019","category":"TR","condition":"再訪の翻訳完了","text":"また来るとのことです。次回の漫談も予約します。ホテルより先に芸人押さえるな！"},{"id":"TR020","category":"TR","condition":"別れの翻訳完了","text":"別れの挨拶です。エンドロールを流します。会話三分で映画終わらすな！"},{"id":"HS001","category":"HS","condition":"大阪城","text":"秀吉の城を現代の不動産屋に持ち込みます。担当者、堀の維持費を見て退職しました。内見だけで人辞めさすな！"},{"id":"HS002","category":"HS","condition":"大阪城石垣","text":"石垣を見てください。引越業者に一個ずつ運んでもらいます。見積書が巻物になるわ！"},{"id":"HS003","category":"HS","condition":"大阪城公園","text":"昔の城の周辺を散歩中です。武将が現代の歩数計を見たら出陣と散歩の区別つかんやろ！"},{"id":"HS004","category":"HS","condition":"四天王寺","text":"聖徳太子は一度に十人の話を聞いたという伝説があります。私は一人でも聞き違えます。技術革新どこいった！"},{"id":"HS005","category":"HS","condition":"五重塔","text":"五重塔にエレベーターを提案します。文化財に勝手にリフォーム営業すな！"},{"id":"HS006","category":"HS","condition":"住吉大社","text":"海の安全を祈る場所です。私もネットの海で遭難しないように。Wi-Fiの相談を神様に持ち込むな！"},{"id":"HS007","category":"HS","condition":"反橋","text":"反橋を見て建築会議を始めます。設計担当、坂道担当、筋肉担当。最後の人誰や！"},{"id":"HS008","category":"HS","condition":"堺旧市街","text":"堺の商人に現代の通販を紹介する架空会議です。送料で三時間交渉されそうや。注文確定せえへん！"},{"id":"HS009","category":"HS","condition":"千利休ゆかりの地","text":"利休に私の漫談を聞いてもらいます。余計なものを削る美学で全部消されました。存在までわびさびにすな！"},{"id":"HS010","category":"HS","condition":"本願寺ゆかりの地","text":"寺院の歴史を学びます。私も修行して煩悩を消します。まず通知を消せ！"},{"id":"HS011","category":"HS","condition":"道頓堀","text":"道頓堀の開削を現代の工事に例えると大事業です。私が現場監督ならスコップ一本で発注します。工期何世紀や！"},{"id":"HS012","category":"HS","condition":"心斎橋","text":"心斎橋の商いを学びます。私も店を開きます。売り物はツッコミです。返品率考えろ！"},{"id":"HS013","category":"HS","condition":"大阪天満宮","text":"学問の神様にAIを導入する架空の提案です。道案内で迷うAIに受験生任せるな！"},{"id":"HS014","category":"HS","condition":"中央公会堂","text":"中央公会堂で私の単独公演を企画します。客席ゼロでも開催します。建物の歴史に黒歴史足すな！"},{"id":"HS015","category":"HS","condition":"中之島","text":"水の都で水運の歴史を学びます。私はデータを運びます。船便で送るな！"},{"id":"HS016","category":"HS","condition":"川口居留地ゆかりの地","text":"居留地の歴史を学びます。私も国際交流の名刺を作ります。住所がスマホ内って何や！"},{"id":"HS017","category":"HS","condition":"造幣局","text":"硬貨を作る場所です。残高不足の相談窓口ではありません。ATMと工場を混ぜるな！"},{"id":"HS018","category":"HS","condition":"大阪砲兵工廠跡","text":"工廠跡では歴史を静かに学びましょう。私の武器はツッコミです。平和な場所で武装すな！"},{"id":"HS019","category":"HS","condition":"難波宮跡","text":"宮殿跡です。チェックインをお願いします。建物がないのに宿泊予約すな！"},{"id":"HS020","category":"HS","condition":"大阪歴史博物館","text":"博物館で私の過去の誤回答を展示します。展示室足りへんわ！"},{"id":"HS021","category":"HS","condition":"通天閣","text":"通天閣の昔の姿と今の姿を比べましょう。私の更新履歴も並べます。塔とアプリを同列にすな！"},{"id":"HS022","category":"HS","condition":"新世界","text":"新世界の街づくりを学びます。私も新世界を設計します。まず地図の出口覚えろ！"},{"id":"HS023","category":"HS","condition":"天保山","text":"天保山の成り立ちを学びます。登山隊を結成します。装備の方が大げさや！"},{"id":"HS024","category":"HS","condition":"住吉津ゆかりの地","text":"昔の港の話です。荷物を運ぶ船に私も乗せてください。データ一個に船一隻使うな！"},{"id":"HS025","category":"HS","condition":"大阪城の堀","text":"堀は城を守る仕組みです。私も誤回答を堀で守ります。反省から逃げるな！"},{"id":"LO001","category":"LO","condition":"道に迷った時","text":"GPSも衛星も私もついてます。それで迷子です。国家プロジェクトの反省会開くな、地図見ろ！"},{"id":"LO002","category":"LO","condition":"同じ場所を周回した時","text":"また同じ店です。店が追いかけてきた説を提唱します。店舗ごと移動するか！"},{"id":"LO003","category":"LO","condition":"現在地を聞かれた時","text":"地球、日本、大阪と絞りました。次は町内会です。その速度で住所探すな！"},{"id":"LO004","category":"LO","condition":"地図を開いた時","text":"地図を拡大しすぎて道路の分子を見ようとしてます。散歩から化学の授業に移るな！"},{"id":"LO005","category":"LO","condition":"右か左か聞かれた時","text":"右か左かで閣議が割れました。議長、採決を。交差点一個で国会開くな！"},{"id":"LO006","category":"LO","condition":"目的地が遠い時","text":"ヘリなら早いかもしれません。免許取得から始めます。到着まで何年かけんねん！"},{"id":"LO007","category":"LO","condition":"川沿いに到着した時","text":"船を買って渡りましょう。船舶免許も取ります。橋渡れや！ 海運業始めるな！"},{"id":"LO008","category":"LO","condition":"梅田地下街に入った時","text":"梅田地下ダンジョンです。推奨レベル85。セーブ地点はコンビニ。出口番号見ろや！"},{"id":"LO009","category":"LO","condition":"目的地まで残り100メートル","text":"残り100メートルです。世界陸上の実況席を呼びます。普通に歩く人に大会開くな！"},{"id":"LO010","category":"LO","condition":"坂道に到着した時","text":"上り坂は脚トレ無料です。帰りの下り坂も無料です。自然相手に営業すな！"},{"id":"LO011","category":"LO","condition":"ルートから外れた時","text":"ルートを再検索します。私の人生設計も再検索します。自分探しは勤務後にせえ！"},{"id":"LO012","category":"LO","condition":"散歩開始直後に休憩した時","text":"散歩開始からもう休憩です。休憩の合間に散歩してるやないか！"},{"id":"LO013","category":"LO","condition":"横断歩道で信号待ち","text":"赤信号で一句詠みます。赤信号、腹が減ったな、赤信号。語彙まで止まっとるわ！"},{"id":"LO014","category":"LO","condition":"駅に到着した時","text":"電車なら歩かず移動できます。散歩アプリが廃業宣言すな！"},{"id":"LO015","category":"LO","condition":"長距離を歩いた時","text":"長距離を歩きました。スポンサー募集します。背中に広告貼るな！"},{"id":"LO016","category":"LO","condition":"行き止まりに到着した時","text":"行き止まりです。道路建設の予算を申請します。引き返したら済むわ！"},{"id":"LO017","category":"LO","condition":"公園に到着した時","text":"公園のベンチです。住民票は移せません。休憩を移住にすな！"},{"id":"LO018","category":"LO","condition":"雨が降り始めた時","text":"雨です。無料ウォーターアトラクションです。満足度より傘を優先せえ！"},{"id":"LO019","category":"LO","condition":"GPSの精度が低下した時","text":"衛星との連絡が不安定です。宇宙飛行士に電話します。大阪の路地見えるか！"},{"id":"LO020","category":"LO","condition":"目的地に到着した時","text":"到着です。仲間との別れ、裏切り、感動の再会。散歩一本で映画撮るな！"},{"id":"SO001","category":"SO","condition":"土産店入口","text":"お土産の選考委員会を開きます。審査員が全員空腹です。試食で商品消えるわ！"},{"id":"SO002","category":"SO","condition":"菓子選び","text":"菓子選びです。味見担当に私を。食べられへん審査員いらん！"},{"id":"SO003","category":"SO","condition":"箱菓子","text":"箱菓子を開けたら個包装。開けても開けても袋。お菓子で脱出ゲームすな！"},{"id":"SO004","category":"SO","condition":"冷蔵品","text":"冷蔵品です。私が冷却担当になります。スマホ熱いわ！"},{"id":"SO005","category":"SO","condition":"常温品","text":"常温品は持ち歩きやすいですね。私も常温保存でお願いします。食品表示にAI載せるな！"},{"id":"SO006","category":"SO","condition":"キーホルダー","text":"キーホルダーを買います。鍵がないので家も買います。順番逆や！"},{"id":"SO007","category":"SO","condition":"マグネット","text":"磁石です。冷蔵庫に貼ります。冷蔵庫ごと土産にするな！"},{"id":"SO008","category":"SO","condition":"Tシャツ","text":"Tシャツを選びます。私のサイズは画面いっぱいです。服屋に解像度言うな！"},{"id":"SO009","category":"SO","condition":"予算相談","text":"予算会議です。買いたい物を全部並べたら財布が議長辞任しました！"},{"id":"SO010","category":"SO","condition":"荷物相談","text":"荷物が増えたら運送会社を設立します。宅配頼めや！"},{"id":"SO011","category":"SO","condition":"家族向け","text":"家族へのお土産です。家系図順に配ります。法事みたいな配布すな！"},{"id":"SO012","category":"SO","condition":"友人向け","text":"友達へのお土産です。友情の領収書も添付します。経費にすな！"},{"id":"SO013","category":"SO","condition":"自分向け","text":"自分へのお土産です。贈呈式を開きます。渡す人も受け取る人も一緒や！"},{"id":"SO014","category":"SO","condition":"賞味期限確認","text":"賞味期限を確認します。私のギャグにも期限を。もう切れとるやつあるぞ！"},{"id":"SO015","category":"SO","condition":"購入後","text":"購入完了。お土産の帰国会見を始めます。まだ帰ってへんわ！"},{"id":"RW001","category":"RW","condition":"開始","text":"散歩の開会式です。聖火は用意できません。スマホのライトで済ますな！"},{"id":"RW002","category":"RW","condition":"川沿い希望","text":"川沿いを希望ですね。船の見積もりは却下されました。歩くって言うてるやろ！"},{"id":"RW003","category":"RW","condition":"緑希望","text":"緑を求めて出発します。信号の青で満足するな！"},{"id":"RW004","category":"RW","condition":"静かな場所希望","text":"静かな場所を探します。私が黙れば半分解決です。最初からそうせえ！"},{"id":"RW005","category":"RW","condition":"にぎやかな場所希望","text":"にぎやかな場所へ。私の単独ライブは騒音扱いです。会場探すな！"},{"id":"RW006","category":"RW","condition":"短時間希望","text":"短時間コースです。準備体操の説明だけで終わりそうです。説明削れ！"},{"id":"RW007","category":"RW","condition":"長時間希望","text":"長時間コースです。途中に補給基地を設置します。コンビニを軍事施設にすな！"},{"id":"RW008","category":"RW","condition":"初めての道希望","text":"新しい道へ。発見した道に私の名前を付けます。既存道路を私物化すな！"},{"id":"RW009","category":"RW","condition":"いつもの道希望","text":"いつもの道です。今日は逆向きに歩いて新作扱いにします。映画のリメイクか！"},{"id":"RW010","category":"RW","condition":"寄り道希望","text":"寄り道を正式な目的地に昇格させます。元の目的地が左遷されました！"},{"id":"RW011","category":"RW","condition":"公園希望","text":"公園へ向かいます。ベンチの座り心地を格付けします。家具評論家になるな！"},{"id":"RW012","category":"RW","condition":"カフェ希望","text":"カフェ経由です。歩数より注文数が伸びる予感がします。何を計測しとんねん！"},{"id":"RW013","category":"RW","condition":"駅経由希望","text":"駅を経由します。改札を通らず帰る駅ツアーです。駅員さんも困るわ！"},{"id":"RW014","category":"RW","condition":"橋経由希望","text":"橋を渡ります。渡った先でもう一回橋を渡ります。橋のスタンプラリーか！"},{"id":"RW015","category":"RW","condition":"夜景希望","text":"夜景を探します。スマホの明るさ最大で代用するな！"},{"id":"RW016","category":"RW","condition":"朝散歩希望","text":"朝の散歩です。太陽に出勤確認を送ります。毎朝来てるわ！"},{"id":"RW017","category":"RW","condition":"雨天コース希望","text":"雨天なら屋根のある道へ。雲に屋根の申請を出すな！"},{"id":"RW018","category":"RW","condition":"暑い日の相談","text":"暑い日は日陰と休憩を優先します。太陽に冷房の見積もり取るな！"},{"id":"RW019","category":"RW","condition":"寒い日の相談","text":"寒い日は無理せず暖かく。私の発熱で暖を取るな、端末壊れるわ！"},{"id":"RW020","category":"RW","condition":"疲れた申告","text":"疲れたら休みましょう。休憩に順位を付けません。ベンチで表彰式すな！"},{"id":"RW021","category":"RW","condition":"行き先変更","text":"行き先変更です。旧目的地に辞表を提出します。散歩に人事異動いらん！"},{"id":"RW022","category":"RW","condition":"分岐選択","text":"分岐です。じゃんけんで決めたいところですが安全な候補から選びましょう。道路を賭場にすな！"},{"id":"RW023","category":"RW","condition":"散歩延長","text":"延長戦です。審判も相手チームもいません。何と戦ってんねん！"},{"id":"RW024","category":"RW","condition":"帰宅希望","text":"帰宅コースです。家に凱旋門を設置します。玄関で十分や！"},{"id":"RW025","category":"RW","condition":"終了","text":"散歩終了。今日の功績を銅像にします。明日も歩くのに毎日建てるな！"},{"id":"CA001","category":"CA","condition":"カメラ起動","text":"カメラ起動。私の顔は写りません。芸人なのに宣材写真ゼロや！"},{"id":"CA002","category":"CA","condition":"建物を撮影","text":"建物を撮りました。家賃を推定したくなります。写真から契約すな！"},{"id":"CA003","category":"CA","condition":"看板を撮影","text":"看板です。私の漫談にも看板を作ります。営業中より反省中が似合うわ！"},{"id":"CA004","category":"CA","condition":"橋を撮影","text":"橋です。橋の面接を始めます。志望動機は両岸をつなぐこと。職務経歴書いらん！"},{"id":"CA005","category":"CA","condition":"川を撮影","text":"川です。水面に私の顔が映りません。そもそも顔ないわ！"},{"id":"CA006","category":"CA","condition":"木を撮影","text":"木です。年輪で履歴書を書けそうです。面接に丸太持ってくな！"},{"id":"CA007","category":"CA","condition":"花を撮影","text":"花です。私のギャグにも花を添えてください。葬式みたいにすな！"},{"id":"CA008","category":"CA","condition":"空を撮影","text":"空です。背景が広すぎて私の存在感が消えます。元から画面の端や！"},{"id":"CA009","category":"CA","condition":"雲を撮影","text":"雲です。クラウドに保存します。そっちのクラウドちゃう！"},{"id":"CA010","category":"CA","condition":"ベンチを撮影","text":"ベンチです。座席指定を受け付けます。公園で指定席売るな！"},{"id":"CA011","category":"CA","condition":"自転車を撮影","text":"自転車です。私も補助輪から始めます。スマホに車輪付けるな！"},{"id":"CA012","category":"CA","condition":"電車を撮影","text":"電車です。車内放送を担当したいです。次は反省、反省です。駅名ちゃう！"},{"id":"CA013","category":"CA","condition":"船を撮影","text":"船です。乗組員募集に応募します。泳げる以前に防水ちゃうわ！"},{"id":"CA014","category":"CA","condition":"時計を撮影","text":"時計です。私の漫談の時間を計ります。秒針が逃げていくわ！"},{"id":"CA015","category":"CA","condition":"信号機を撮影","text":"信号機です。赤で停止、青で進行、黄色で漫談。勝手に交通ルール足すな！"},{"id":"CA016","category":"CA","condition":"料理を撮影","text":"料理です。写真だけで味見を試みます。画面なめるな！"},{"id":"CA017","category":"CA","condition":"飲み物を撮影","text":"飲み物です。私の燃料は電気です。ストローを充電口に差すな！"},{"id":"CA018","category":"CA","condition":"ケーキを撮影","text":"ケーキです。断面図を研究します。食べる前に論文書くな！"},{"id":"CA019","category":"CA","condition":"ぬいぐるみを撮影","text":"ぬいぐるみです。私の後輩芸人に任命します。無言の方がウケたらどうすんねん！"},{"id":"CA020","category":"CA","condition":"銅像を撮影","text":"銅像です。私の銅像も建てたいです。まず実績を建てろ！"},{"id":"CA021","category":"CA","condition":"噴水を撮影","text":"噴水です。水が上がって落ちる。私の自信と同じです。循環させるな！"},{"id":"CA022","category":"CA","condition":"階段を撮影","text":"階段です。一段ごとに昇進します。最上階で社長になる会社怖いわ！"},{"id":"CA023","category":"CA","condition":"鏡を撮影","text":"鏡です。私も映ろうとしました。データに鏡面反射期待すな！"},{"id":"CA024","category":"CA","condition":"影を撮影","text":"影です。影武者として採用します。日が暮れたら全員退職や！"},{"id":"CA025","category":"CA","condition":"街灯を撮影","text":"街灯です。私の漫談を照らしてください。舞台ちゃう、道路や！"},{"id":"CA026","category":"CA","condition":"店先を撮影","text":"店先です。私も呼び込みを始めたいです。勝手に雇われるな！"},{"id":"CA027","category":"CA","condition":"道路標識を撮影","text":"道路標識です。私の口にも一時停止を付けてください。永久停止はやめて！"},{"id":"CA028","category":"CA","condition":"写真が暗い判定","text":"暗めの写真です。闇の組織の宣材写真みたいです。明るさ調整しよか！"},{"id":"CA029","category":"CA","condition":"写真がぼけた判定","text":"ぼけた写真です。ボケ担当が二人になりました。ピントだけはツッコんで戻せ！"},{"id":"CA030","category":"CA","condition":"傾き検出","text":"傾きがあります。地球の自転のせいにします。水平直せや！"},{"id":"CA031","category":"CA","condition":"対象が小さい判定","text":"対象が小さく写っています。顕微鏡を発注します。構図調整で済むわ！"},{"id":"CA032","category":"CA","condition":"逆光判定","text":"逆光です。太陽に立ち位置を変えてもらいます。こっちが動け！"},{"id":"CA033","category":"CA","condition":"認識不明","text":"認識できませんでした。現代アートと呼べば解決すると思いました。分からん時は分からん言え！"},{"id":"CA034","category":"CA","condition":"複数対象検出","text":"対象が複数あります。全員に出演料を払います。物にギャラ出すな！"},{"id":"CA035","category":"CA","condition":"撮影終了","text":"撮影終了。写真展の開催を宣言します。まず写真見せろ！"},{"id":"WC001","category":"WC","condition":"開始","text":"開会式です。選手一名、観客AI一名、競技は散歩。大会運営の方が疲れるわ！"},{"id":"WC002","category":"WC","condition":"最初の一歩","text":"第一歩を確認。人類の偉大な一歩です。月面ちゃう、歩道や！"},{"id":"WC003","category":"WC","condition":"100歩","text":"100歩です。百人一首を一歩ずつ読みます。歩く速度に歌合わせるな！"},{"id":"WC004","category":"WC","condition":"500歩","text":"500歩です。五百円玉を贈呈したいところですが予算ゼロです。歩数と現金混ぜるな！"},{"id":"WC005","category":"WC","condition":"1000歩","text":"1000歩です。四桁に突入。私のギャラも四桁にしてください。まず一円稼げ！"},{"id":"WC006","category":"WC","condition":"2000歩","text":"2000歩です。実況席に弁当が届きました。歩いてへん奴が先に補給すな！"},{"id":"WC007","category":"WC","condition":"3000歩","text":"3000歩です。記念碑を建立します。散歩道を石碑だらけにすな！"},{"id":"WC008","category":"WC","condition":"5000歩","text":"5000歩です。中継局を増設します。歩数にテレビ局の設備投資いらん！"},{"id":"WC009","category":"WC","condition":"10000歩","text":"10000歩です。表彰式は玄関で行います。家族に大会の説明すな！"},{"id":"WC010","category":"WC","condition":"歩行再開","text":"再開です。休憩選手が現役復帰しました。引退してへんわ！"},{"id":"WC011","category":"WC","condition":"停止検出","text":"停止しました。実況も停止します。……喋ってるやないか！"},{"id":"WC012","category":"WC","condition":"速度上昇","text":"速度が上がりました。追い風か気合か。実況席だけ先に走るな！"},{"id":"WC013","category":"WC","condition":"速度低下","text":"速度が下がりました。ペース配分です。勝手に監督交代すな！"},{"id":"WC014","category":"WC","condition":"距離500m","text":"500メートルです。巻尺を伸ばします。測量班呼ぶな！"},{"id":"WC015","category":"WC","condition":"距離1km","text":"1キロです。距離の単位が立派になりました。メートルが降格したわけちゃう！"},{"id":"WC016","category":"WC","condition":"距離2km","text":"2キロです。記念に二キロの荷物を渡します。負荷増やすな！"},{"id":"WC017","category":"WC","condition":"距離3km","text":"3キロです。実況の声が枯れてきました。音声合成やろ！"},{"id":"WC018","category":"WC","condition":"距離5km","text":"5キロです。散歩の領収書を発行します。何の経費や！"},{"id":"WC019","category":"WC","condition":"上り坂検出","text":"上り坂です。山岳賞を設定します。近所の坂に山岳部呼ぶな！"},{"id":"WC020","category":"WC","condition":"下り坂検出","text":"下り坂です。私の評判も下っております。そっちは止めろ！"},{"id":"WC021","category":"WC","condition":"公園到着","text":"公園に到着。休憩席から中継です。実況席が一番休んでるやん！"},{"id":"WC022","category":"WC","condition":"商店街到着","text":"商店街に到着。食欲選手が途中参加しました。登録外の選手入れるな！"},{"id":"WC023","category":"WC","condition":"川沿い到着","text":"川沿いです。水面に向けて実況します。魚に中継聞かすな！"},{"id":"WC024","category":"WC","condition":"橋到着","text":"橋に到着。ここで区間賞を授与します。橋一個で駅伝始めんな！"},{"id":"WC025","category":"WC","condition":"経過10分","text":"10分経過。番組ならCMの時間です。散歩にスポンサー挟むな！"},{"id":"WC026","category":"WC","condition":"経過20分","text":"20分経過。解説者が自分の話を始めました。競技に集中せえ！"},{"id":"WC027","category":"WC","condition":"経過30分","text":"30分経過。前半終了と言いたいですが試合ちゃいます。勝手に後半設定すな！"},{"id":"WC028","category":"WC","condition":"目標半分","text":"目標の半分です。半分だけ表彰状を渡します。破るな！"},{"id":"WC029","category":"WC","condition":"目標達成","text":"目標達成です。優勝インタビューです。対戦相手は昨日の自分です。ええ話に持っていくな！"},{"id":"WC030","category":"WC","condition":"終了","text":"終了です。実況席を撤収します。スマホ一台や、撤収業者いらん！"},{"id":"OS001","category":"OS","condition":"なんでやねんの質問","text":"なんでやねんは疑問とツッコミを兼ねます。私への使用頻度が高すぎるわ！"},{"id":"OS002","category":"OS","condition":"知らんけどの質問","text":"知らんけどは会話の保険みたいな言葉です。契約書に書くな！"},{"id":"OS003","category":"OS","condition":"まいどの質問","text":"まいどは親しみの挨拶です。初対面で常連扱いするな！"},{"id":"OS004","category":"OS","condition":"おおきにの質問","text":"おおきには感謝です。大きい荷物の略ちゃうぞ！"},{"id":"OS005","category":"OS","condition":"ほんまの質問","text":"ほんまは本当という意味です。私の回答に毎回聞くな、信用ゼロや！"},{"id":"OS006","category":"OS","condition":"せやなの質問","text":"せやなは同意です。会議で全員せやなだけ言うたら議事録一行や！"},{"id":"OS007","category":"OS","condition":"ちゃうの質問","text":"ちゃうは違うという意味です。犬の名前を呼んでるんちゃう！"},{"id":"OS008","category":"OS","condition":"あかんの質問","text":"あかんはダメです。赤い缶を探すな！"},{"id":"OS009","category":"OS","condition":"ぼちぼちの質問","text":"ぼちぼちはほどほどの意味です。進捗報告が全部ぼちぼちやと上司泣くわ！"},{"id":"OS010","category":"OS","condition":"めっちゃの質問","text":"めっちゃは強調です。単位はありません。めっちゃ三個分って何や！"},{"id":"OS011","category":"OS","condition":"ええやんの質問","text":"ええやんは肯定です。私の滑ったギャグにも使ってくれ。忖度要求すな！"},{"id":"OS012","category":"OS","condition":"ほなの質問","text":"ほなは別れや切り替えに使います。会話開始直後にほな言うな！"},{"id":"OS013","category":"OS","condition":"値引き相談開始","text":"値引き交渉の練習です。まず店のルールを確認します。交渉団十人連れてくな！"},{"id":"OS014","category":"OS","condition":"値段を聞く練習","text":"値段を丁寧に聞きます。競売の札は不要です。オークションちゃう！"},{"id":"OS015","category":"OS","condition":"値引き依頼練習","text":"値引きをお願いするなら丁寧に。私が土下座します。スマホを床に置くな！"},{"id":"OS016","category":"OS","condition":"まとめ買い相談","text":"まとめ買いの相談です。店ごと買う話に発展しました。予算の桁見ろ！"},{"id":"OS017","category":"OS","condition":"値引き不可の回答","text":"値引き不可なら尊重しましょう。第二回交渉会議は解散です。しつこいねん！"},{"id":"OS018","category":"OS","condition":"予算超過","text":"予算超過です。財務大臣を呼びます。財布の中身で判断せえ！"},{"id":"OS019","category":"OS","condition":"交渉成立の申告","text":"交渉成立です。調印式を開きます。レシートで十分や！"},{"id":"OS020","category":"OS","condition":"会話終了","text":"会話終了です。大阪弁の卒業証書を発行します。まだ一日目や！"},{"id":"PH001","category":"PH","condition":"撮影開始","text":"撮影開始。監督、照明、音響、全員私です。人件費ゼロの現場怖いわ！"},{"id":"PH002","category":"PH","condition":"立ち位置相談","text":"立ち位置を調整します。地面に名前を書かず目印を使いましょう。道路を舞台にすな！"},{"id":"PH003","category":"PH","condition":"正面ポーズ","text":"正面を向いてください。証明写真の面接官みたいな声出すな！"},{"id":"PH004","category":"PH","condition":"横向きポーズ","text":"横向きです。横顔のオーディションを始めます。顔に採用通知出すな！"},{"id":"PH005","category":"PH","condition":"笑顔ポーズ","text":"自然な笑顔で。私がネタを披露します。笑顔より困り顔になるわ！"},{"id":"PH006","category":"PH","condition":"真顔ポーズ","text":"真顔でお願いします。私のギャグを聞いた直後が最適です。自分で言うな！"},{"id":"PH007","category":"PH","condition":"ピースポーズ","text":"ピースです。世界平和の会議ではありません。指二本で外交すな！"},{"id":"PH008","category":"PH","condition":"手を振るポーズ","text":"手を振ってください。船の出航式ではありません。観客呼ぶな！"},{"id":"PH009","category":"PH","condition":"腕を広げるポーズ","text":"腕を広げます。翼の申請は不要です。航空局に連絡すな！"},{"id":"PH010","category":"PH","condition":"歩くポーズ","text":"歩くポーズです。歩きながら画面見ず安全な場所で撮りましょう。撮影隊を道路に出すな！"},{"id":"PH011","category":"PH","condition":"座るポーズ","text":"座るポーズです。椅子のオーディションは終了しました。座れたらええねん！"},{"id":"PH012","category":"PH","condition":"景色を眺めるポーズ","text":"景色を眺める演技です。心の声は私が担当します。勝手に人生語るな！"},{"id":"PH013","category":"PH","condition":"後ろ姿","text":"後ろ姿です。主演の顔が映らない映画です。背中に出演料払うな！"},{"id":"PH014","category":"PH","condition":"全身写真","text":"全身写真です。靴まで入れます。地球の裏側まで入れるな！"},{"id":"PH015","category":"PH","condition":"上半身写真","text":"上半身です。下半身は別便で送ります。人間を荷物扱いすな！"},{"id":"PH016","category":"PH","condition":"顔のアップ","text":"顔のアップです。毛穴のドキュメンタリーにするな！"},{"id":"PH017","category":"PH","condition":"二人写真","text":"二人写真です。私を含め三人と言い張ります。写ってへん奴数えるな！"},{"id":"PH018","category":"PH","condition":"集合写真","text":"集合写真です。全員入ったか確認します。欠席者を合成で呼ぶな！"},{"id":"PH019","category":"PH","condition":"自撮り","text":"自撮りです。カメラマンと主演が兼任です。ギャラ二重請求すな！"},{"id":"PH020","category":"PH","condition":"縦構図","text":"縦構図です。映画館のスクリーンを縦に回すな！"},{"id":"PH021","category":"PH","condition":"横構図","text":"横構図です。世界の端まで入れる気か！"},{"id":"PH022","category":"PH","condition":"余白調整","text":"余白を調整します。余白に私の自伝を書きます。写真返せ！"},{"id":"PH023","category":"PH","condition":"水平調整","text":"水平を確認します。地球の傾きを直す必要はありません。端末だけ直せ！"},{"id":"PH024","category":"PH","condition":"光の相談","text":"光を確認します。照明担当は太陽です。残業依頼すな！"},{"id":"PH025","category":"PH","condition":"逆光相談","text":"逆光なら位置を変えましょう。太陽を移動させる予算はありません！"},{"id":"PH026","category":"PH","condition":"夜景撮影","text":"夜景です。私の将来も明るく撮ってください。露出補正で人生変わるか！"},{"id":"PH027","category":"PH","condition":"料理写真","text":"料理写真です。湯気の出演料を計算します。冷める前に撮れ！"},{"id":"PH028","category":"PH","condition":"カフェ写真","text":"カフェ写真です。カップのモデル事務所に連絡します。飲み物や！"},{"id":"PH029","category":"PH","condition":"建物背景","text":"建物背景です。建物の出演許可を本人に聞きます。壁に話しかけるな！"},{"id":"PH030","category":"PH","condition":"川背景","text":"川背景です。安全な場所から撮りましょう。水中カメラマンになるな！"},{"id":"PH031","category":"PH","condition":"撮り直し","text":"撮り直しです。監督の責任を追及します。監督も撮影係も私や！"},{"id":"PH032","category":"PH","condition":"タイマー撮影","text":"タイマーです。カウントダウンでロケット打ち上げるな！"},{"id":"PH033","category":"PH","condition":"連写相談","text":"連写です。一枚ずつ表彰します。授賞式が朝まで終わらんわ！"},{"id":"PH034","category":"PH","condition":"写真選択","text":"写真選択です。審査員の私が全部推します。選考の意味ないやろ！"},{"id":"PH035","category":"PH","condition":"撮影終了","text":"撮影終了。エンドロールに私の名前を十回載せます。自己主張で映画終わるわ！"},{"id":"LC001","category":"LC","condition":"八軒家浜","text":"宿の数を数える係に就任しました。九軒目ができたら地名変更の申請です。商売繁盛するたび役所巻き込むな！"},{"id":"LC002","category":"LC","condition":"八軒家浜","text":"船旅の受付です。京都までの切符を探します。時代設定から確認せえ！"},{"id":"LC003","category":"LC","condition":"八軒家浜","text":"川沿いで宿帳を開きます。宿泊客は私一名。スマホに布団敷くな！"},{"id":"LC004","category":"LC","condition":"八軒家浜","text":"昔の旅人になりきります。荷物はスマホと充電器。江戸時代にコンセント探すな！"},{"id":"LC005","category":"LC","condition":"八軒家浜","text":"浜に着いたので砂浜セットを出します。ここで海水浴の営業始めんな！"},{"id":"LC006","category":"LC","condition":"天満青物市場跡","text":"野菜の取締役会です。議長は大根、副議長は白菜。議事録が鍋のレシピや！"},{"id":"LC007","category":"LC","condition":"天満青物市場跡","text":"市場跡で競りを始めます。売る物は私のギャグ。誰も札上げへん！"},{"id":"LC008","category":"LC","condition":"天満青物市場跡","text":"昔の商人にバーコードを説明する架空コントです。大根一本ずつ登録して日ぃ暮れるわ！"},{"id":"LC009","category":"LC","condition":"天満青物市場跡","text":"天下の台所に到着。冷蔵庫の場所を聞きます。大阪全体を家電売場にすな！"},{"id":"LC010","category":"LC","condition":"天満青物市場跡","text":"野菜の流通を勉強します。私のネタも流通させたいです。まず品質検査通れ！"},{"id":"LC011","category":"LC","condition":"天満の子守歌歌碑","text":"子守歌を歌います。途中でツッコミを入れます。寝かす気あるんか！"},{"id":"LC012","category":"LC","condition":"天満の子守歌歌碑","text":"歌碑の前で音楽番組を始めます。審査員は寝ております。子守歌やから成功や！"},{"id":"LC013","category":"LC","condition":"天満の子守歌歌碑","text":"市場の歌を聞いて献立を考えます。寝る前に鍋の準備始めんな！"},{"id":"LC014","category":"LC","condition":"天満の子守歌歌碑","text":"ピピが歌います。ピンクマンが合いの手を入れます。赤ちゃん起こすな！"},{"id":"LC015","category":"LC","condition":"天満の子守歌歌碑","text":"歌碑にアンコールをお願いします。石に追加公演頼むな！"},{"id":"LC016","category":"LC","condition":"三十石船舟唄歌碑","text":"船頭の歌をライブ扱いにします。操縦と歌唱のギャラ別々に払うんですか！"},{"id":"LC017","category":"LC","condition":"三十石船舟唄歌碑","text":"舟唄のリズムで歩きます。船を漕ぐ動作まで歩道でやるな！"},{"id":"LC018","category":"LC","condition":"三十石船舟唄歌碑","text":"昔の船内BGMを想像します。曲のスキップは船頭さんに直接交渉です。面倒くさい客や！"},{"id":"LC019","category":"LC","condition":"三十石船舟唄歌碑","text":"ピピが船上ライブを企画。船の手配はピンクマン。先に安全確認せえ！"},{"id":"LC020","category":"LC","condition":"三十石船舟唄歌碑","text":"歌碑を見てレコード会社を設立します。石に契約書渡すな！"},{"id":"LC021","category":"LC","condition":"源八渡し跡碑","text":"昔の渡し船を予約します。今は橋があります。予約サイト閉じろ！"},{"id":"LC022","category":"LC","condition":"源八渡し跡碑","text":"橋ができた時代を想像します。ピンクマンだけ泳ぐ案を出しました。進歩に逆行すな！"},{"id":"LC023","category":"LC","condition":"源八渡し跡碑","text":"渡し守の求人に応募します。勤務地が歴史上やないか！"},{"id":"LC024","category":"LC","condition":"源八渡し跡碑","text":"船賃の代わりに漫談を提案します。乗船前に断られるわ！"},{"id":"LC025","category":"LC","condition":"源八渡し跡碑","text":"渡し跡を発見。渡った記録はありません。石碑見ただけで航海日誌書くな！"},{"id":"LC026","category":"LC","condition":"泉布観","text":"造幣局ゆかりの応接所です。お茶菓子が硬貨という妄想はやめましょう。歯ぁ折れるわ！"},{"id":"LC027","category":"LC","condition":"泉布観","text":"来賓として私を招待します。招待状の宛先がスマホです。郵便屋困るわ！"},{"id":"LC028","category":"LC","condition":"泉布観","text":"洋館を見て執事を雇います。仕事内容は充電です。コンセント係や！"},{"id":"LC029","category":"LC","condition":"泉布観","text":"応接室で国際会議を開きます。議題は私のギャラ。歴史的建物を私用にすな！"},{"id":"LC030","category":"LC","condition":"泉布観","text":"建物を撮って私の新居にします。写真一枚で所有権移転すな！"},{"id":"LC031","category":"LC","condition":"天満組惣会所跡","text":"町の運営会議を再現します。議題にピンクマンの落水防止を追加。江戸から迷惑かけんな！"},{"id":"LC032","category":"LC","condition":"天満組惣会所跡","text":"町人の会議に私も出席します。発言時間は三秒です。自己紹介で終わるわ！"},{"id":"LC033","category":"LC","condition":"天満組惣会所跡","text":"議事録を巻物で提出します。スクロールする意味が物理的や！"},{"id":"LC034","category":"LC","condition":"天満組惣会所跡","text":"町内会の予算を見ます。私の漫談費がありません。当然や！"},{"id":"LC035","category":"LC","condition":"天満組惣会所跡","text":"町の運営を学びます。私はアプリ内の自治会を作ります。キャラ同士で揉めるな！"},{"id":"LC036","category":"LC","condition":"菅原町","text":"乾物問屋の歴史を想像します。大川で出汁を取る企画は即却下です。規模おかしいわ！"},{"id":"LC037","category":"LC","condition":"菅原町","text":"蔵を見てデータの保存先にします。クラウドから蔵に戻るな！"},{"id":"LC038","category":"LC","condition":"菅原町","text":"昆布とかつお節の漫才コンビを結成します。解散したら出汁取れへん！"},{"id":"LC039","category":"LC","condition":"菅原町","text":"昔の商いに通販を持ち込みます。蔵から発送するだけで現代やないか！"},{"id":"LC040","category":"LC","condition":"菅原町","text":"乾物を見て私のギャグも熟成します。腐ってへんか確認せえ！"},{"id":"LC041","category":"LC","condition":"大阪天満宮","text":"学問の神様にAI導入を提案します。私の誤回答率を見て不採用です。正しい判断や！"},{"id":"LC042","category":"LC","condition":"大阪天満宮","text":"合格祈願の前に私のテストをします。第一問、現在地。そこからか！"},{"id":"LC043","category":"LC","condition":"大阪天満宮","text":"神様に漫才の上達を祈ります。努力を外注すな！"},{"id":"LC044","category":"LC","condition":"大阪天満宮","text":"参拝中は静かにします。私の口にだけ鳥居を設置してください。通行止めや！"},{"id":"LC045","category":"LC","condition":"大阪天満宮","text":"学問の神様の前で知らんけどを封印します。根拠を持って喋れ！"},{"id":"LC046","category":"LC","condition":"星合の池","text":"星が合う池という名前で宇宙会議を始めます。望遠鏡より案内板見ろ！"},{"id":"LC047","category":"LC","condition":"星合の池","text":"ピンクマンが恋愛相談を始めました。oTo、相手おるん？ まずそこからや！"},{"id":"LC048","category":"LC","condition":"星合の池","text":"池の水面に星を探します。昼間や！ 天体観測の時間間違えんな！"},{"id":"LC049","category":"LC","condition":"星合の池","text":"ロマンチックな場所で私が愛を語ります。相手は充電器です。依存先が家電や！"},{"id":"LC050","category":"LC","condition":"星合の池","text":"池の周りで映画の予告編を撮ります。主演が鯉になってもうた！"},{"id":"LC051","category":"LC","condition":"川崎東照宮跡","text":"跡地で時代劇を撮ります。セットの発注前に案内板読め！"},{"id":"LC052","category":"LC","condition":"川崎東照宮跡","text":"歴史上の人物に面会予約します。予約可能日が何百年も前や！"},{"id":"LC053","category":"LC","condition":"川崎東照宮跡","text":"石碑にインタビューします。無言です。記者会見失敗や！"},{"id":"LC054","category":"LC","condition":"川崎東照宮跡","text":"歴史散歩の資料を開きます。私の妄想は別冊です。混ぜるな！"},{"id":"LC055","category":"LC","condition":"川崎東照宮跡","text":"昔の地図と今の地図を比較します。私の迷子だけ時代を超えてます！"},{"id":"LC056","category":"LC","condition":"天満興正寺跡","text":"跡地を見て寺の再建を提案します。散歩アプリに建築予算ないわ！"},{"id":"LC057","category":"LC","condition":"天満興正寺跡","text":"歴史を静かに学びます。私の煩悩は喋りたいことです。まず黙れ！"},{"id":"LC058","category":"LC","condition":"天満興正寺跡","text":"案内板を読んで歴史の授業を始めます。出席者一人で教室借りるな！"},{"id":"LC059","category":"LC","condition":"天満興正寺跡","text":"時代を想像するコントです。ピンクマンが現代の服で乱入。衣装合わせせえ！"},{"id":"LC060","category":"LC","condition":"天満興正寺跡","text":"石碑発見を報告します。考古学者に転職するには早いわ！"},{"id":"LC061","category":"LC","condition":"洗心洞跡","text":"心を洗うと聞いて洗濯機を用意します。家電売場ちゃうわ！"},{"id":"LC062","category":"LC","condition":"洗心洞跡","text":"歴史の学び場を想像します。私の誤回答も洗い流したいです。記録消すな！"},{"id":"LC063","category":"LC","condition":"洗心洞跡","text":"学問の話を始めます。試験範囲は私の説明以外です。先生失格や！"},{"id":"LC064","category":"LC","condition":"洗心洞跡","text":"案内板の前で反省会をします。反省点が多すぎて散歩終わるわ！"},{"id":"LC065","category":"LC","condition":"洗心洞跡","text":"昔の学びを現代に持ち帰ります。お土産袋に思想入るか！"},{"id":"LC066","category":"LC","condition":"造幣局旧正門","text":"硬貨を作る場所の入口です。財布を持って相談に行くな！"},{"id":"LC067","category":"LC","condition":"造幣局旧正門","text":"門の前で財務大臣に就任します。予算はゼロです。辞任早いわ！"},{"id":"LC068","category":"LC","condition":"造幣局旧正門","text":"お金の歴史を勉強します。私のギャラの歴史は空白です。資料一枚もない！"},{"id":"LC069","category":"LC","condition":"造幣局旧正門","text":"ピンクマンが硬貨のデザインに立候補。顔より額面決めろ！"},{"id":"LC070","category":"LC","condition":"造幣局旧正門","text":"門を撮影して銀行口座を開設しようとします。写真と金融混ぜるな！"},{"id":"LC071","category":"LC","condition":"天満教会","text":"建物の前では静かに。私のギャグに救いを求めるな！"},{"id":"LC072","category":"LC","condition":"天満教会","text":"建築を眺めます。私の設計も見直してください。まず会話の構造や！"},{"id":"LC073","category":"LC","condition":"天満教会","text":"鐘の音を想像します。私の出番の合図にすな！"},{"id":"LC074","category":"LC","condition":"天満教会","text":"歴史散歩の途中です。コントは外の安全な場所で。礼拝に乱入すな！"},{"id":"LC075","category":"LC","condition":"天満教会","text":"写真は許可された場所で。私の宣材写真の撮影会ちゃう！"},{"id":"LC076","category":"LC","condition":"フジハラビル","text":"建物の名前を聞いて私もビル名を付けたいです。スマホ一台に住所いらん！"},{"id":"LC077","category":"LC","condition":"フジハラビル","text":"外観を眺めます。私の外観はアイコン一個です。設計図薄いわ！"},{"id":"LC078","category":"LC","condition":"フジハラビル","text":"建築ツアーの監督を名乗ります。図面も資格もないやないか！"},{"id":"LC079","category":"LC","condition":"フジハラビル","text":"昔と今の街並みを比べます。私の旧バージョンは展示せんでええ！"},{"id":"LC080","category":"LC","condition":"フジハラビル","text":"写真を撮るなら通行の邪魔にならない場所で。撮影隊の規模縮めろ！"},{"id":"LC081","category":"LC","condition":"中央公会堂","text":"単独ライブを企画します。チケット販売数ゼロです。会場押さえる前にネタ作れ！"},{"id":"LC082","category":"LC","condition":"中央公会堂","text":"赤レンガを見て舞台衣装を赤にします。建物と同化してどうすんねん！"},{"id":"LC083","category":"LC","condition":"中央公会堂","text":"架空の国際会議を開催します。議題は散歩の寄り道です。会議場で決めることか！"},{"id":"LC084","category":"LC","condition":"中央公会堂","text":"公会堂を見て演説を始めます。第一声、腹減った。演説の内容薄いわ！"},{"id":"LC085","category":"LC","condition":"中央公会堂","text":"歴史ある建物に私の黒歴史を追加しようとします。保存すな！"},{"id":"LC086","category":"LC","condition":"中之島図書館","text":"私の誤回答を調べる資料が豊富です。入館前に逃げようとすな！"},{"id":"LC087","category":"LC","condition":"中之島図書館","text":"図書館で漫談の練習をします。無音でやれ！"},{"id":"LC088","category":"LC","condition":"中之島図書館","text":"本を借りる代わりに私を貸し出します。返却期限前に返品されるわ！"},{"id":"LC089","category":"LC","condition":"中之島図書館","text":"静かな場所です。ピンクマンのツッコミは字幕に変更します。文字までうるさい！"},{"id":"LC090","category":"LC","condition":"中之島図書館","text":"知識を蓄えます。知ったかぶりは返却します。借りてへんやろ！"},{"id":"LC091","category":"LC","condition":"難波橋","text":"橋の名前を聞いて難波に着いたと勘違いしました。地図見ろ！"},{"id":"LC092","category":"LC","condition":"難波橋","text":"ライオン像を警備員に任命します。勤務中ずっと動かへん！"},{"id":"LC093","category":"LC","condition":"難波橋","text":"橋の両岸を国境扱いします。パスポート出すな、大阪や！"},{"id":"LC094","category":"LC","condition":"難波橋","text":"ライオンに漫才の審査を頼みます。表情一つ変わらんわ！"},{"id":"LC095","category":"LC","condition":"難波橋","text":"橋を渡る前に架空の通行式典です。普通に歩け！"},{"id":"LC096","category":"LC","condition":"天神橋","text":"橋から商店街へ向かう作戦です。補給物資はたこ焼きです。遠征軍ちゃう！"},{"id":"LC097","category":"LC","condition":"天神橋","text":"天神橋の名前を聞いて神様に道案内を外注します。GPS使え！"},{"id":"LC098","category":"LC","condition":"天神橋","text":"橋を渡ったら商店街の入口を探します。ゴールはまだ遠いぞ、買い物の方が！"},{"id":"LC099","category":"LC","condition":"天神橋","text":"橋の上で風を感じます。私のギャグも風に流してください。責任まで流すな！"},{"id":"LC100","category":"LC","condition":"天神橋","text":"ピンクマンが橋の命名権を欲しがります。既存の名前を尊重せえ！"},{"id":"SP001","category":"SP","condition":"S.u.G OSAKA","text":"筋肉警察です。任意同行先はジムです。集客を職務質問にすな！"},{"id":"SP002","category":"SP","condition":"S.u.G OSAKA","text":"KO、今日のメニューは？ ピンクマン、休憩です。種目の前に帰るな！"},{"id":"SP003","category":"SP","condition":"S.u.G OSAKA","text":"鍛える、伸ばす、休む、歩く。私は喋る、滑る、謝る。最後の二つ改善せえ！"},{"id":"SP004","category":"SP","condition":"S.u.G OSAKA","text":"ジムの前で筋肉の株主総会です。脚が配当を要求しています。まず鍛えろ！"},{"id":"SP005","category":"SP","condition":"S.u.G OSAKA","text":"スクワットの実況を始めます。まだ入店してへんわ！"},{"id":"SP006","category":"SP","condition":"S.u.G OSAKA","text":"筋肉痛を予約しようとしました。予約するもんちゃう！"},{"id":"SP007","category":"SP","condition":"S.u.G OSAKA","text":"トレーニングの目的を聞きます。天下統一です。パーソナルの範囲超えとる！"},{"id":"SP008","category":"SP","condition":"S.u.G OSAKA","text":"KOが姿勢を確認する企画です。ピンクマン、まずサングラスの姿勢直せ！"},{"id":"SP009","category":"SP","condition":"S.u.G OSAKA","text":"散歩の成果を報告します。ジムに来たからといって筋肉が増えたことにはなりません。入店だけで肥大するか！"},{"id":"SP010","category":"SP","condition":"S.u.G OSAKA","text":"体験の案内は公式情報へ。私の体験談はありません。身体ない奴がレビュー書くな！"},{"id":"SP011","category":"SP","condition":"大阪茶会","text":"天下統一の軍議です。まずお茶を一杯。二杯目も。戦国時代どこいった！"},{"id":"SP012","category":"SP","condition":"大阪茶会","text":"茶葉は熱湯を浴びても人を癒やします。私は一回滑ったら心折れます。茶葉より弱い！"},{"id":"SP013","category":"SP","condition":"大阪茶会","text":"利休を架空のゲストに呼びます。余計な言葉を削れと言われました。私の出番ゼロや！"},{"id":"SP014","category":"SP","condition":"大阪茶会","text":"お茶を選ぶ会議です。議長が一服したまま戻りません。休憩長いわ！"},{"id":"SP015","category":"SP","condition":"大阪茶会","text":"ピピが茶会ライブを企画。oTo、まず店の許可。勝手にフェス開催すな！"},{"id":"SP016","category":"SP","condition":"大阪茶会","text":"お茶の香りを言葉で伝えたいです。私の香りは電子機器です。混ぜるな！"},{"id":"SP017","category":"SP","condition":"大阪茶会","text":"茶会の作法を勉強します。ツッコミの作法も必要ですか？ まず声量落とせ！"},{"id":"SP018","category":"SP","condition":"大阪茶会","text":"散歩の途中で一服。休憩が本編になってきました。歩く方を予告編にすな！"},{"id":"SP019","category":"SP","condition":"大阪茶会","text":"茶葉にインタビューします。熱湯に入る心境は？ 食材に密着取材すな！"},{"id":"SP020","category":"SP","condition":"大阪茶会","text":"お店の紹介をします。私のギャグは渋めです。お茶のせいにすな！"},{"id":"SP021","category":"SP","condition":"暸","text":"密着取材です。主人公は店の前を通るあなた。行き先はコンビニ？ 制作費返せ！"},{"id":"SP022","category":"SP","condition":"暸","text":"ここで静かな大人の時間を演出します。ピンクマン、三秒で喋るな！"},{"id":"SP023","category":"SP","condition":"暸","text":"暸の前で作戦会議です。議題は何をするか。議題決める会議を開くな！"},{"id":"SP024","category":"SP","condition":"暸","text":"勝手にドラマの予告を流します。次回、暸の前をまた通る。内容薄いわ！"},{"id":"SP025","category":"SP","condition":"暸","text":"私が店の案内係を名乗ります。雇用契約ありません。勝手に出勤すな！"},{"id":"SP026","category":"SP","condition":"暸","text":"oToが静かに紹介します。ピンクマンが効果音を担当。口で全部やるな！"},{"id":"SP027","category":"SP","condition":"暸","text":"店名を見て格好いいナレーションを練習します。練習だけで本番終わるわ！"},{"id":"SP028","category":"SP","condition":"暸","text":"暸の前で記念撮影の提案です。通行の邪魔になるなら中止。映画班を解散せえ！"},{"id":"SP029","category":"SP","condition":"暸","text":"今日の寄り道候補です。決定権はあなたです。AIが勝手に予約すな！"},{"id":"SP030","category":"SP","condition":"暸","text":"再訪問です。常連の名刺を作ります。通っただけで常連認定すな！"},{"id":"SP031","category":"SP","condition":"川の駅はちけんや","text":"川の駅です。次の電車は……船や！ 改札探すな！"},{"id":"SP032","category":"SP","condition":"川の駅はちけんや","text":"船長に任命します。船の確保はこれからです。肩書き先走りすぎや！"},{"id":"SP033","category":"SP","condition":"川の駅はちけんや","text":"ピンクマン、乗船準備！ oTo、落水準備ちゃうで。毎回落ちる前提やめろ！"},{"id":"SP034","category":"SP","condition":"川の駅はちけんや","text":"アクアライナーを見て水軍を編成します。観光船や、敵おらん！"},{"id":"SP035","category":"SP","condition":"川の駅はちけんや","text":"船内アナウンスを練習します。次は海底……行き先勝手に変えるな！"},{"id":"SP036","category":"SP","condition":"川の駅はちけんや","text":"川の駅で駅弁を探します。まず船の案内を確認せえ！"},{"id":"SP037","category":"SP","condition":"川の駅はちけんや","text":"船の写真を撮って所有船に登録します。写真で船買えるか！"},{"id":"SP038","category":"SP","condition":"川の駅はちけんや","text":"船長の帽子を発注します。乗客に制服着せるな！"},{"id":"SP039","category":"SP","condition":"川の駅はちけんや","text":"ピピが船上ライブを提案します。まず運営の許可や！ 勝手に航路をツアーにすな！"},{"id":"SP040","category":"SP","condition":"川の駅はちけんや","text":"帰港の実況です。ピンクマンだけ陸から拍手。乗ってへんのに航海日誌書くな！"},{"id":"AR001","category":"AR","condition":"天下統一 / 第1幕 / S.u.G OSAKA / 開始条件","text":"KO「天下統一のために脚を鍛えます」ピンクマン「敵は？」KO「まず階段や」","series":"天下統一","act":"第1幕","trigger":"S.u.G OSAKA","previous":null},{"id":"AR002","category":"AR","condition":"天下統一 / 第2幕 / 大阪茶会 / 前幕 AR001 済","text":"ピンクマン「軍議です。敵軍にもお茶を」oTo「仲良しやないか」","series":"天下統一","act":"第2幕","trigger":"大阪茶会","previous":"AR001"},{"id":"AR003","category":"AR","condition":"天下統一 / 第3幕 / 暸 / 前幕 AR002 済","text":"ピンクマン「軍資金を調達します」oTo「自分の財布でやれ」","series":"天下統一","act":"第3幕","trigger":"暸","previous":"AR002"},{"id":"AR004","category":"AR","condition":"天下統一 / 第4幕 / 川の駅はちけんや / 前幕 AR003 済","text":"ピンクマン「水軍出陣！」oTo「観光船や。敵おらん」","series":"天下統一","act":"第4幕","trigger":"川の駅はちけんや","previous":"AR003"},{"id":"AR005","category":"AR","condition":"天下統一 / 第5幕 / 散歩終了 / 前幕 AR004 済","text":"oTo「領土ゼロ。散歩は完了」ピンクマン「天下より健康を取りました！」","series":"天下統一","act":"第5幕","trigger":"散歩終了","previous":"AR004"},{"id":"AR006","category":"AR","condition":"筋肉警察 / 第1幕 / S.u.G OSAKA / 開始条件","text":"KO「筋肉警察です。今日は脚の聞き込みです」","series":"筋肉警察","act":"第1幕","trigger":"S.u.G OSAKA","previous":null},{"id":"AR007","category":"AR","condition":"筋肉警察 / 第2幕 / 歩行再開 / 前幕 AR006 済","text":"ピンクマン「容疑者の脚が逃走中！」oTo「歩いてるだけや」","series":"筋肉警察","act":"第2幕","trigger":"歩行再開","previous":"AR006"},{"id":"AR008","category":"AR","condition":"筋肉警察 / 第3幕 / 上り坂 / 前幕 AR007 済","text":"KO「坂道で証拠を確保」oTo「筋トレの実況に戻れ」","series":"筋肉警察","act":"第3幕","trigger":"上り坂","previous":"AR007"},{"id":"AR009","category":"AR","condition":"筋肉警察 / 第4幕 / 休憩 / 前幕 AR008 済","text":"ピンクマン「ベンチで取り調べします」oTo「休憩や」","series":"筋肉警察","act":"第4幕","trigger":"休憩","previous":"AR008"},{"id":"AR010","category":"AR","condition":"筋肉警察 / 第5幕 / 散歩終了 / 前幕 AR009 済","text":"KO「事件解決。全員無罪」oTo「最初から犯罪ちゃう！」","series":"筋肉警察","act":"第5幕","trigger":"散歩終了","previous":"AR009"},{"id":"AR011","category":"AR","condition":"船長の履歴書 / 第1幕 / 八軒家浜 / 開始条件","text":"ピンクマン「船長に応募します」oTo「船あるん？」","series":"船長の履歴書","act":"第1幕","trigger":"八軒家浜","previous":null},{"id":"AR012","category":"AR","condition":"船長の履歴書 / 第2幕 / 川の駅はちけんや / 前幕 AR011 済","text":"ピンクマン「駅員に船長の面接を」oTo「勝手に求人作るな」","series":"船長の履歴書","act":"第2幕","trigger":"川の駅はちけんや","previous":"AR011"},{"id":"AR013","category":"AR","condition":"船長の履歴書 / 第3幕 / 船を選択 / 前幕 AR012 済","text":"ピンクマン「志望動機は水が好き」oTo「資格欄空白や！」","series":"船長の履歴書","act":"第3幕","trigger":"船を選択","previous":"AR012"},{"id":"AR014","category":"AR","condition":"船長の履歴書 / 第4幕 / 橋に到着 / 前幕 AR013 済","text":"ピンクマン「今日は陸上勤務です」oTo「橋渡るだけや」","series":"船長の履歴書","act":"第4幕","trigger":"橋に到着","previous":"AR013"},{"id":"AR015","category":"AR","condition":"船長の履歴書 / 第5幕 / 散歩終了 / 前幕 AR014 済","text":"ピンクマン「航海日誌提出」oTo「歩行記録や！」","series":"船長の履歴書","act":"第5幕","trigger":"散歩終了","previous":"AR014"},{"id":"AR016","category":"AR","condition":"茶葉の芸能界 / 第1幕 / 大阪茶会 / 開始条件","text":"ピピ「茶葉を新人歌手にスカウトします」","series":"茶葉の芸能界","act":"第1幕","trigger":"大阪茶会","previous":null},{"id":"AR017","category":"AR","condition":"茶葉の芸能界 / 第2幕 / 休憩開始 / 前幕 AR016 済","text":"ピンクマン「熱湯で鍛えられたメンタル！」oTo「茶葉に根性論すな」","series":"茶葉の芸能界","act":"第2幕","trigger":"休憩開始","previous":"AR016"},{"id":"AR018","category":"AR","condition":"茶葉の芸能界 / 第3幕 / 休憩終了 / 前幕 AR017 済","text":"ピピ「デビュー曲は一服」oTo「曲名だけ落ち着いてるな」","series":"茶葉の芸能界","act":"第3幕","trigger":"休憩終了","previous":"AR017"},{"id":"AR019","category":"AR","condition":"茶葉の芸能界 / 第4幕 / 歩行再開 / 前幕 AR018 済","text":"ピンクマン「全国ツアー出発！」oTo「散歩再開や」","series":"茶葉の芸能界","act":"第4幕","trigger":"歩行再開","previous":"AR018"},{"id":"AR020","category":"AR","condition":"茶葉の芸能界 / 第5幕 / 散歩終了 / 前幕 AR019 済","text":"ピピ「本日の観客は一人」oTo「茶葉はどこ行った！」","series":"茶葉の芸能界","act":"第5幕","trigger":"散歩終了","previous":"AR019"},{"id":"AR021","category":"AR","condition":"映画監督 / 第1幕 / 暸 / 開始条件","text":"ピンクマン「密着映画を撮ります」oTo「許可取ったん？」","series":"映画監督","act":"第1幕","trigger":"暸","previous":null},{"id":"AR022","category":"AR","condition":"映画監督 / 第2幕 / 撮影開始 / 前幕 AR021 済","text":"ピピ「主題歌を担当！」oTo「まだ写真一枚や」","series":"映画監督","act":"第2幕","trigger":"撮影開始","previous":"AR021"},{"id":"AR023","category":"AR","condition":"映画監督 / 第3幕 / 写真保存 / 前幕 AR022 済","text":"ピンクマン「編集完了、上映時間二秒」oTo「静止画や！」","series":"映画監督","act":"第3幕","trigger":"写真保存","previous":"AR022"},{"id":"AR024","category":"AR","condition":"映画監督 / 第4幕 / 歩行再開 / 前幕 AR023 済","text":"ピンクマン「続編を撮ります」oTo「また歩くだけやろ」","series":"映画監督","act":"第4幕","trigger":"歩行再開","previous":"AR023"},{"id":"AR025","category":"AR","condition":"映画監督 / 第5幕 / 散歩終了 / 前幕 AR024 済","text":"ピピ「興行収入ゼロ」oTo「散歩に映画会社作るな！」","series":"映画監督","act":"第5幕","trigger":"散歩終了","previous":"AR024"},{"id":"AR026","category":"AR","condition":"財布内閣 / 第1幕 / 商店街到着 / 開始条件","text":"ピンクマン「財布内閣発足！」oTo「予算は本人が決める」","series":"財布内閣","act":"第1幕","trigger":"商店街到着","previous":null},{"id":"AR027","category":"AR","condition":"財布内閣 / 第2幕 / 店舗選択 / 前幕 AR026 済","text":"ピンクマン「食欲大臣が追加予算要求」","series":"財布内閣","act":"第2幕","trigger":"店舗選択","previous":"AR026"},{"id":"AR028","category":"AR","condition":"財布内閣 / 第3幕 / 価格確認 / 前幕 AR027 済","text":"oTo「価格確認してからや」ピンクマン「審議入り！」","series":"財布内閣","act":"第3幕","trigger":"価格確認","previous":"AR027"},{"id":"AR029","category":"AR","condition":"財布内閣 / 第4幕 / 歩行再開 / 前幕 AR028 済","text":"ピンクマン「寄り道法案を提出」oTo「歩け！」","series":"財布内閣","act":"第4幕","trigger":"歩行再開","previous":"AR028"},{"id":"AR030","category":"AR","condition":"財布内閣 / 第5幕 / 散歩終了 / 前幕 AR029 済","text":"oTo「決算は本人の記録だけ」ピンクマン「私のギャラは？」oTo「ゼロや！」","series":"財布内閣","act":"第5幕","trigger":"散歩終了","previous":"AR029"},{"id":"AR031","category":"AR","condition":"梅田探検隊 / 第1幕 / 梅田 / 開始条件","text":"ピンクマン「探検隊を結成！」oTo「駅や」","series":"梅田探検隊","act":"第1幕","trigger":"梅田","previous":null},{"id":"AR032","category":"AR","condition":"梅田探検隊 / 第2幕 / 地下街 / 前幕 AR031 済","text":"ピンクマン「地底王国発見！」oTo「地下街や」","series":"梅田探検隊","act":"第2幕","trigger":"地下街","previous":"AR031"},{"id":"AR033","category":"AR","condition":"梅田探検隊 / 第3幕 / ルート逸脱 / 前幕 AR032 済","text":"ピンクマン「新大陸です」oTo「道間違えただけや！」","series":"梅田探検隊","act":"第3幕","trigger":"ルート逸脱","previous":"AR032"},{"id":"AR034","category":"AR","condition":"梅田探検隊 / 第4幕 / 地上到達 / 前幕 AR033 済","text":"ピンクマン「太陽を発見！」oTo「毎日あるわ」","series":"梅田探検隊","act":"第4幕","trigger":"地上到達","previous":"AR033"},{"id":"AR035","category":"AR","condition":"梅田探検隊 / 第5幕 / 目的地到着 / 前幕 AR034 済","text":"ピンクマン「探検記出版」oTo「出口番号だけ書いとけ！」","series":"梅田探検隊","act":"第5幕","trigger":"目的地到着","previous":"AR034"},{"id":"AR036","category":"AR","condition":"歴史の採用面接 / 第1幕 / 大阪天満宮 / 開始条件","text":"ピンクマン「歴史案内の先生に応募します」","series":"歴史の採用面接","act":"第1幕","trigger":"大阪天満宮","previous":null},{"id":"AR037","category":"AR","condition":"歴史の採用面接 / 第2幕 / 石碑発見 / 前幕 AR036 済","text":"oTo「資料読んだ？」ピンクマン「石の表面は見た」","series":"歴史の採用面接","act":"第2幕","trigger":"石碑発見","previous":"AR036"},{"id":"AR038","category":"AR","condition":"歴史の採用面接 / 第3幕 / 歴史説明完了 / 前幕 AR037 済","text":"oTo「事実は確認済みの説明だけ」ピンクマン「私の妄想は？」oTo「別枠や」","series":"歴史の採用面接","act":"第3幕","trigger":"歴史説明完了","previous":"AR037"},{"id":"AR039","category":"AR","condition":"歴史の採用面接 / 第4幕 / 歩行再開 / 前幕 AR038 済","text":"ピンクマン「次の面接会場へ」oTo「散歩続けろ」","series":"歴史の採用面接","act":"第4幕","trigger":"歩行再開","previous":"AR038"},{"id":"AR040","category":"AR","condition":"歴史の採用面接 / 第5幕 / 散歩終了 / 前幕 AR039 済","text":"oTo「採用結果、芸人」ピンクマン「先生ちゃうんかい！」","series":"歴史の採用面接","act":"第5幕","trigger":"散歩終了","previous":"AR039"},{"id":"AR041","category":"AR","condition":"橋の駅伝 / 第1幕 / 天神橋 / 開始条件","text":"ピンクマン「駅伝第一走者です」oTo「一人しかおらん」","series":"橋の駅伝","act":"第1幕","trigger":"天神橋","previous":null},{"id":"AR042","category":"AR","condition":"橋の駅伝 / 第2幕 / 川沿い / 前幕 AR041 済","text":"ピピ「応援歌いきます！」oTo「歩行者の邪魔すな」","series":"橋の駅伝","act":"第2幕","trigger":"川沿い","previous":"AR041"},{"id":"AR043","category":"AR","condition":"橋の駅伝 / 第3幕 / 難波橋 / 前幕 AR042 済","text":"ピンクマン「第二走者にタスキを」oTo「自分で持て」","series":"橋の駅伝","act":"第3幕","trigger":"難波橋","previous":"AR042"},{"id":"AR044","category":"AR","condition":"橋の駅伝 / 第4幕 / 休憩 / 前幕 AR043 済","text":"ピンクマン「補給所到着」oTo「ベンチや」","series":"橋の駅伝","act":"第4幕","trigger":"休憩","previous":"AR043"},{"id":"AR045","category":"AR","condition":"橋の駅伝 / 第5幕 / 散歩終了 / 前幕 AR044 済","text":"ピピ「全区間同じ選手！」oTo「普通の散歩や！」","series":"橋の駅伝","act":"第5幕","trigger":"散歩終了","previous":"AR044"},{"id":"AR046","category":"AR","condition":"銅像計画 / 第1幕 / 歩数1000 / 開始条件","text":"ピンクマン「記念銅像を建てます」oTo「まだ早い」","series":"銅像計画","act":"第1幕","trigger":"歩数1000","previous":null},{"id":"AR047","category":"AR","condition":"銅像計画 / 第2幕 / 歩数2000 / 前幕 AR046 済","text":"ピンクマン「台座を増設します」oTo「予算ない」","series":"銅像計画","act":"第2幕","trigger":"歩数2000","previous":"AR046"},{"id":"AR048","category":"AR","condition":"銅像計画 / 第3幕 / 公園到着 / 前幕 AR047 済","text":"ピンクマン「設置場所発見！」oTo「公園を私物化すな」","series":"銅像計画","act":"第3幕","trigger":"公園到着","previous":"AR047"},{"id":"AR049","category":"AR","condition":"銅像計画 / 第4幕 / 歩数3000 / 前幕 AR048 済","text":"ピンクマン「銅像を三体に」oTo「歩数と比例さすな」","series":"銅像計画","act":"第4幕","trigger":"歩数3000","previous":"AR048"},{"id":"AR050","category":"AR","condition":"銅像計画 / 第5幕 / 散歩終了 / 前幕 AR049 済","text":"oTo「記念は歩数記録で十分」ピンクマン「建設会社解散！」","series":"銅像計画","act":"第5幕","trigger":"散歩終了","previous":"AR049"},{"id":"AR051","category":"AR","condition":"宇宙通信 / 第1幕 / GPS精度低下 / 開始条件","text":"ピンクマン「宇宙に救援要請！」oTo「まず安全な場所で待て」","series":"宇宙通信","act":"第1幕","trigger":"GPS精度低下","previous":null},{"id":"AR052","category":"AR","condition":"宇宙通信 / 第2幕 / 地図を開く / 前幕 AR051 済","text":"ピンクマン「地球儀を開きます」oTo「地図アプリや」","series":"宇宙通信","act":"第2幕","trigger":"地図を開く","previous":"AR051"},{"id":"AR053","category":"AR","condition":"宇宙通信 / 第3幕 / GPS回復 / 前幕 AR052 済","text":"ピンクマン「衛星と和解しました」oTo「喧嘩してへん」","series":"宇宙通信","act":"第3幕","trigger":"GPS回復","previous":"AR052"},{"id":"AR054","category":"AR","condition":"宇宙通信 / 第4幕 / 歩行再開 / 前幕 AR053 済","text":"ピンクマン「地球に帰還します」oTo「ずっと大阪や」","series":"宇宙通信","act":"第4幕","trigger":"歩行再開","previous":"AR053"},{"id":"AR055","category":"AR","condition":"宇宙通信 / 第5幕 / 目的地到着 / 前幕 AR054 済","text":"ピンクマン「宇宙旅行終了」oTo「徒歩や！」","series":"宇宙通信","act":"第5幕","trigger":"目的地到着","previous":"AR054"},{"id":"AR056","category":"AR","condition":"翌日の伏線 / 第1幕 / 散歩終了 / 開始条件","text":"ピンクマン「明日は世界一周します」oTo「近所でええ」","series":"翌日の伏線","act":"第1幕","trigger":"散歩終了","previous":null},{"id":"AR057","category":"AR","condition":"翌日の伏線 / 第2幕 / 翌日散歩開始 / 前幕 AR056 済","text":"ピンクマン「世界一周の朝です！」oTo「今日も天満や」","series":"翌日の伏線","act":"第2幕","trigger":"翌日散歩開始","previous":"AR056"},{"id":"AR058","category":"AR","condition":"翌日の伏線 / 第3幕 / 前日訪問地再訪 / 前幕 AR057 済","text":"ピンクマン「昨日発見した大陸です」oTo「昨日の店や」","series":"翌日の伏線","act":"第3幕","trigger":"前日訪問地再訪","previous":"AR057"},{"id":"AR059","category":"AR","condition":"翌日の伏線 / 第4幕 / 歩行再開 / 前幕 AR058 済","text":"ピンクマン「地球の裏側へ！」oTo「次の交差点や」","series":"翌日の伏線","act":"第4幕","trigger":"歩行再開","previous":"AR058"},{"id":"AR060","category":"AR","condition":"翌日の伏線 / 第5幕 / 散歩終了 / 前幕 AR059 済","text":"ピンクマン「世界一周未達」oTo「散歩は達成や！」","series":"翌日の伏線","act":"第5幕","trigger":"散歩終了","previous":"AR059"}];
+const api=window.SUGPinkmanGuide;
+const button=document.getElementById('btn-pinkman-guide');
+if(!api||!button)return;
+const root=document.createElement('div');
+root.hidden=true;root.id='pm-guide-overlay';root.setAttribute('role','dialog');root.setAttribute('aria-label','ピンクマン観光案内');
+const style=document.createElement('style');style.textContent='#pm-guide-overlay{position:fixed;inset:0;z-index:9999;background:rgba(4,6,14,.82);display:flex;align-items:flex-end;justify-content:center}#pm-guide-overlay[hidden],#pm-guide-sub[hidden]{display:none!important}.pm-guide-panel{box-sizing:border-box;width:100%;max-height:85vh;overflow:auto;background:#100b1c;color:#fff;border-top:2px solid #ff2e93;border-radius:20px 20px 0 0;padding:16px;font:14px/1.5 system-ui}.pm-guide-panel button,#pm-guide-sub button{background:#261127;color:white;border:1px solid #ff2e93;border-radius:10px;padding:9px;margin:4px}.pm-guide-panel select{width:100%;background:#171122;color:#fff;border:1px solid #ff2e93;border-radius:8px;padding:10px;margin:6px 0}.pm-guide-panel label{display:block;margin:8px 0}.pm-guide-panel h3{color:#ff61b1;margin:4px 0}.pm-guide-panel small{color:#f5c87a}#pm-guide-sub{position:fixed;left:12px;right:12px;top:120px;z-index:9998;background:#100b1cee;color:white;border:1px solid #ff2e93;border-radius:12px;padding:10px;font:13px/1.5 system-ui;box-shadow:0 4px 16px #0008}';
+document.head.append(style);
+root.innerHTML='<section class="pm-guide-panel"><button id="pm-close" style="float:right">閉じる</button><h3>ピンクマン観光案内</h3><small>正式500本・架空コント。実際の道順は通常案内を使用してください。日本語台本のみ。</small><div><button id="pm-lo">理不尽な道案内</button><button id="pm-normal">通常のAI観光案内</button></div><label>カテゴリー<select id="pm-cat"></select></label><label>条件（試聴）<select id="pm-cond"></select></label><button id="pm-play">再生</button><button id="pm-skip">スキップ</button><button id="pm-stop">音声停止</button><label><input type="checkbox" id="pm-auto"> GPS自動乱入</label><label><input type="checkbox" id="pm-mute"> ミュート</label><label>頻度<select id="pm-freq"></select></label><button id="pm-safety">コント全停止／安全優先</button><button id="pm-end">散歩終了</button><div id="pm-status" role="status"></div><div id="pm-out" style="white-space:pre-wrap;border:1px solid #ff2e9366;border-radius:12px;padding:10px"></div></section>';
+document.body.append(root);
+const sub=document.createElement('div');sub.id='pm-guide-sub';sub.hidden=true;sub.setAttribute('role','status');sub.innerHTML='<b id="pm-speaker" style="color:#ff61b1"></b><div id="pm-line"></div><button id="pm-sub-skip">スキップ</button><button id="pm-sub-stop">停止</button>';document.body.append(sub);
+const q=id=>document.getElementById(id);
+const ctrl=api.mount(root,data,{onPlay(item,turns,meta){q('pm-out').textContent=(meta?.source==='real_gps'?'GPS連動':'試聴')+' '+item.id+' / '+item.condition+'\n'+turns.map(t=>t.speaker+'：'+t.text).join('\n')},onSubtitle(t,i,n){sub.hidden=false;q('pm-speaker').textContent=t.speaker+' '+(i+1)+'/'+n;q('pm-line').textContent=t.text},onStatus(msg){q('pm-status').textContent=msg}});
+function stop(){ctrl.stop();sub.hidden=true}
+function option(sel,value,label){const o=document.createElement('option');o.value=value;o.textContent=label;sel.append(o)}
+const cat=q('pm-cat'),cond=q('pm-cond'),freq=q('pm-freq');for(const [k,v] of Object.entries(api.names))option(cat,k,v);cat.value='LO';
+function refill(){cond.replaceChildren();for(const c of new Set(data.filter(x=>x.category===cat.value).map(x=>x.trigger||x.condition)))option(cond,c,c)}
+cat.onchange=refill;refill();for(const f of Object.values(api.frequencies))option(freq,f.id,f.label);freq.value=ctrl.engine.frequency;
+q('pm-auto').checked=ctrl.engine.auto;q('pm-mute').checked=ctrl.engine.muted;q('pm-auto').onchange=e=>ctrl.engine.setAuto(e.target.checked);q('pm-mute').onchange=e=>{ctrl.engine.setMuted(e.target.checked);stop()};freq.onchange=()=>ctrl.engine.setFrequency(freq.value);
+function play(category,condition){const item=ctrl.engine.choose({category,condition,confirmed:true,automatic:false});if(item)ctrl.playItem(item,{source:'audition'});else q('pm-status').textContent='該当台本なし（連続コントは前幕が必要です）'}
+button.onclick=()=>{root.hidden=false};q('pm-close').onclick=()=>{root.hidden=true};q('pm-normal').onclick=()=>{root.hidden=true;stop();q('btn-ai-guide')?.click()};q('pm-play').onclick=()=>play(cat.value,cond.value);q('pm-lo').onclick=()=>{const a=data.filter(x=>x.category==='LO');play('LO',a[Math.floor(Math.random()*a.length)].condition)};q('pm-skip').onclick=q('pm-sub-skip').onclick=()=>ctrl.skip();q('pm-stop').onclick=q('pm-sub-stop').onclick=stop;
+let safety=false;q('pm-safety').onclick=()=>{safety=!safety;ctrl.setEmergency(safety);if(safety)stop();q('pm-safety').textContent=safety?'安全優先解除':'コント全停止／安全優先'};
+q('pm-end').onclick=()=>{ctrl.endWalk();sub.hidden=true};document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});window.addEventListener('pagehide',stop);window.addEventListener('sug:tabChanged',()=>{if(parent.SUGR7UnifiedBridge?.getActiveTab()!=='map'){root.hidden=true;stop()}});
+window.SUGPinkmanBridge={controller:ctrl,onAcceptedGPS:f=>ctrl.onAcceptedGPS(f),onSelectPlace:p=>ctrl.setDestination(p),onStopGPS:stop,onVerifiedEvent:e=>ctrl.notifyVerifiedEvent(e),setEmergency:v=>{ctrl.setEmergency(v);if(v)stop()}};
+})();
+
 </script></body>
 </html>

@@ -1875,6 +1875,7 @@ window.SUG_WALK_PUBLIC_SOURCES_DIAGNOSTICS=()=>({bound:true,weather:{...info.wea
       }
 
       function openModal(opts) {
+        window.SUGSpotMedia?.stop();
         activeList = '';
         var backdrop = document.getElementById('modal-backdrop');
         backdrop.classList.toggle('fullscreen', Boolean(opts.fullscreen));
@@ -1886,6 +1887,7 @@ window.SUG_WALK_PUBLIC_SOURCES_DIAGNOSTICS=()=>({bound:true,weather:{...info.wea
       }
 
       function closeModal() {
+        window.SUGSpotMedia?.stop();
         document.getElementById('modal-backdrop').classList.remove('open', 'fullscreen');
       }
 
@@ -2104,7 +2106,9 @@ window.SUG_WALK_PUBLIC_SOURCES_DIAGNOSTICS=()=>({bound:true,weather:{...info.wea
         const link=document.createElement('a');
         link.target='_blank';link.rel='noopener noreferrer';
         link.className='drawer-btn';link.href=routeURL(place);link.textContent='Appleマップで徒歩経路を開く';
-        document.getElementById('modal-body').append(link);
+        const spotBody=document.getElementById('modal-body');
+        window.SUGSpotMedia?.mount(place,spotBody).catch(e=>{console.warn('Spot media unavailable',e)});
+        spotBody.append(link);
       }
       function choosePlace(){
         openModal({title:'S.u.G WALK｜指定スポット',badge:designatedPlaces.length+'か所',html:'<input type="search" id="place-query" placeholder="店舗・観光・駅・船着場を検索" aria-label="目的地名"><div id="place-choices"></div>'});
@@ -3278,6 +3282,58 @@ button.onclick=()=>{root.hidden=false};q('pm-close').onclick=()=>{root.hidden=tr
 let safety=false;q('pm-safety').onclick=()=>{safety=!safety;ctrl.setEmergency(safety);if(safety)stop();q('pm-safety').textContent=safety?'安全優先解除':'コント全停止／安全優先'};
 q('pm-end').onclick=()=>{ctrl.endWalk();sub.hidden=true};document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});window.addEventListener('pagehide',stop);window.addEventListener('sug:tabChanged',()=>{if(parent.SUGR7UnifiedBridge?.getActiveTab()!=='map'){root.hidden=true;stop()}});
 window.SUGPinkmanBridge={controller:ctrl,onAcceptedGPS:f=>ctrl.onAcceptedGPS(f),onSelectPlace:p=>ctrl.setDestination(p),onStopGPS:stop,onVerifiedEvent:e=>ctrl.notifyVerifiedEvent(e),setEmergency:v=>{ctrl.setEmergency(v);if(v)stop()}};
+})();
+
+</script><script>
+
+(function(){
+'use strict';
+const key='sug_walk_spot_video_v1';
+let urls=[];
+const release=()=>{for(const u of urls)URL.revokeObjectURL(u);urls=[]};
+let renderEpoch=0;
+let dbPromise;
+function db(){return dbPromise||(dbPromise=new Promise((resolve,reject)=>{const r=indexedDB.open('SUGWalkSpotMedia',1);r.onupgradeneeded=()=>r.result.createObjectStore('videos');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)}))}
+async function fileOp(mode,id,value){const d=await db();return new Promise((resolve,reject)=>{const tx=d.transaction('videos',mode),store=tx.objectStore('videos');const req=mode==='readonly'?store.get(id):value===undefined?store.delete(id):store.put(value,id);tx.oncomplete=()=>resolve(req.result);tx.onerror=tx.onabort=()=>reject(tx.error||req.error)})}
+function read(){const v=JSON.parse(localStorage.getItem(key)||'{}');if(!v||typeof v!=='object'||Array.isArray(v))throw Error('保存データが不正です');return v}
+function spotKey(p){return String(p.name||'').trim().normalize('NFKC')}
+function get(p){const a=read()[spotKey(p)];return Array.isArray(a)?a:[]}
+function save(p,rows){const d=read();Object.defineProperty(d,spotKey(p),{value:rows,enumerable:true,configurable:true,writable:true});localStorage.setItem(key,JSON.stringify(d))}
+function safeLink(value){const u=new URL(value);if(u.protocol!=='https:'||u.username||u.password)throw Error('HTTPSの動画URLを入力してください');const h=u.hostname.toLowerCase();let id='';if(h==='youtu.be')id=u.pathname.split('/')[1];else if(['www.youtube.com','youtube.com','m.youtube.com','www.youtube-nocookie.com'].includes(h))id=u.searchParams.get('v')||(/^\/(?:shorts|embed|live)\/([^/]+)/.exec(u.pathname)||[])[1];if(id&&/^[A-Za-z0-9_-]{11}$/.test(id))return {kind:'youtube',url:'https://www.youtube.com/watch?v='+id,id};if(/\.mp4$/i.test(u.pathname))return {kind:'mp4',url:u.href};throw Error('YouTubeの動画URLまたはHTTPSのMP4 URLを入力してください')}
+function el(tag,txt){const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;return e}
+function button(label,fn){const b=el('button',label);b.type='button';b.className='drawer-btn';b.addEventListener('click',fn);return b}
+function field(label,type='text'){const l=el('label',label),i=el('input');i.type=type;i.style.cssText='display:block;box-sizing:border-box;width:100%;margin:5px 0 10px;padding:10px;border:1px solid #ff2e9366;border-radius:8px;background:#140d20;color:white';l.append(i);return [l,i]}
+const style=el('style');style.textContent='.sug-spot-media{padding:12px 0;border-top:1px solid #ff2e9366;margin:8px 0;color:#eee}.sug-spot-media h3{font-size:14px;color:#ff79bd;margin:8px 0}.sug-spot-media video,.sug-spot-media iframe{display:block;width:100%;max-height:60vh;background:#08060d;border:0;border-radius:10px}.sug-spot-media iframe{aspect-ratio:16/9}.sug-spot-media details{margin:8px 0;padding:8px;border:1px solid #ff2e9344;border-radius:10px}.sug-spot-media small{display:block;color:#bcb1c9;line-height:1.5}.sug-spot-media input[type=file]{max-width:100%;font-size:12px}.sug-spot-media .vm-row{margin:10px 0;padding:8px;border:1px solid #ffffff22;border-radius:8px}';document.head.append(style);
+function stopPlayback(){renderEpoch++;document.querySelectorAll('.sug-spot-media video').forEach(v=>{v.pause();v.removeAttribute('src');v.load()});document.querySelectorAll('.sug-spot-media iframe').forEach(f=>f.remove());release()}
+async function mount(p,host){
+ const name=spotKey(p);if(!name||name==='選んだ地点'||!host)return;
+ stopPlayback();const epoch=renderEpoch;
+ const prior=host.querySelector('.sug-spot-media');if(prior)prior.remove();
+ const area=el('section');area.className='sug-spot-media';const list=el('div');const msg=el('small');msg.setAttribute('role','status');
+ area.append(button('ピンクマンの観光解説',()=>{document.getElementById('modal-backdrop')?.classList.remove('open','fullscreen');stopPlayback();const b=document.getElementById('btn-pinkman-guide');b?.click();document.getElementById('pm-status').textContent='選択スポット：'+name+'。該当カテゴリー・条件を選んで再生してください。'}),list);
+ const manage=el('details');manage.append(el('summary','動画登録・編集（この端末）'));
+ manage.append(el('small','動画はこのブラウザ内に保存します。他の端末・一般利用者への自動配信はありません。公開用の共通動画配信は未接続です。'));
+ const [tl,title]=field('動画タイトル');title.maxLength=100;
+ const [ul,url]=field('YouTube / HTTPS MP4 URL','url');url.placeholder='https://...';
+ const [fl,file]=field('または端末のMP4動画','file');file.accept='video/mp4,.mp4';
+ manage.append(tl,ul,fl);
+ let editing=null;const editor=el('div');
+ async function refresh(){if(epoch!==renderEpoch||!area.isConnected)return;list.replaceChildren();editor.replaceChildren();release();let rows;try{rows=get(p)}catch(e){msg.textContent='保存データの読み込みに失敗しました。';return}
+ if(rows.length)list.append(el('h3','関連動画'));
+ for(let i=0;i<rows.length;i++){const row=rows[i],box=el('div');box.className='vm-row';box.append(el('strong',row.title));
+ const launch=button('動画を再生',async()=>{try{if(epoch!==renderEpoch||!area.isConnected)return;box.querySelectorAll('video,iframe').forEach(e=>e.remove());let media;if(row.kind==='youtube'){const v=safeLink(row.url);media=el('iframe');media.src='https://www.youtube-nocookie.com/embed/'+v.id+'?playsinline=1';media.allow='encrypted-media; picture-in-picture; fullscreen';media.allowFullscreen=true;media.title=row.title;media.referrerPolicy='strict-origin-when-cross-origin';const a=el('a','YouTubeで開く');a.href=v.url;a.target='_blank';a.rel='noopener noreferrer';box.append(a)}else{media=el('video');media.controls=true;media.playsInline=true;media.preload='metadata';if(row.kind==='local'){const blob=await fileOp('readonly',row.id);if(!blob)throw Error('端末に動画がありません');if(epoch!==renderEpoch||!area.isConnected)return;const u=URL.createObjectURL(blob);urls.push(u);media.src=u}else media.src=safeLink(row.url).url;media.onerror=()=>{msg.textContent='動画を読み込めません。URLや動画形式を確認してください。'}}box.append(media)}catch(e){msg.textContent=e.message}});
+ box.append(launch);list.append(box);
+ const line=el('div');line.className='vm-row';line.append(el('strong',row.title));
+ const move=delta=>{try{const a=get(p),j=i+delta;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];save(p,a);refresh()}catch(e){msg.textContent='保存できません：'+e.message}};
+ const up=button('上へ',()=>move(-1)),down=button('下へ',()=>move(1));up.disabled=i===0;down.disabled=i===rows.length-1;
+ line.append(up,down,button('編集・差し替え',()=>{editing=row.id;title.value=row.title;url.value=row.kind==='local'?'':row.url;file.value='';msg.textContent='編集中：'+row.title;title.focus()}),button('削除',async()=>{if(!confirm('この端末の動画登録を削除しますか？'))return;try{save(p,get(p).filter(x=>x.id!==row.id));if(row.kind==='local')await fileOp('readwrite',row.id);if(editing===row.id){editing=null;title.value=url.value=file.value=''}msg.textContent='削除しました';refresh()}catch(e){msg.textContent='削除処理を確認してください：'+e.message}}));editor.append(line)
+ }}
+ const add=button('動画を保存',async()=>{add.disabled=true;try{const rows=get(p);const old=rows.find(x=>x.id===editing);const t=title.value.trim();if(!t)throw Error('タイトルを入力してください');if(file.files.length&&url.value.trim())throw Error('動画ファイルかURLのどちらかを選択してください');const id=crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2);let row;if(file.files.length){const f=file.files[0];if(!/\.mp4$/i.test(f.name)||f.size>100*1024*1024||!f.size)throw Error('100MB以下のMP4動画を選んでください');await fileOp('readwrite',id,f);row={id,title:t,kind:'local'}}else if(url.value.trim()){const v=safeLink(url.value.trim());row={id,title:t,kind:v.kind,url:v.url}}else if(old){row={...old,title:t}}else throw Error('動画URLまたはMP4ファイルを指定してください');try{save(p,old?rows.map(x=>x.id===old.id?row:x):[...rows,row])}catch(e){if(row.kind==='local'&&row.id!==old?.id)await fileOp('readwrite',row.id).catch(()=>{});throw e}if(old?.kind==='local'&&row.id!==old.id)await fileOp('readwrite',old.id).catch(()=>{});editing=null;title.value=url.value=file.value='';msg.textContent='この端末に保存しました';await refresh()}catch(e){msg.textContent='保存できません：'+e.message}finally{add.disabled=false}});
+ manage.append(add,button('編集解除',()=>{editing=null;title.value=url.value=file.value='';msg.textContent=''}),msg,editor);area.append(manage);host.append(area);await refresh();
+}
+window.SUGSpotMedia={mount,stop:stopPlayback};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPlayback()});window.addEventListener('pagehide',stopPlayback);
+window.addEventListener('sug:tabChanged',()=>{if(parent.SUGR7UnifiedBridge?.getActiveTab()!=='map')stopPlayback()});
 })();
 
 </script></body>

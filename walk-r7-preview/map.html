@@ -3111,8 +3111,21 @@ window.SUG_WALK_PUBLIC_SOURCES_DIAGNOSTICS=()=>({bound:true,weather:{...info.wea
       u.lang = 'ja-JP';
       u.rate = profile.rate;
       u.pitch = profile.pitch;
-      if (voices.length > 0) {
-        u.voice = voices[profile.idx % voices.length];
+      const male=turn.speaker==='ピンクマン'||turn.speaker==='KO';
+      const female=turn.speaker==='oTo'||turn.speaker==='ピピ';
+      const maleName=/(?:\botoya\b|\btakumi\b|\bkenji\b|\bdaichi\b|\bnaoki\b|音也|男声|男性|\bmale\b)/i;
+      const femaleName=/(?:\bkyoko\b|\bo-ren\b|\bo[s]?aki\b|\bmizuki\b|\bnanami\b|\bharuka\b|京子|響子|女声|女性|\bfemale\b)/i;
+      const role=male?'male':female?'female':'concierge';
+      let chosen=null;
+      try{const saved=global.localStorage.getItem('sug_voice_override_'+role);if(saved)chosen=voices.find(v=>v.voiceURI===saved)||null}catch(e){}
+      if(!chosen&&male)chosen=voices.find(v=>maleName.test(v.name+' '+v.voiceURI));
+      if(!chosen&&female)chosen=voices.find(v=>femaleName.test(v.name+' '+v.voiceURI));
+      if(!chosen&&!male&&!female)chosen=voices.find(v=>!maleName.test(v.name+' '+v.voiceURI))||voices[0];
+      if(chosen)u.voice=chosen;
+      if(!chosen&&male){
+        if(typeof callbacks.onStatus==='function')callbacks.onStatus('男性音声が端末に見つかりません。音声設定で選択してください（字幕表示）');
+        pauseTimer=setTimeout(()=>playTurn(run,idx+1),3200);
+        return;
       }
 
       if (typeof callbacks.onStatus === 'function') {
@@ -3286,6 +3299,7 @@ function option(sel,value,label){const o=document.createElement('option');o.valu
 const cat=q('pm-cat'),cond=q('pm-cond'),freq=q('pm-freq');for(const [k,v] of Object.entries(api.names))option(cat,k,v);cat.value='LO';
 function refill(){cond.replaceChildren();for(const c of new Set(data.filter(x=>x.category===cat.value).map(x=>x.trigger||x.condition)))option(cond,c,c)}
 cat.onchange=refill;refill();for(const f of Object.values(api.frequencies))option(freq,f.id,f.label);freq.value=ctrl.engine.frequency;
+const voiceSettings=document.createElement('details');voiceSettings.style.cssText='padding:8px;border:1px solid #ff2e9366;border-radius:10px;margin:8px 0';const vsSummary=document.createElement('summary');vsSummary.textContent='キャラクター音声設定・試聴';voiceSettings.append(vsSummary);const vsHelp=document.createElement('small');vsHelp.textContent='端末にある日本語音声を使用します。男性音声がない場合、ピンクマンは字幕で表示します。';voiceSettings.append(vsHelp);const selects=[];for(const [role,name] of [['male','ピンクマン（男性）'],['female','oTo（女性）'],['concierge','AIコンシェルジュ']]){const l=document.createElement('label');l.textContent=name;const sel=document.createElement('select');l.append(sel);voiceSettings.append(l);const test=document.createElement('button');test.type='button';test.textContent=name+' 試聴';voiceSettings.append(test);selects.push({role,sel});sel.onchange=()=>{try{if(sel.value)localStorage.setItem('sug_voice_override_'+role,sel.value);else localStorage.removeItem('sug_voice_override_'+role)}catch(e){}};test.onclick=()=>{ctrl.stop();window.SUGSpotAudioStop?.();const sp=role==='male'?'ピンクマン':role==='female'?'oTo':'AIコンシェルジュ';ctrl.speech.speak([{speaker:sp,text:role==='male'?'まいど！ ピンクマンやで。':role==='female'?'こんにちは。案内を補足します。':'観光情報をお伝えします。'}])}}function refreshVoiceOptions(){const vv=(window.speechSynthesis?.getVoices()||[]).filter(v=>/^ja/i.test(v.lang));for(const {role,sel} of selects){sel.replaceChildren();option(sel,'','自動選択');for(const v of vv)option(sel,v.voiceURI,v.name);try{sel.value=localStorage.getItem('sug_voice_override_'+role)||'';if(sel.selectedIndex<0)sel.value=''}catch(e){}}}refreshVoiceOptions();window.speechSynthesis?.addEventListener('voiceschanged',refreshVoiceOptions);q('pm-auto').closest('label').before(voiceSettings);
 q('pm-auto').checked=ctrl.engine.auto;q('pm-mute').checked=ctrl.engine.muted;q('pm-auto').onchange=e=>ctrl.engine.setAuto(e.target.checked);q('pm-mute').onchange=e=>{ctrl.engine.setMuted(e.target.checked);stop()};freq.onchange=()=>ctrl.engine.setFrequency(freq.value);
 function play(category,condition){const item=ctrl.engine.choose({category,condition,confirmed:true,automatic:false});if(item)ctrl.playItem(item,{source:'audition'});else q('pm-status').textContent='該当台本なし（連続コントは前幕が必要です）'}
 button.onclick=()=>{root.hidden=false};q('pm-close').onclick=()=>{root.hidden=true};q('pm-normal').onclick=()=>{root.hidden=true;stop();q('btn-ai-guide')?.click()};q('pm-play').onclick=()=>play(cat.value,cond.value);q('pm-lo').onclick=()=>{const a=data.filter(x=>x.category==='LO');play('LO',a[Math.floor(Math.random()*a.length)].condition)};q('pm-skip').onclick=q('pm-sub-skip').onclick=()=>ctrl.skip();q('pm-stop').onclick=q('pm-sub-stop').onclick=stop;

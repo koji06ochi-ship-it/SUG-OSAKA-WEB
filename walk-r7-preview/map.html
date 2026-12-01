@@ -3291,7 +3291,7 @@ function play(category,condition){const item=ctrl.engine.choose({category,condit
 button.onclick=()=>{root.hidden=false};q('pm-close').onclick=()=>{root.hidden=true};q('pm-normal').onclick=()=>{root.hidden=true;stop();q('btn-ai-guide')?.click()};q('pm-play').onclick=()=>play(cat.value,cond.value);q('pm-lo').onclick=()=>{const a=data.filter(x=>x.category==='LO');play('LO',a[Math.floor(Math.random()*a.length)].condition)};q('pm-skip').onclick=q('pm-sub-skip').onclick=()=>ctrl.skip();q('pm-stop').onclick=q('pm-sub-stop').onclick=stop;
 let safety=false;q('pm-safety').onclick=()=>{safety=!safety;ctrl.setEmergency(safety);if(safety)stop();q('pm-safety').textContent=safety?'安全優先解除':'コント全停止／安全優先'};
 q('pm-end').onclick=()=>{ctrl.endWalk();sub.hidden=true};document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});window.addEventListener('pagehide',stop);window.addEventListener('sug:tabChanged',()=>{if(parent.SUGR7UnifiedBridge?.getActiveTab()!=='map'){root.hidden=true;stop()}});
-window.SUGPinkmanBridge={controller:ctrl,onAcceptedGPS:f=>ctrl.onAcceptedGPS(f),onSelectPlace:p=>ctrl.setDestination(p),onStopGPS:stop,onVerifiedEvent:e=>ctrl.notifyVerifiedEvent(e),setEmergency:v=>{ctrl.setEmergency(v);if(v)stop()}};
+window.SUGPinkmanBridge={controller:ctrl,onAcceptedGPS:f=>{if(!document.querySelector('.sug-spot-media')?.closest('.modal-backdrop.open'))ctrl.onAcceptedGPS(f)},onSelectPlace:p=>ctrl.setDestination(p),onStopGPS:stop,onVerifiedEvent:e=>ctrl.notifyVerifiedEvent(e),setEmergency:v=>{ctrl.setEmergency(v);if(v){window.SUGSpotAudioStop?.();stop()}}};
 })();
 
 </script><script>
@@ -3314,7 +3314,7 @@ function el(tag,txt){const e=document.createElement(tag);if(txt!==undefined)e.te
 function button(label,fn){const b=el('button',label);b.type='button';b.className='drawer-btn';b.addEventListener('click',fn);return b}
 function field(label,type='text'){const l=el('label',label),i=el('input');i.type=type;i.style.cssText='display:block;box-sizing:border-box;width:100%;margin:5px 0 10px;padding:10px;border:1px solid #ff2e9366;border-radius:8px;background:#140d20;color:white';l.append(i);return [l,i]}
 const style=el('style');style.textContent='.sug-spot-media{padding:12px 0;border-top:1px solid #ff2e9366;margin:8px 0;color:#eee}.sug-spot-media h3{font-size:14px;color:#ff79bd;margin:8px 0}.sug-spot-media video,.sug-spot-media iframe{display:block;width:100%;max-height:60vh;background:#08060d;border:0;border-radius:10px}.sug-spot-media iframe{aspect-ratio:16/9}.sug-spot-media details{margin:8px 0;padding:8px;border:1px solid #ff2e9344;border-radius:10px}.sug-spot-media small{display:block;color:#bcb1c9;line-height:1.5}.sug-spot-media input[type=file]{max-width:100%;font-size:12px}.sug-spot-media .vm-row{margin:10px 0;padding:8px;border:1px solid #ffffff22;border-radius:8px}';document.head.append(style);
-function stopPlayback(){renderEpoch++;document.querySelectorAll('.sug-spot-media video').forEach(v=>{v.pause();v.removeAttribute('src');v.load()});document.querySelectorAll('.sug-spot-media iframe').forEach(f=>f.remove());release()}
+function stopPlayback(){window.SUGSpotAudioStop?.();window.SUGPinkmanBridge?.controller?.stop();renderEpoch++;document.querySelectorAll('.sug-spot-media video').forEach(v=>{v.pause();v.removeAttribute('src');v.load()});document.querySelectorAll('.sug-spot-media iframe').forEach(f=>f.remove());release()}
 async function mount(p,host){
  const name=spotKey(p);if(!name||name==='選んだ地点'||!host)return;
  stopPlayback();const epoch=renderEpoch;
@@ -3327,6 +3327,23 @@ async function mount(p,host){
  card.append(el('h3','ピンクマンの観光解説'));
  const lines=pick?[['ピンクマン',pick.p],['oTo',pick.o],['AIコンシェルジュ',pick.f]]:[['ピンクマン',name+'に来たで！ 景色に夢中になって迷子になるんはワシだけで十分や。'],['oTo','周囲の安全を確認して楽しんでください。'],['AIコンシェルジュ','詳細情報は未登録です。現地の案内表示と地図を確認してください。']];
  for(const [speaker,line] of lines){const p=el('p');p.style.cssText='font-size:13px;line-height:1.6;margin:8px 0';const tag=el('strong',speaker+'：');tag.style.color=speaker==='ピンクマン'?'#ff64b4':speaker==='oTo'?'#e9b4ff':'#8bdaff';p.append(tag,document.createTextNode(line));card.append(p)}
+
+ const stage=el('div');stage.style.cssText='display:flex;align-items:center;gap:12px;padding:12px;background:#080611;border:1px solid #ff2e9355;border-radius:12px;min-height:88px';
+ const portrait=el('img');portrait.src='../sug-minigames/img/pinkman.png';portrait.alt='ピンクマン';portrait.style.cssText='width:68px;height:88px;object-fit:contain;border-radius:9px';portrait.onerror=()=>{portrait.hidden=true};
+ const body=el('div');body.style.cssText='flex:1;min-width:0';const speakerLabel=el('strong','ピンクマン');const subtitle=el('p','音声解説を再生すると、3人の掛け合いが始まります。');subtitle.style.cssText='font-size:13px;line-height:1.6;margin:5px 0;overflow-wrap:anywhere';subtitle.setAttribute('aria-live','polite');body.append(speakerLabel,subtitle);stage.append(portrait,body);card.append(stage);
+ const status=el('small','');card.append(status);
+ let player=null;
+ function endSpotAudio(){player?.stop('停止');player=null;}
+ function startSpotAudio(){
+  const bridge=window.SUGPinkmanBridge,api=window.SUGPinkmanGuide,engine=bridge?.controller?.engine;
+  if(!engine||!api?.createSpeechController){status.textContent='音声機能を利用できません。本文をご覧ください。';return}
+  if(engine.safety){status.textContent='安全優先モード中は音声を停止しています。';return}
+  bridge.controller.stop();endSpotAudio();
+  player=api.createSpeechController(engine,{onTurn(turn,index,total){speakerLabel.textContent=turn.speaker+'　'+(index+1)+'/'+total;speakerLabel.style.color=turn.speaker==='ピンクマン'?'#ff64b4':turn.speaker==='oTo'?'#e9b4ff':'#8bdaff';portrait.hidden=turn.speaker!=='ピンクマン';subtitle.textContent=turn.text;stage.style.borderColor=speakerLabel.style.color},onStatus(message){status.textContent=message},onComplete(){status.textContent='観光解説終了';player=null}});
+  player.speak(lines.map(([speaker,text])=>({speaker,text})));
+ }
+ const controls=el('div');controls.append(button('音声解説を再生',startSpotAudio),button('次のセリフ',()=>player?.skip()),button('停止',endSpotAudio));card.append(controls);
+ window.SUGSpotAudioStop=endSpotAudio;
  card.append(el('small','ピンクマンの発言はフィクションです。'));
  if(pick?.u){const official=el('a','公式情報・最新の営業案内');official.href=pick.u;official.target='_blank';official.rel='noopener noreferrer';official.className='drawer-btn';card.append(official)}
  card.append(button('500本の観光コントを開く',()=>{document.getElementById('modal-backdrop')?.classList.remove('open','fullscreen');stopPlayback();document.getElementById('btn-pinkman-guide')?.click();const status=document.getElementById('pm-status');if(status)status.textContent='選択スポット：'+name+'。カテゴリー・条件を選んで再生してください。'}));
@@ -3341,7 +3358,7 @@ async function mount(p,host){
  async function refresh(){if(epoch!==renderEpoch||!area.isConnected)return;list.replaceChildren();editor.replaceChildren();release();let rows;try{rows=get(p)}catch(e){msg.textContent='保存データの読み込みに失敗しました。';return}
  if(rows.length)list.append(el('h3','関連動画'));
  for(let i=0;i<rows.length;i++){const row=rows[i],box=el('div');box.className='vm-row';box.append(el('strong',row.title));
- const launch=button('動画を再生',async()=>{try{if(epoch!==renderEpoch||!area.isConnected)return;box.querySelectorAll('video,iframe').forEach(e=>e.remove());let media;if(row.kind==='youtube'){const v=safeLink(row.url);media=el('iframe');media.src='https://www.youtube-nocookie.com/embed/'+v.id+'?playsinline=1';media.allow='encrypted-media; picture-in-picture; fullscreen';media.allowFullscreen=true;media.title=row.title;media.referrerPolicy='strict-origin-when-cross-origin';const a=el('a','YouTubeで開く');a.href=v.url;a.target='_blank';a.rel='noopener noreferrer';box.append(a)}else{media=el('video');media.controls=true;media.playsInline=true;media.preload='metadata';if(row.kind==='local'){const blob=await fileOp('readonly',row.id);if(!blob)throw Error('端末に動画がありません');if(epoch!==renderEpoch||!area.isConnected)return;const u=URL.createObjectURL(blob);urls.push(u);media.src=u}else media.src=safeLink(row.url).url;media.onerror=()=>{msg.textContent='動画を読み込めません。URLや動画形式を確認してください。'}}box.append(media)}catch(e){msg.textContent=e.message}});
+ const launch=button('動画を再生',async()=>{try{window.SUGSpotAudioStop?.();if(epoch!==renderEpoch||!area.isConnected)return;box.querySelectorAll('video,iframe').forEach(e=>e.remove());let media;if(row.kind==='youtube'){const v=safeLink(row.url);media=el('iframe');media.src='https://www.youtube-nocookie.com/embed/'+v.id+'?playsinline=1';media.allow='encrypted-media; picture-in-picture; fullscreen';media.allowFullscreen=true;media.title=row.title;media.referrerPolicy='strict-origin-when-cross-origin';const a=el('a','YouTubeで開く');a.href=v.url;a.target='_blank';a.rel='noopener noreferrer';box.append(a)}else{media=el('video');media.controls=true;media.playsInline=true;media.preload='metadata';if(row.kind==='local'){const blob=await fileOp('readonly',row.id);if(!blob)throw Error('端末に動画がありません');if(epoch!==renderEpoch||!area.isConnected)return;const u=URL.createObjectURL(blob);urls.push(u);media.src=u}else media.src=safeLink(row.url).url;media.onerror=()=>{msg.textContent='動画を読み込めません。URLや動画形式を確認してください。'}}box.append(media)}catch(e){msg.textContent=e.message}});
  box.append(launch);list.append(box);
  const line=el('div');line.className='vm-row';line.append(el('strong',row.title));
  const move=delta=>{try{const a=get(p),j=i+delta;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];save(p,a);refresh()}catch(e){msg.textContent='保存できません：'+e.message}};

@@ -1551,7 +1551,17 @@ window.SUG_WALK_PUBLIC_SOURCES_DIAGNOSTICS=()=>({bound:true,weather:{...info.wea
  for(const event of ['sug:public-info','sug:walk-position','sug:walk-position-unavailable'])scope.addEventListener(event,()=>mounted?.refresh());
  scope.SUGWalkMapFeed={mount,unmount,snapshot:read,diagnostics:()=>({mounted:!!mounted,rap:mounted?.rap?.state()||null})};
 })(typeof window==='object'?window:globalThis);
-</script><script src="osaka-3d.js?v=restore-18a9ebaf"></script></head>
+</script><script src="osaka-3d.js?v=restore-18a9ebaf"></script><style id="sug-map-tools-sheet-style">
+.map-tools-left::before{display:none}
+.map-tools-left{grid-template-rows:auto;transition:background .18s,padding .18s;touch-action:pan-x}
+.map-tools-left .sug-tools-handle{grid-column:1/-1;width:100%;min-height:25px;padding:3px 4px 5px;background:transparent;color:#ffd8ef;border:0;font:700 10px/1.2 system-ui;letter-spacing:.1em;touch-action:none;cursor:grab;display:flex;align-items:center;justify-content:center;gap:8px}
+.sug-tools-grip{width:35px;height:4px;border-radius:9px;background:#ff68b3;box-shadow:0 0 8px #ff2e9377}
+.map-tools-left.sug-tools-collapsed{padding:3px 9px;gap:0;background:rgba(12,7,22,.88)}
+.map-tools-left.sug-tools-collapsed>.tool-btn{display:none}
+.map-tools-left.sug-tools-collapsed .sug-tools-handle{min-height:25px}
+.map-tools-left .zoom-pair{touch-action:manipulation}
+@media(prefers-reduced-motion:reduce){.map-tools-left{transition:none!important}}
+</style></head>
 <body>
 <div id="sug-r7-token-modal" role="dialog" aria-modal="true" aria-labelledby="sug-r7-token-title" hidden>
   <div id="sug-r7-token-panel">
@@ -1604,7 +1614,7 @@ window.SUG_WALK_PUBLIC_SOURCES_DIAGNOSTICS=()=>({bound:true,weather:{...info.wea
         </header>
 
         <!-- Compact Left Map Action Controls -->
-        <div class="map-tools-left">
+        <div class="map-tools-left" id="sug-map-tools-sheet"><button type="button" id="sug-map-tools-handle" class="sug-tools-handle" aria-expanded="true" aria-label="地図操作パネルを閉じる"><span class="sug-tools-grip" aria-hidden="true"></span><span id="sug-map-tools-label">EXPLORE OSAKA　▼</span><span class="sug-tools-grip" aria-hidden="true"></span></button>
           <button type="button" class="tool-btn pink" id="btn-recenter">現在地</button><button type="button" class="tool-btn" id="osaka-toggle" aria-pressed="false">3D</button><button type="button" class="tool-btn" id="sug-r7-token-settings">3D設定</button>
           <button type="button" class="tool-btn" id="btn-search-open">スポット検索</button>
           <button type="button" class="tool-btn pink" id="btn-route">徒歩ルート</button>
@@ -3346,5 +3356,31 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPlaybac
 window.addEventListener('sug:tabChanged',()=>{if(parent.SUGR7UnifiedBridge?.getActiveTab()!=='map')stopPlayback()});
 })();
 
+</script><script>
+(function(){
+'use strict';
+const panel=document.getElementById('sug-map-tools-sheet'),handle=document.getElementById('sug-map-tools-handle'),label=document.getElementById('sug-map-tools-label');
+if(!panel||!handle||!label)return;
+let closed=false,gesture=null,ignoreClickUntil=0;
+const key='sug_walk_map_tools_collapsed_v1';
+function setCollapsed(value,store=true){
+ closed=!!value;panel.classList.toggle('sug-tools-collapsed',closed);
+ handle.setAttribute('aria-expanded',String(!closed));
+ handle.setAttribute('aria-label',closed?'地図操作パネルを開く':'地図操作パネルを閉じる');
+ label.textContent=closed?'▲　地図メニューを表示':'EXPLORE OSAKA　▼';
+ if(store)try{localStorage.setItem(key,closed?'1':'0')}catch(e){}
+}
+try{setCollapsed(localStorage.getItem(key)==='1',false)}catch(e){setCollapsed(false,false)}
+function begin(x,y,id){gesture={x,y,id}}
+function finish(x,y,id){if(!gesture||gesture.id!==id)return;const dy=y-gesture.y,dx=x-gesture.x;gesture=null;if(Math.abs(dy)>=32&&Math.abs(dy)>Math.abs(dx)*1.25){ignoreClickUntil=Date.now()+450;setCollapsed(dy>0)}}
+panel.addEventListener('touchstart',e=>{if(e.touches.length!==1||e.target.closest('.zoom-pair')){gesture=null;return}const t=e.touches[0];begin(t.clientX,t.clientY,t.identifier)},{passive:true});
+panel.addEventListener('touchend',e=>{const t=Array.from(e.changedTouches).find(t=>gesture&&t.identifier===gesture.id);if(t)finish(t.clientX,t.clientY,t.identifier)},{passive:true});
+panel.addEventListener('touchcancel',()=>{gesture=null},{passive:true});
+handle.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'&&e.button===0){begin(e.clientX,e.clientY,e.pointerId);handle.setPointerCapture(e.pointerId)}});
+handle.addEventListener('pointerup',e=>{if(e.pointerType!=='touch')finish(e.clientX,e.clientY,e.pointerId)});
+handle.addEventListener('pointercancel',()=>{gesture=null});
+panel.addEventListener('click',e=>{if(Date.now()<ignoreClickUntil){e.preventDefault();e.stopImmediatePropagation()}},true);
+handle.addEventListener('click',()=>setCollapsed(!closed));
+})();
 </script></body>
 </html>

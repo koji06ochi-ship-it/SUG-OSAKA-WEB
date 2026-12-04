@@ -1,0 +1,442 @@
+/* =========================================================
+   S.u.G AI PLATFORM - TOP PAGE SECTION (Scoped Styles v2)
+   Existing SUG-OSAKA-WEB CSS will not be overwritten.
+   Palette: Deep Black / Deep Neon Pink / Metallic Gold
+   ========================================================= */
+.sug-ai-top {
+  --sug-bg: #050507;
+  --sug-surface: #101017;
+  --sug-surface-2: #171722;
+  --sug-pink: #ff1a75;
+  --sug-pink-glow: rgba(255, 26, 117, 0.38);
+  --sug-gold: #d4af37;
+  --sug-gold-light: #f3d77a;
+  --sug-text: #f5f5f7;
+  --sug-muted: #b4b4c2;
+  --sug-border: rgba(212, 175, 55, 0.3);
+  background: radial-gradient(circle at 80% 10%, rgba(255, 26, 117, 0.14), transparent 45%),
+              radial-gradient(circle at 15% 85%, rgba(212, 175, 55, 0.10), transparent 45%),
+              var(--sug-bg);
+  color: var(--sug-text);
+  font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  padding: 56px 16px 64px;
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.sug-ai-top *,
+.sug-ai-top *::before,
+.sug-ai-top *::after {
+  box-sizing: border-box;
+}
+
+.sug-ai-top__inner {
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+.sug-ai-top__brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.sug-ai-top__logo {
+  height: 54px;
+  width: auto;
+  max-width: 160px;
+  object-fit: contain;
+  display: block;
+}
+
+.sug-ai-top__logo--rrr {
+  height: 54px;
+  max-width: 140px;
+  border-radius: 8px;
+}
+
+.sug-ai-top__brand-x {
+  color: var(--sug-gold);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.sug-ai-top__eyebrow {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--sug-gold-light);
+  text-transform: uppercase;
+  margin: 0 0 10px;
+}
+
+.sug-ai-top__heading {
+  text-align: center;
+  font-size: clamp(24px, 6.2vw, 40px);
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: 0.04em;
+  margin: 0 0 14px;
+  background: linear-gradient(90deg, #ffffff 0%, var(--sug-gold-light) 55%, var(--sug-pink) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.sug-ai-top__lead {
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.85;
+  color: var(--sug-muted);
+  max-width: 720px;
+  margin: 0 auto 28px;
+}
+
+.sug-ai-top__badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 28px;
+}
+
+.sug-ai-top__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  border: 1px solid var(--sug-border);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--sug-gold-light);
+}
+
+.sug-ai-top__badge--pink {
+  border-color: rgba(255, 26, 117, 0.55);
+  background: rgba(255, 26, 117, 0.14);
+  color: #ffd6e7;
+}
+
+/* CM Player (object-fit: contain + lazy load + R.R.R-404 Poster) */
+.sug-ai-top__cm-wrap {
+  max-width: 820px;
+  margin: 0 auto 32px;
+  border-radius: 16px;
+  border: 1px solid var(--sug-border);
+  background: #000000;
+  overflow: hidden;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.72), 0 0 30px rgba(255, 26, 117, 0.18);
+}
+
+.sug-ai-top__cm-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.sug-ai-top__cm-video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000000;
+  display: block;
+}
+
+.sug-ai-top__cm-poster {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 45%, rgba(255, 26, 117, 0.22), #000000 72%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  text-align: center;
+  cursor: pointer;
+  z-index: 2;
+  transition: opacity 0.25s ease;
+}
+
+.sug-ai-top__cm-poster.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sug-ai-top__cm-poster-visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 12px;
+  max-width: 100%;
+}
+
+.sug-ai-top__cm-char {
+  height: clamp(82px, 20vw, 150px);
+  width: auto;
+  object-fit: contain;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 26, 117, 0.35);
+  box-shadow: 0 0 20px rgba(255, 26, 117, 0.28);
+}
+
+.sug-ai-top__cm-rrr-logo {
+  height: clamp(68px, 16vw, 130px);
+  width: auto;
+  object-fit: contain;
+  border-radius: 10px;
+}
+
+.sug-ai-top__play-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: linear-gradient(135deg, var(--sug-pink), #c40054);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  box-shadow: 0 8px 24px var(--sug-pink-glow);
+  cursor: pointer;
+}
+
+.sug-ai-top__cm-caption {
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--sug-gold-light);
+  letter-spacing: 0.08em;
+}
+
+/* 5 Key Highlights */
+.sug-ai-top__points {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin: 0 0 28px;
+  padding: 0;
+  list-style: none;
+}
+
+.sug-ai-top__point {
+  background: linear-gradient(180deg, var(--sug-surface), var(--sug-surface-2));
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-left: 3px solid var(--sug-pink);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.sug-ai-top__point-num {
+  flex: 0 0 auto;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--sug-gold-light);
+  background: rgba(212, 175, 55, 0.14);
+  border: 1px solid var(--sug-border);
+  border-radius: 6px;
+  padding: 3px 7px;
+  line-height: 1.2;
+}
+
+.sug-ai-top__point-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0 0 3px;
+}
+
+.sug-ai-top__point-desc {
+  font-size: 12.5px;
+  color: var(--sug-muted);
+  margin: 0;
+  line-height: 1.6;
+}
+
+.sug-ai-top__cta-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.sug-ai-top__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 360px;
+  padding: 15px 24px;
+  border-radius: 12px;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--sug-pink), #b8004f);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 10px 28px var(--sug-pink-glow);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sug-ai-top__cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 34px rgba(255, 26, 117, 0.5);
+}
+
+.sug-ai-top__note {
+  text-align: center;
+  font-size: 11.5px;
+  color: #9a9aac;
+  line-height: 1.7;
+  margin: 18px auto 0;
+  max-width: 720px;
+}
+
+@media (min-width: 640px) {
+  .sug-ai-top {
+    padding: 72px 24px 80px;
+  }
+  .sug-ai-top__points {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .sug-ai-top__point:last-child {
+    grid-column: span 2;
+  }
+}
+
+@media (min-width: 960px) {
+  .sug-ai-top__points {
+    grid-template-columns: repeat(5, 1fr);
+  }
+  .sug-ai-top__point {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .sug-ai-top__point:last-child {
+    grid-column: auto;
+  }
+}
+
+.sug-ai-top__cta-subrow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 560px;
+}
+
+.sug-ai-top__cta--line {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 220px;
+  padding: 13px 18px;
+  border-radius: 12px;
+  text-decoration: none;
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+  background: linear-gradient(135deg, #06c755, #049c42);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 8px 22px rgba(6, 199, 85, 0.28);
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.sug-ai-top__cta--line:hover {
+  transform: translateY(-2px);
+}
+
+.sug-ai-top__cta--contact {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 220px;
+  padding: 13px 18px;
+  border-radius: 12px;
+  text-decoration: none;
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--sug-gold-light);
+  background: rgba(212, 175, 55, 0.08);
+  border: 1px solid var(--sug-border);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.sug-ai-top__cta--contact:hover {
+  transform: translateY(-2px);
+  background: rgba(212, 175, 55, 0.16);
+}
+
+/* S.u.G AI HUMAN ANALYSIS Highlight Card */
+.sug-ai-top__analysis {
+  max-width: 820px;
+  margin: 0 auto 28px;
+  padding: 20px 18px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(255, 26, 117, 0.10), rgba(212, 175, 55, 0.08) 60%, rgba(16, 16, 23, 0.96));
+  border: 1px solid rgba(255, 26, 117, 0.45);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+}
+
+.sug-ai-top__analysis-eyebrow {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: var(--sug-gold-light);
+  text-transform: uppercase;
+}
+
+.sug-ai-top__analysis-title {
+  margin: 0 0 8px;
+  font-size: clamp(17px, 4.5vw, 22px);
+  font-weight: 900;
+  color: #ffffff;
+  line-height: 1.35;
+}
+
+.sug-ai-top__analysis-desc {
+  margin: 0 0 12px;
+  font-size: 13.5px;
+  color: var(--sug-muted);
+  line-height: 1.75;
+}
+
+.sug-ai-top__analysis-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sug-ai-top__analysis-tag {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #ffd6e7;
+  background: rgba(255, 26, 117, 0.16);
+  border: 1px solid rgba(255, 26, 117, 0.35);
+  border-radius: 999px;
+  padding: 4px 10px;
+}

@@ -550,10 +550,6 @@
   </div>
   <a class="sug-instagram-direct" href="https://www.instagram.com/ko_ji.sug/" target="_blank" rel="noopener noreferrer">Instagramを見る ↗</a>
 
-  <div id="instagram-behold" class="instagramFeed" style="min-height:0;border:0;display:block;">
-    <behold-widget feed-id="EOU475Uzd3dkeWdPn3RH"></behold-widget>
-  </div>
-
   <p class="socialSync">
     INSTAGRAM × S.u.G OSAKA WEB
   </p>
@@ -838,11 +834,5 @@
     <div class="sug-story-stage"></div>
     <div class="sug-story-controls"><button type="button" data-prev>前へ</button><a data-instagram href="https://www.instagram.com/ko_ji.sug/" target="_blank" rel="noopener noreferrer">Instagramで見る ↗</a><button type="button" data-next>次へ</button></div>
   </div>
-</dialog><script>
-  (() => {
-    if(window.__bhldScript)return;window.__bhldScript=true;
-    const d=document,s=d.createElement("script");s.type="module";
-    s.src="https://w.behold.so/widget.js";setTimeout(()=>{d.head.append(s);},0);
-  })();
-</script><script type="module" src="stories.js?v=20261113"></script><script>(()=>{const ids=["top","method","difference","instructor","apps","plans","access"];const select=(id,scroll=true)=>{if(!ids.includes(id))id='top';if(typeof gtag==='function')gtag('event','section_view',{section_name:id});for(const key of ids){const b=document.getElementById('tab-'+key),p=document.getElementById('panel-'+key);b.setAttribute('aria-selected',String(key===id));b.tabIndex=key===id?0:-1;p.hidden=key!==id;}if(scroll)window.scrollTo({top:0,behavior:'instant'});};document.addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;const id=b.dataset.tab;if(!ids.includes(id))return;e.preventDefault();select(id);history.replaceState(null,'','#'+id);if(b.getAttribute('href')==='#contact-anchor')document.getElementById('contact-anchor')?.scrollIntoView();});document.querySelector('.janai-tabs').addEventListener('keydown',e=>{const i=ids.indexOf(document.activeElement?.dataset.tab);if(i<0)return;const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d)return;e.preventDefault();const id=ids[(i+d+ids.length)%ids.length];select(id);document.getElementById('tab-'+id).focus();history.replaceState(null,'','#'+id);});const hash=()=>{let id=location.hash.slice(1);select(id==='contact-anchor'?'plans':id,false);if(id==='contact-anchor')document.getElementById(id)?.scrollIntoView();};window.addEventListener('hashchange',hash);hash();})();</script></body>
+</dialog><script type="module" src="stories.js?v=20261113"></script><script>(()=>{const ids=["top","method","difference","instructor","apps","plans","access"];const select=(id,scroll=true)=>{if(!ids.includes(id))id='top';if(typeof gtag==='function')gtag('event','section_view',{section_name:id});for(const key of ids){const b=document.getElementById('tab-'+key),p=document.getElementById('panel-'+key);b.setAttribute('aria-selected',String(key===id));b.tabIndex=key===id?0:-1;p.hidden=key!==id;}if(scroll)window.scrollTo({top:0,behavior:'instant'});};document.addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;const id=b.dataset.tab;if(!ids.includes(id))return;e.preventDefault();select(id);history.replaceState(null,'','#'+id);if(b.getAttribute('href')==='#contact-anchor')document.getElementById('contact-anchor')?.scrollIntoView();});document.querySelector('.janai-tabs').addEventListener('keydown',e=>{const i=ids.indexOf(document.activeElement?.dataset.tab);if(i<0)return;const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d)return;e.preventDefault();const id=ids[(i+d+ids.length)%ids.length];select(id);document.getElementById('tab-'+id).focus();history.replaceState(null,'','#'+id);});const hash=()=>{let id=location.hash.slice(1);select(id==='contact-anchor'?'plans':id,false);if(id==='contact-anchor')document.getElementById(id)?.scrollIntoView();};window.addEventListener('hashchange',hash);hash();})();</script></body>
 </html>

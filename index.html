@@ -2050,6 +2050,42 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
       .stage-key.active .sk-idx { background: #ff2e93; }
       details.fold summary { color: #ff8ab8; }
     }
+    @media (max-width: 767px) {
+      main.app-shell {
+        background:
+          radial-gradient(circle at 85% 0%, rgba(255, 46, 147, 0.2), transparent 42%),
+          #100d14;
+      }
+      .sec-h2, .hero-title { font-size: 30px !important; font-weight: 800; line-height: 1.35 !important; color: #fff; }
+      .q-heading, .ja-title { font-size: 22px !important; font-weight: 700; line-height: 1.4; color: #fff; }
+      .hero-point, .sec-ja, .app-screen p, .q-desc, .hero-points span { font-size: 16px; font-weight: 500; line-height: 1.7; color: #fff; }
+      .btn { min-height: 54px; font-size: 17px; font-weight: 700; border-radius: 999px; clip-path: none; }
+      .hero-actions { gap: 12px; }
+      .hero-actions .btn-solid-white { background: #ff2e93; color: #fff; border: 0; box-shadow: none; }
+      .btn-quiet { background: transparent; color: #fff; border: 2px solid rgba(255,255,255,0.55); }
+      .hero-brand { display: flex !important; position: relative; right: auto; top: auto; align-items: center; justify-content: space-between; margin: 0 0 8px; }
+      .hero-logo { display: block !important; width: 72px; height: 72px; }
+      .hero-mascot { width: 132px !important; height: 156px !important; position: relative; filter: drop-shadow(0 10px 16px rgba(0,0,0,0.45)); }
+      .hero-title, .hero-point { padding-right: 0; }
+      .hero-points { list-style: none; margin: 4px 0 18px; padding: 0; display: grid; gap: 14px; }
+      .hero-points b { display: block; color: #ff4d9a; font-size: 13px; font-weight: 700; }
+      .direct-cell, .hud-panel, .biz-tab, .cmode-btn { box-shadow: none; border: 0; background: #24182e; }
+      .opt-card { min-height: 54px; font-size: 17px; font-weight: 700; border-radius: 16px; background: #3a2948; }
+      .opt-card.is-tap { justify-content: flex-start; }
+      .opt-card.is-tap .opt-box { display: none; }
+      .opt-card.selected { background: #ff2e93; color: #fff; }
+      .biz-compare { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 0 16px; }
+      .biz-compare a { display: flex; flex-direction: column; gap: 4px; background: #24182e; border-radius: 16px; padding: 14px 10px; color: #fff; min-height: 96px; }
+      .biz-compare b { font-size: 15px; }
+      .biz-compare span { font-size: 12px; color: #f0e4f4; }
+      .biz-compare strong { font-size: 14px; color: #ffe59e; margin-top: auto; }
+      .dock-btn { border: 0; background: transparent; box-shadow: none; min-height: 52px; }
+      .dock-btn span { font-size: 13px; font-weight: 700; }
+      .dock-btn.is-active { background: #ff2e93; border-radius: 12px; box-shadow: none; }
+      .stage-key { border-left-color: rgba(255,255,255,0.2); background: transparent; }
+      .stage-key .sk-ja { font-size: 20px; font-weight: 700; }
+      details.fold { border: 0; background: transparent; }
+    }
 </style>
 </head>
 <body>
@@ -2129,27 +2165,21 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
           <img class="hero-logo" src="assets/img/sug-official-logo-circle.png" alt="S.u.G OSAKA" />
           <img class="hero-mascot" src="assets/rrr404/001_pinkkuma.webp" alt="" />
         </div>
-        <p class="en-kicker">KNOWLEDGE × MANAGEMENT</p>
-        <h1 class="hero-title">「知っている」<br />だけじゃ、<span class="hp-pink">足りない。</span></h1>
-        <p class="hero-point">聞いて知っている。見て知っている。やったことがある。<br />それと、<strong>理解していること</strong>は違う。</p>
-        <details class="fold">
-          <summary>続きを読む</summary>
-          <p class="hero-copy">
-            知識と管理。だから、視点を渡す。だから、プラットフォームがある。<br />
-            <strong>どうせやるなら、楽しい努力を。</strong>
-          </p>
-        </details>
+        <h1 class="hero-title">身体の管理を、<span class="hp-pink">ひとつに。</span></h1>
+        <p class="hero-point">トレーニング、栄養、睡眠、回復。ばらばらの努力を、まとめて整えます。</p>
+        <ul class="hero-points">
+          <li><b>何をするか</b><span>ジムの時間と、残りの生活を一緒に見ます。</span></li>
+          <li><b>他のジムとの違い</b><span>メニューを渡して終わりにせず、自分で続けられるところまで見ます。</span></li>
+          <li><b>あなたへのメリット</b><span>遠回りが減り、楽しい努力になります。</span></li>
+        </ul>
         <div class="hero-actions">
-          <a href="#interview" class="btn btn-solid-white">対話を始める</a>
-          <a href="https://lin.ee/PA9c6F5" target="_blank" rel="noopener noreferrer" class="btn btn-laser">公式LINEで相談</a>
+          <a href="#interview" class="btn btn-solid-white" data-screen-tab="interview">対話を始める</a>
+          <a href="#guide" class="btn btn-quiet" data-screen-tab="guide">予約・相談する</a>
         </div>
         <details class="fold">
-          <summary>ほかの入口</summary>
-          <div class="hero-actions">
-            <a href="#official-cm" class="btn btn-ghost">Opening CMを見る</a>
-            <a href="#businesses" class="btn btn-ghost">3事業へ直接アクセス（スキップ可）</a>
-          </div>
-        </details>
+          <summary>もう少し知る</summary>
+          <p class="hero-copy">「知っている」だけじゃ、足りない。聞いて知っている。見て知っている。やったことがある。それと、理解していることは違う。知識と管理。だから、視点を渡す。だから、プラットフォームがある。どうせやるなら、楽しい努力を。</p>
+          <p><a href="#official-cm">Opening CMを見る</a></p>
 
         <div class="hero-direct-grid" aria-label="3事業ダイレクト導線">
           <a href="#personal" class="direct-cell c-personal" data-biz-jump="personal">
@@ -2174,6 +2204,8 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
             <span class="arr">03 →</span>
           </a>
         </div>
+
+        </details>
       </div>
     </section>
 
@@ -2293,7 +2325,7 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
       </div>
       <p class="en-kicker">R.R.R-404 APP WORLD</p>
       <h2 class="sec-h2">キャラクターとアプリ</h2>
-      <p class="sec-ja">近未来ゲームの機体選択のように操る</p>
+      <p class="sec-ja">キャラクターを選ぶと、自分に合うアプリが分かります。</p>
       <details class="fold">
         <summary>できること</summary>
         <p class="sec-lead">正式キャラクター5体と6つの対象アプリを切り替え、目的・機能・利用価値・ステータスを確認できます。</p>
@@ -2331,8 +2363,8 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
       <div class="scroll-fx-bar" aria-hidden="true"><div class="scroll-fx-fill"></div></div>
       <div class="sec-meta gold"><i></i><span>MODULE 04 // SYSTEM ARCHITECTURE</span></div>
       <p class="en-kicker">ALL CONNECTED. ONE LINE.</p>
-      <h2 class="sec-h2">使い方は、シンプルに。</h2>
-      <p class="sec-ja">裏側は高度に。使い方はシンプルに。</p>
+      <h2 class="sec-h2">公式LINEだけで使える。</h2>
+      <p class="sec-ja">相談も、記録も、管理も。入口はひとつです。</p>
       <details class="fold">
         <summary>しくみを見る</summary>
         <p class="sec-lead">専門知識・AI・教育・相談・記録・管理・AI HUMAN ANALYSISを共通プラットフォームが統合。利用者は複雑なアプリ操作を必要とせず、公式LINEを単一入口として利用できます。</p>
@@ -2467,6 +2499,11 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
         <p class="sec-lead">パーソナルジムの集客だけにとどまらず、対象者ごとに世界観と導線を独立設計しています。</p>
       </details>
 
+      <div class="biz-compare">
+        <a href="#personal"><b>パーソナル</b><span>通う人</span><strong>体験 1,100円</strong></a>
+        <a href="#digital"><b>デジタル</b><span>通わない人</span><strong>980円</strong></a>
+        <a href="#business"><b>法人</b><span>企業・団体</span><strong>個別相談</strong></a>
+      </div>
       <div class="biz-filter-bar" role="tablist" aria-label="3事業表示切替">
         <button type="button" class="biz-tab act-p" data-biz-filter="all">すべて</button>
         <button type="button" class="biz-tab" data-biz-filter="personal">パーソナル</button>
@@ -3163,6 +3200,21 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
   }
 ];
       const INTERVIEW_FLOW = [
+  {
+    "id": "q_today",
+    "stepGroup": "START",
+    "title": "今日は何が知りたい？",
+    "subtitle": "近いものを、ひとつタップしてください",
+    "type": "single",
+    "allowCustom": false,
+    "allowUnknown": false,
+    "options": [
+      { "value": "body", "label": "身体を変えたい", "tags": ["training", "diet"] },
+      { "value": "diff", "label": "他のジムと何が違う？", "tags": ["self_understanding"] },
+      { "value": "price", "label": "料金と予約", "tags": ["neat"] },
+      { "value": "app", "label": "アプリでできること", "tags": ["self_understanding"], "biz": "digital" }
+    ]
+  },
   {
     "id": "q_visit_reason",
     "stepGroup": "PURPOSE",
@@ -4084,7 +4136,7 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
         finished: false
       };
 
-      const interviewStorageKey='sug-hp-counseling-v1';
+      const interviewStorageKey='sug-hp-counseling-v2';
       try { const saved=JSON.parse(sessionStorage.getItem(interviewStorageKey)||'null'); if(saved&&saved.answers&&INTERVIEW_FLOW.some(q=>q.id===saved.currentId)){interviewState.answers=saved.answers;interviewState.history=Array.isArray(saved.history)?saved.history:[];interviewState.currentId=saved.currentId;interviewState.finished=!!saved.finished;} } catch(e){}
       function saveInterview(){try{sessionStorage.setItem(interviewStorageKey,JSON.stringify(interviewState));}catch(e){}}
       function getApplicableQuestions() {
@@ -4118,14 +4170,14 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
         const q = getCurrentQuestion();
         const idx = list.findIndex(function (item) { return item.id === q.id; });
         const pct = Math.max(10, Math.round(((idx + 1) / list.length) * 100));
-        interviewStepBadge.textContent = "STEP " + (idx + 1) + " / " + list.length + " // " + q.stepGroup;
+        interviewStepBadge.textContent = (idx + 1) + " / " + list.length;
         interviewProgress.style.width = pct + "%";
 
         const saved = interviewState.answers[q.id] || { selected: [], custom: "", unknown: false, skipped: false };
 
         let optsHtml = q.options.map(function (opt) {
           const isSel = saved.selected.includes(opt.value);
-          return '<button type="button" class="opt-card ' + (isSel ? 'selected' : '') + '" data-opt="' + opt.value + '">' +
+          return '<button type="button" class="opt-card ' + (isSel ? 'selected' : '') + (q.type === "single" ? ' is-tap' : '') + '" data-opt="' + opt.value + '">' +
             '<span>' + escapeHtml(opt.label) + '</span>' +
             '<span class="opt-box">' + (isSel ? '■' : '') + '</span>' +
           '</button>';
@@ -4147,9 +4199,9 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
           '<div class="opt-grid">' + optsHtml + unknownHtml + '</div>' +
           customHtml +
           '<div class="console-actions">' +
-            (interviewState.history.length > 0 ? '<button type="button" class="btn btn-ghost btn-sm" id="btnPrevQ">← 戻る</button>' : '') +
+            (interviewState.history.length > 0 ? '<button type="button" class="btn btn-ghost btn-sm" id="btnPrevQ">戻る</button>' : '') +
             '<button type="button" class="btn btn-ghost btn-sm" id="btnSkipQ">スキップ</button>' +
-            '<button type="button" class="btn btn-solid-white btn-sm" id="btnNextQ" style="margin-left:auto;">' + (isLast ? '結果を表示 →' : '次へ進む →') + '</button>' +
+            (q.type === "single" ? '' : '<button type="button" class="btn btn-solid-white btn-sm" id="btnNextQ" style="margin-left:auto;">' + (isLast ? '結果を表示 →' : '次へ進む →') + '</button>') +
           '</div>';
 
         interviewBody.querySelectorAll("[data-opt]").forEach(function (btn) {
@@ -4158,6 +4210,12 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
             const cur = interviewState.answers[q.id] || { selected: [], custom: "", unknown: false, skipped: false };
             cur.unknown = false;
             cur.skipped = false;
+            if (q.type === "single") {
+              cur.selected = [val];
+              interviewState.answers[q.id] = cur;
+              goNextQuestion(q.id);
+              return;
+            }
             if (cur.selected.includes(val)) {
               cur.selected = cur.selected.filter(function (v) { return v !== val; });
             } else {
@@ -4207,9 +4265,8 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
           goNextQuestion(q.id);
         });
 
-        document.getElementById("btnNextQ").addEventListener("click", function () {
-          goNextQuestion(q.id);
-        });
+        var nextBtn = document.getElementById("btnNextQ");
+        if (nextBtn) nextBtn.addEventListener("click", function () { goNextQuestion(q.id); });
       }
 
       function goNextQuestion(fromId) {

@@ -704,7 +704,8 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
       border-left: 2px solid var(--gold);
       background: rgba(255, 255, 255, 0.02);
       padding: 11px 14px;
-      font-size: 12px;
+      font-size: 15px;
+      line-height: 1.6;
       color: var(--text-secondary);
     }
     .sys-note.laser { border-left-color: var(--laser); }
@@ -738,8 +739,18 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
       margin: 0 auto;
       max-height: 230px;
       object-fit: contain;
+      object-position: center top;
       position: relative;
       z-index: 2;
+    }
+    #charShowcase .asset-frame { overflow: visible; padding-top: 12px; }
+    #charShowcase .asset-frame img {
+      max-height: none;
+      width: auto;
+      height: min(420px, 54dvh);
+      object-fit: contain;
+      object-position: center top;
+      border-radius: 0;
     }
     .asset-label {
       display: inline-block;
@@ -1194,10 +1205,10 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
       display: grid;
       grid-template-columns: 1fr;
       gap: 16px;
-      padding: 18px 16px;
-      border: 1px solid var(--line-hair);
+      padding: 18px 16px 8px;
+      border: 2px solid rgba(56,228,255,.45);
       background: #040509;
-      overflow: hidden;
+      overflow: visible;
       margin-bottom: 20px;
     }
     .char-watermark {
@@ -1219,12 +1230,14 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
       margin-bottom: 14px;
     }
     .app-key {
-      padding: 10px 6px;
+      padding: 12px 8px;
+      min-height: 48px;
       border: 1px solid var(--line-hair);
       background: #05070C;
       font-family: var(--font-mono);
-      font-size: 11px;
-      letter-spacing: 0.08em;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0;
       text-align: center;
       transition: all 0.2s var(--ease);
     }
@@ -1420,7 +1433,8 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
       margin: 0 auto;
       padding: 36px 18px 40px;
       border-top: 1px solid var(--line-hair);
-      font-size: 12px;
+      font-size: 15px;
+      line-height: 1.6;
       color: var(--text-muted);
     }
 
@@ -1606,7 +1620,7 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
     .mp-metric-box small {
       display: block;
       font-family: var(--font-mono);
-      font-size: 9.5px;
+      font-size: 12px;
       color: var(--text-muted);
     }
     .mp-metric-box strong {
@@ -1621,7 +1635,8 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
       padding: 12px;
       border: 1px solid var(--line-gold);
       background: rgba(212, 175, 55, 0.06);
-      font-size: 12.5px;
+      font-size: 15px;
+      line-height: 1.55;
       margin-bottom: 12px;
       cursor: pointer;
     }
@@ -1634,9 +1649,10 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
     }
 
     /* ===== ⑧ R.R.R-404 Navigator HUD (Zero Mobile Button Overlap) ===== */
-    .nav-fab {
+    .lang-toggle { min-width: 44px; min-height: 36px; padding: 0 10px; border-radius: 999px; border: 2px solid #7ee7ff; color: #fff; font-size: 14px; font-weight: 800; background: #071018; }
+  .nav-fab {
       display: none;
-      position: fixed;
+      position: static;
       right: 20px;
       bottom: 20px;
       z-index: 92;
@@ -1745,7 +1761,7 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
     }
     @media (min-width: 768px) {
       .mp-grid { grid-template-columns: 1.15fr 0.85fr; align-items: start; }
-      .nav-fab { display: flex; bottom: 20px; right: 20px; }
+      .nav-fab { display: flex; position: static; bottom: auto; right: auto; }
       .rrr-nav-panel { bottom: 72px; right: 20px; left: auto; width: 380px; max-height: 75dvh; }
       footer { padding-bottom: 84px; }
     }
@@ -2118,7 +2134,7 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
       .talk-bubble { width: 100%; background: #162033; border-radius: 18px; padding: 14px 16px; }
       .talk-bubble .q-heading { margin: 0; font-size: 22px !important; font-weight: 800; color: #fff; line-height: 1.35; }
       .talk-aux, .talk-aux button, #btnFinishEarly, #btnResetInterview, #btnInjectInterview { background: none !important; border: 0 !important; color: #f6eefe !important; font-size: 14px !important; font-weight: 700 !important; min-height: 0 !important; padding: 6px 4px !important; box-shadow: none !important; }
-      .char-stage img, .app-shot { width: 100%; max-width: 320px; height: auto; display: block; margin: 0 auto 12px; border-radius: 18px; }
+      .char-stage img { width: auto; max-width: 100%; height: min(420px, 54dvh); max-height: none; object-fit: contain; object-position: center top; display: block; margin: 0 auto 12px; border-radius: 0; } .app-shot { width: 100%; max-width: 320px; height: auto; display: block; margin: 0 auto 12px; border-radius: 18px; }
       .app-name { display: block; font-size: 26px; font-weight: 800; margin-bottom: 6px; }
       .benefit-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 4px 0 14px; }
       .benefit-row b { display: block; font-size: 20px; font-weight: 800; }
@@ -2404,7 +2420,7 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
   #screen-about .stage-key.active .sk-idx { background: #2f6fe0; border-color: #9dcbff; }
   #screen-about .hud-panel { box-shadow: 0 16px 36px rgba(0,20,40,.35); }
   .talk-stage { display: block; }
-  #screen-apps .brand-row img:last-child, #charShowcase img { width: min(42vw, 168px); height: auto; filter: drop-shadow(0 12px 16px rgba(0,0,0,.45)); }
+  #screen-apps .brand-row img:last-child { width: min(42vw, 168px); height: auto; filter: drop-shadow(0 12px 16px rgba(0,0,0,.45)); }
   #human-analysis { background: transparent; }
   #human-analysis .hud-panel.gold-edge { background: linear-gradient(165deg, rgba(10,24,42,.94), rgba(4,8,14,.96)); }
   #human-analysis .hud-panel.gold-edge::before, #human-analysis .hud-panel.gold-edge::after { border-color: #6eb0ff; }
@@ -2442,6 +2458,8 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
       </nav>
 
       <div class="header-right">
+        <button type="button" class="lang-toggle" id="langToggle" aria-label="Switch to English">EN</button>
+        <button type="button" class="nav-fab" id="rrrNavToggle" aria-expanded="false" aria-controls="rrrNavPanel"><span class="fab-pulse"></span><span data-en="Guide">案内</span></button>
         <div class="depth-readout" aria-hidden="true">DEPTH <b id="scrollDepth">00%</b></div>
         <a href="https://lin.ee/PA9c6F5" target="_blank" rel="noopener noreferrer" class="btn-header-line">LINE</a>
         <button type="button" class="menu-btn" id="menuToggle" aria-label="メニューを開く" aria-expanded="false" aria-controls="mobileDrawer">
@@ -2466,13 +2484,13 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
   </div>
 
   <nav class="bottom-dock" aria-label="画面切替">
-    <button type="button" class="dock-btn is-active" data-screen-tab="home" id="tab-home" aria-selected="true" aria-controls="screen-home"><span>最初</span><em>TOP</em></button>
-    <button type="button" class="dock-btn" data-screen-tab="about" id="tab-about" aria-selected="false" aria-controls="screen-about"><span>理解</span><em>ABOUT</em></button>
-    <button type="button" class="dock-btn" data-screen-tab="interview" id="tab-interview" aria-selected="false" aria-controls="screen-interview"><span>対話</span><em>TALK</em></button>
-    <button type="button" class="dock-btn" data-screen-tab="apps" id="tab-apps" aria-selected="false" aria-controls="screen-apps"><span>アプリ</span><em>APPS</em></button>
-    <button type="button" class="dock-btn" data-screen-tab="platform" id="tab-platform" aria-selected="false" aria-controls="screen-platform"><span>基盤</span><em>CORE</em></button>
-    <button type="button" class="dock-btn" data-screen-tab="business" id="tab-business" aria-selected="false" aria-controls="screen-business"><span>事業</span><em>BIZ</em></button>
-    <button type="button" class="dock-btn" data-screen-tab="guide" id="tab-guide" aria-selected="false" aria-controls="screen-guide"><span>予約</span><em>BOOK</em></button>
+    <button type="button" class="dock-btn is-active" data-screen-tab="home" id="tab-home" aria-selected="true" aria-controls="screen-home"><span data-en="Home">最初</span><em>TOP</em></button>
+    <button type="button" class="dock-btn" data-screen-tab="about" id="tab-about" aria-selected="false" aria-controls="screen-about"><span data-en="Learn">理解</span><em>ABOUT</em></button>
+    <button type="button" class="dock-btn" data-screen-tab="interview" id="tab-interview" aria-selected="false" aria-controls="screen-interview"><span data-en="Talk">対話</span><em>TALK</em></button>
+    <button type="button" class="dock-btn" data-screen-tab="apps" id="tab-apps" aria-selected="false" aria-controls="screen-apps"><span data-en="Apps">アプリ</span><em>APPS</em></button>
+    <button type="button" class="dock-btn" data-screen-tab="platform" id="tab-platform" aria-selected="false" aria-controls="screen-platform"><span data-en="Core">基盤</span><em>CORE</em></button>
+    <button type="button" class="dock-btn" data-screen-tab="business" id="tab-business" aria-selected="false" aria-controls="screen-business"><span data-en="Business">事業</span><em>BIZ</em></button>
+    <button type="button" class="dock-btn" data-screen-tab="guide" id="tab-guide" aria-selected="false" aria-controls="screen-guide"><span data-en="Book">予約</span><em>BOOK</em></button>
   </nav>
 
   <main id="top" class="app-shell">
@@ -2484,23 +2502,23 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
 
       <div class="hero-inner">
         <div class="holo-stage" aria-hidden="true"><img src="assets/bg/holo-lab.jpg" alt="" /></div>
-        <h1 class="lab-title">先進技術を、<em>体験する。</em></h1>
-        <p class="lab-sub">AI・人体分析・デジタル教育の新しい入口</p>
+        <h1 class="lab-title"><span data-en="Advanced technology, ">先進技術を、</span><em data-en="to experience.">体験する。</em></h1>
+        <p class="lab-sub" data-en="A new door to AI, body analysis, and digital education.">AI・人体分析・デジタル教育の新しい入口</p>
         <div class="lab-grid" aria-label="体験する">
-          <button type="button" class="lab-card" data-tech="body"><i class="lab-ico ico-body"></i><b>骨格を見る</b><span>›</span></button>
-          <button type="button" class="lab-card" data-tech="platform"><i class="lab-ico ico-stack"></i><b>AIの基盤</b><span>›</span></button>
-          <button type="button" class="lab-card" data-tech="char"><img class="lab-bear" src="assets/rrr404/001_pinkkuma.webp" alt="" /><b>キャラと話す</b><span>›</span></button>
-          <button type="button" class="lab-card" data-screen-tab="apps"><i class="lab-ico ico-phone"></i><b>アプリを見る</b><span>›</span></button>
+          <button type="button" class="lab-card" data-tech="body"><i class="lab-ico ico-body"></i><b data-en="See the skeleton">骨格を見る</b><span>›</span></button>
+          <button type="button" class="lab-card" data-tech="platform"><i class="lab-ico ico-stack"></i><b data-en="The AI core">AIの基盤</b><span>›</span></button>
+          <button type="button" class="lab-card" data-tech="char"><img class="lab-bear" src="assets/rrr404/001_pinkkuma.webp" alt="" /><b data-en="Talk with a character">キャラと話す</b><span>›</span></button>
+          <button type="button" class="lab-card" data-screen-tab="apps"><i class="lab-ico ico-phone"></i><b data-en="See the apps">アプリを見る</b><span>›</span></button>
         </div>
-        <div class="lab-status"><b>FUTURE LAB</b><em>静止画</em></div>
+        <div class="lab-status"><b>FUTURE LAB</b><em data-en="Still image">静止画</em></div>
         <p class="lab-mod-title">PLATFORM MODULES</p>
         <div class="lab-mods">
-          <button type="button" class="lab-mod" data-tech="body"><i class="lab-ico ico-body"></i><b>解析</b><small>ANALYSIS</small></button>
-          <button type="button" class="lab-mod" data-screen-tab="about"><i class="lab-ico ico-edu"></i><b>教育</b><small>EDUCATION</small></button>
-          <button type="button" class="lab-mod" data-tech="gpu"><i class="lab-ico ico-net"></i><b>ネットワーク</b><small>NETWORK</small></button>
+          <button type="button" class="lab-mod" data-tech="body"><i class="lab-ico ico-body"></i><b data-en="Analysis">解析</b><small>ANALYSIS</small></button>
+          <button type="button" class="lab-mod" data-screen-tab="about"><i class="lab-ico ico-edu"></i><b data-en="Education">教育</b><small>EDUCATION</small></button>
+          <button type="button" class="lab-mod" data-tech="gpu"><i class="lab-ico ico-net"></i><b data-en="Network">ネットワーク</b><small>NETWORK</small></button>
         </div>
         <details class="fold">
-          <summary>もう少し知る</summary>
+          <summary data-en="A little more">もう少し知る</summary>
           <p class="hero-copy">トレーニングだけじゃない。食事・睡眠・回復まで、身体づくりをサポートするパーソナルジム。</p>
           <p class="hero-copy">「知っている」だけじゃ、足りない。聞いて知っている。見て知っている。やったことがある。それと、理解していることは違う。知識と管理。だから、視点を渡す。だから、プラットフォームがある。どうせやるなら、楽しい努力を。</p>
           <p><a href="#official-cm">Opening CMを見る</a></p>
@@ -2540,7 +2558,7 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
       <div class="scroll-fx-bar" aria-hidden="true"><div class="scroll-fx-fill"></div></div>
       <div class="sec-meta"><i></i><span>MODULE 01 // UNDERSTANDING SCALE</span></div>
       <p class="en-kicker">6 STAGES OF UNDERSTANDING</p>
-      <h2 class="sec-h2">理解の6段階</h2>
+      <h2 class="sec-h2" data-en="Six stages of understanding">理解の6段階</h2>
       <p class="sec-ja">あなたの現在地を可視化する</p>
       <details class="fold">
         <summary>使い方を見る</summary>
@@ -2613,7 +2631,7 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
     <section class="section reveal" id="interview">
       <div class="sec-meta"><i></i><span>MODULE 02 // LOCAL BRANCHING ENGINE</span></div>
       <p class="en-kicker">INTERACTIVE INTERVIEW</p>
-      <h2 class="sec-h2">目的から始める対話</h2>
+      <h2 class="sec-h2" data-en="A conversation that starts from your goal">目的から始める対話</h2>
       <details class="fold">
         <summary>この対話について</summary>
         <p class="sec-lead">知識テストではなく、あなたの目的から始める対話。回答に応じて必要な質問だけを表示します。すべての質問はスキップ・戻る・回答変更・途中終了に対応。未回答の情報を推測せず、外部AI通信も一切行いません。</p>
@@ -2651,7 +2669,7 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
         <img src="assets/img/rrr404-official-logo.png" alt="R.R.R-404" />
       </div>
       <p class="en-kicker">R.R.R-404 APP WORLD</p>
-      <h2 class="sec-h2">キャラクターとアプリ</h2>
+      <h2 class="sec-h2" data-en="Characters and apps">キャラクターとアプリ</h2>
       <p class="sec-ja">キャラクターを選ぶと、自分に合うアプリが分かります。</p>
       <details class="fold">
         <summary>できること</summary>
@@ -2690,7 +2708,7 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
       <div class="scroll-fx-bar" aria-hidden="true"><div class="scroll-fx-fill"></div></div>
       <div class="sec-meta gold"><i></i><span>MODULE 04 // SYSTEM ARCHITECTURE</span></div>
       <p class="en-kicker">ALL CONNECTED. ONE LINE.</p>
-      <h2 class="sec-h2">公式LINEだけで使える。</h2>
+      <h2 class="sec-h2" data-en="Use it from the official LINE alone.">公式LINEだけで使える。</h2>
       <p class="sec-ja">相談も、記録も、管理も。入口はひとつです。</p>
       <details class="fold">
         <summary>しくみを見る</summary>
@@ -2952,7 +2970,7 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
       </div>
       <div class="sec-meta"><i></i><span>MODULE 05 // THREE INDEPENDENT DIVISIONS</span></div>
       <p class="en-kicker">3 BUSINESS STRUCTURE</p>
-      <h2 class="sec-h2">独立した3つの事業</h2>
+      <h2 class="sec-h2" data-en="Three separate businesses">独立した3つの事業</h2>
       <p class="sec-ja">パーソナル・デジタル・法人プラットフォーム</p>
       <details class="fold">
         <summary>設計の考え方</summary>
@@ -3086,7 +3104,7 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
     <section class="section reveal" id="contact">
       <div class="sec-meta"><i></i><span>MODULE 07 // CONSULTATION TERMINAL</span></div>
       <p class="en-kicker">CONTACT</p>
-      <h2 class="sec-h2">予約・相談</h2>
+      <h2 class="sec-h2" data-en="Book and ask">予約・相談</h2>
       <p class="sec-ja">デジタル相談・法人導入窓口</p>
       <details class="fold">
         <summary>送り方</summary>
@@ -3313,10 +3331,7 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
 
 
   <!-- ===== ⑧ R.R.R-404 FLOATING NAVIGATOR HUD ===== -->
-  <button type="button" class="nav-fab" id="rrrNavToggle" aria-expanded="false" aria-controls="rrrNavPanel">
-    <span class="fab-pulse"></span>
-    <span>R.R.R-404 NAV</span>
-  </button>
+
 
   <div class="nav-backdrop" id="navBackdrop" aria-hidden="true"></div>
   <aside class="rrr-nav-panel" id="rrrNavPanel" aria-label="R.R.R-404 ナビゲーター">
@@ -6121,6 +6136,33 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
     showScreen(screenFromHash(), { history: false, focus: (location.hash || "").replace(/^#/, "") });
   });
   showScreen(screenFromHash(), { history: false, focus: (location.hash || "").replace(/^#/, "") });
+})();
+</script>
+
+
+<script>
+(function () {
+  function apply(lang) {
+    var en = lang === "en";
+    document.documentElement.lang = en ? "en" : "ja";
+    document.querySelectorAll("[data-en]").forEach(function (el) {
+      if (!el.hasAttribute("data-ja")) el.setAttribute("data-ja", el.textContent);
+      el.textContent = en ? el.getAttribute("data-en") : el.getAttribute("data-ja");
+    });
+    var btn = document.getElementById("langToggle");
+    if (btn) {
+      btn.textContent = en ? "JA" : "EN";
+      btn.setAttribute("aria-label", en ? "日本語に切り替え" : "Switch to English");
+    }
+    try { localStorage.setItem("sug-lang", en ? "en" : "ja"); } catch (e) {}
+  }
+  var btn = document.getElementById("langToggle");
+  var saved = "ja";
+  try { saved = localStorage.getItem("sug-lang") || "ja"; } catch (e) {}
+  apply(saved === "en" ? "en" : "ja");
+  if (btn) btn.addEventListener("click", function () {
+    apply(document.documentElement.lang === "en" ? "ja" : "en");
+  });
 })();
 </script>
 

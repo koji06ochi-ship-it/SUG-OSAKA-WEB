@@ -2137,7 +2137,7 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
     border: 2px solid #f0d78c;
     border-radius: 22px;
   }
-  .vstrat-logo { width: 168px; height: auto; margin: 0 auto 14px; }
+  .vstrat-logo { width: 120px; height: auto; margin: 0 auto 12px; }
   .vstrat-en {
     margin: 0 0 12px;
     text-align: center;
@@ -2293,6 +2293,8 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
     border-radius: 12px;
     font-weight: 800 !important;
   }
+  .vpartner { margin-top: 18px; }
+  .vpartner .ven { margin: 12px 0 8px !important; color: #f0d78c !important; font-size: 15px !important; font-weight: 800 !important; }
   .vmetrics { list-style: none; margin: 8px 0 12px; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .vmetrics li {
     margin: 0;
@@ -2310,7 +2312,7 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
   .vmark { margin: 8px 0 0 !important; text-align: center; color: #f0d78c !important; font-size: 20px !important; font-weight: 800 !important; letter-spacing: 0.04em; }
   .vbrand { margin: 4px 0 0 !important; text-align: center; font-size: 16px !important; font-weight: 800 !important; }
   @media (min-width: 768px) {
-    .vstrat { max-width: 760px; }
+    .vstrat { max-width: 760px; margin-left: auto; margin-right: auto; }
     .vstrat-title { font-size: 40px !important; }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -2721,36 +2723,12 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
     <!-- ===== 6. 3 BUSINESS STRUCTURE ===== -->
     <section class="section reveal scroll-fx" id="businesses" data-scroll-fx="businesses">
       <div class="scroll-fx-bar" aria-hidden="true"><div class="scroll-fx-fill"></div></div>
-      <div class="sec-meta"><i></i><span>MODULE 05 // THREE INDEPENDENT DIVISIONS</span></div>
-      <p class="en-kicker">3 BUSINESS STRUCTURE</p>
-      <h2 class="sec-h2">独立した3つの事業</h2>
-      <p class="sec-ja">パーソナル・デジタル・法人プラットフォーム</p>
-      <details class="fold">
-        <summary>設計の考え方</summary>
-        <p class="sec-lead">パーソナルジムの集客だけにとどまらず、対象者ごとに世界観と導線を独立設計しています。</p>
-      </details>
-
-      <div class="biz-compare">
-        <a href="#personal"><b>パーソナル</b><span>通う人</span><strong>体験 1,100円</strong></a>
-        <a href="#digital"><b>デジタル</b><span>通わない人</span><strong>980円</strong></a>
-        <a href="#business"><b>法人</b><span>企業・団体</span><strong>個別相談</strong></a>
-      </div>
 
       <div class="vstrat" id="vision">
         <img class="vstrat-logo" src="assets/logo.png" alt="S.u.G OSAKA 正式ロゴ">
         <p class="vstrat-en">BUSINESS STRATEGY & FUTURE VISION</p>
         <h2 class="vstrat-title">認知は広く。<br>価値は深く。<br>個性は鋭く。</h2>
         <p class="vstrat-lead">集客する経営から、選ばれる経営へ。</p>
-        <ol class="vflow" aria-label="価値の循環">
-          <li><em>01</em>専門性・個性</li>
-          <li><em>02</em>独自の活動・価値創造</li>
-          <li><em>03</em>ブランド認知の拡大</li>
-          <li><em>04</em>共感・信頼・ファン形成</li>
-          <li><em>05</em>既存会員への価値還元</li>
-          <li><em>06</em>デジタル・法人事業への展開</li>
-          <li><em>07</em>新たな価値創造</li>
-        </ol>
-        <p class="vflow-note">新たな価値創造は、最初の専門性・個性へ戻ります。認知が広がることと、実店舗のお客様が増えることは同じではありません。</p>
         <div class="vstrat-nav" role="tablist" aria-label="経営戦略の5項目">
           <button type="button" class="vstrat-tab is-on" data-vtab="philosophy" role="tab" aria-selected="true">理念</button>
           <button type="button" class="vstrat-tab" data-vtab="strategy" role="tab" aria-selected="false">戦略</button>
@@ -2818,6 +2796,23 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
               <button type="button" class="vstrat-jump" data-biz-jump="business">法人窓口を見る</button>
             </article>
           </div>
+          <div class="vpartner">
+            <p class="vpanel-kicker">PARTNERSHIP POLICY</p>
+            <h3>協業・事業連携方針</h3>
+            <p>S.u.G OSAKAでは、経営理念および事業戦略に共感し、相互の専門性を生かした新たな価値創造を目指す企業・団体との連携を歓迎します。</p>
+            <p>私たちは、単なる広告や新規顧客の獲得だけを目的とした事業拡大ではなく、既存会員への価値還元、ブランド価値の向上、社会的価値の創造を重視しています。</p>
+            <p class="ven">主な連携領域</p>
+            <ul class="vmetrics">
+              <li>商品開発・商品評価</li>
+              <li>共同研究・人体分析</li>
+              <li>AI・デジタル技術</li>
+              <li>スポーツ・美容・健康</li>
+              <li>学校教育・人材育成</li>
+              <li>地域貢献・社会活動</li>
+              <li>共同イベント・コンテンツ制作</li>
+            </ul>
+            <p>相談は、下の法人カードにある「法人導入・協業を相談する」から。窓口はそこに一つです。</p>
+          </div>
         </div>
         <div class="vpanel" data-vpanel="future" role="tabpanel" hidden>
           <p class="vpanel-kicker">04｜FUTURE VISION</p>
@@ -2845,7 +2840,32 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
           <p class="vmark">BE DIFFERENT. CREATE VALUE.</p>
           <p class="vbrand">S.u.G OSAKA</p>
         </div>
+        <ol class="vflow" aria-label="価値の循環">
+          <li><em>01</em>専門性・個性</li>
+          <li><em>02</em>独自の活動・価値創造</li>
+          <li><em>03</em>ブランド認知の拡大</li>
+          <li><em>04</em>共感・信頼・ファン形成</li>
+          <li><em>05</em>既存会員への価値還元</li>
+          <li><em>06</em>デジタル・法人事業への展開</li>
+          <li><em>07</em>新たな価値創造</li>
+        </ol>
+        <p class="vflow-note">新たな価値創造は、最初の専門性・個性へ戻ります。認知が広がることと、実店舗のお客様が増えることは同じではありません。</p>
       </div>
+      <div class="sec-meta"><i></i><span>MODULE 05 // THREE INDEPENDENT DIVISIONS</span></div>
+      <p class="en-kicker">3 BUSINESS STRUCTURE</p>
+      <h2 class="sec-h2">独立した3つの事業</h2>
+      <p class="sec-ja">パーソナル・デジタル・法人プラットフォーム</p>
+      <details class="fold">
+        <summary>設計の考え方</summary>
+        <p class="sec-lead">パーソナルジムの集客だけにとどまらず、対象者ごとに世界観と導線を独立設計しています。</p>
+      </details>
+
+      <div class="biz-compare">
+        <a href="#personal"><b>パーソナル</b><span>通う人</span><strong>体験 1,100円</strong></a>
+        <a href="#digital"><b>デジタル</b><span>通わない人</span><strong>980円</strong></a>
+        <a href="#business"><b>法人</b><span>企業・団体</span><strong>個別相談</strong></a>
+      </div>
+
       <div class="biz-filter-bar" role="tablist" aria-label="3事業表示切替">
         <button type="button" class="biz-tab act-p" data-biz-filter="all">すべて</button>
         <button type="button" class="biz-tab" data-biz-filter="personal">パーソナル</button>

@@ -1,1 +1,80 @@
-PLACEHOLDER_CSS
+/* =========================================================
+   S.u.G OSAKA — ALL-SCREEN TYPOGRAPHY & LAYOUT STABILITY
+   Fixes iPhone/mobile horizontal overflow, grid/flex min-width,
+   Japanese text wrapping, auto button heights, and header/dock clearance.
+   ========================================================= */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Prevent grid/flex children from expanding past viewport */
+.app-shell,
+.app-screen,
+.section,
+.hero-wrap,
+.hero-inner,
+.hud-panel,
+.talk-stage,
+.talk-row,
+.talk-bubble,
+.opt-grid,
+.lab-grid,
+.lab-mods,
+.hero-direct-grid,
+.benefit-row,
+.biz-compare,
+.pillars-grid,
+.kpi-strip,
+.exp-cards,
+.grid-2,
+.char-stage,
+.app-viewport,
+.vstrat,
+.sug-contact-form,
+.sug-form-grid {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+.app-screen,
+.section,
+.hud-panel,
+.talk-stage,
+.talk-bubble {
+  width: 100%;
+}
+
+/* Grid templates using minmax(0, 1fr) so long text wraps instead of widening tracks */
+.opt-grid,
+.hero-actions {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+.lab-grid,
+.lab-mods {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+
+/* Natural Japanese wrapping + auto height on all cards, buttons, headings, descriptions */
+.opt-card,
+.lab-card,
+.lab-mod,
+.btn,
+.cmode-btn,
+.stage-key,
+.direct-cell,
+.biz-tab,
+.dock-btn,
+.ks-link,
+.drawer-item {
+  max-width: 100% !important;
+  min-width: 0 !important;
+  height: auto !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+  word-break: normal !important;
+  line-break: strict;
+}

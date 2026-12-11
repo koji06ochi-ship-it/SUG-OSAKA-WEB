@@ -1751,6 +1751,53 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
   
 /* Minimal integration styles; preserve Gemini design. */
 .section img,.section video{max-width:100%;height:auto}.section video{width:100%;max-height:420px;background:#000}.price-table{width:100%;border-collapse:collapse;font-size:13px}.price-table td,.price-table th{border-bottom:1px solid var(--line-hair);padding:10px 4px;text-align:left;overflow-wrap:anywhere}.miss-photos,.profile-row{display:flex;gap:14px;flex-wrap:wrap}.miss-photos img{width:min(100%,330px);object-fit:contain}.profile-row img{width:180px;object-fit:contain}.contact-form label{display:block;margin:12px 0}.contact-form input,.contact-form textarea,.contact-form select{width:100%;max-width:100%;padding:12px;background:var(--bg-carbon);color:var(--text-primary);border:1px solid var(--line-hair)}.sug-form-honey{position:absolute;left:-10000px}.sug-form-submit{padding:12px;background:var(--laser);color:white;border:0}.rrr-nav-panel{max-height:calc(100dvh - 140px);overflow-y:auto}.section{scroll-margin-top:85px}a,button{overflow-wrap:anywhere}body{padding-bottom:calc(95px + env(safe-area-inset-bottom))}.asset-frame img{object-fit:contain}.reveal{opacity:1;transform:none}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+    /* ===== App shell: one screen at a time ===== */
+    html, body { height: 100%; }
+    body {
+      overflow: hidden;
+      padding-bottom: 0 !important;
+    }
+    .site-header {
+      height: calc(var(--header-h) + env(safe-area-inset-top, 0px));
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+    main.app-shell {
+      position: fixed;
+      z-index: 3;
+      top: calc(var(--header-h) + env(safe-area-inset-top, 0px));
+      left: 0;
+      right: 0;
+      bottom: calc(46px + env(safe-area-inset-bottom, 0px));
+      padding-top: 0;
+      overflow: hidden;
+    }
+    .app-screen {
+      display: none;
+      height: 100%;
+      overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+    .app-screen.is-active { display: block; }
+    .app-screen[hidden] { display: none !important; }
+    .app-screen .section { padding: 22px 16px 36px; }
+    .app-screen .hero-wrap { min-height: 0 !important; align-items: flex-start; }
+    .bottom-dock { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px)); }
+    .dock-btn { padding: 6px 1px; min-width: 0; }
+    .dock-btn em { font-size: 8px; letter-spacing: 0.02em; }
+    .dock-btn span { font-size: 9px; }
+    .dock-btn.is-active, .desktop-nav a.is-active, .drawer-item.is-active {
+      border-color: var(--laser);
+      background: rgba(255, 15, 99, 0.16);
+      color: #fff;
+    }
+    @media (min-width: 768px) {
+      main.app-shell { bottom: 0; }
+      .app-screen .section { padding: 36px 28px 48px; }
+      .app-screen .hero-inner { padding: 36px 28px 48px; }
+    }
 </style>
 </head>
 <body>
@@ -1768,14 +1815,13 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
       </div>
 
       <nav class="desktop-nav" aria-label="メインナビゲーション">
-        <a href="#about">ABOUT</a>
-        <a href="#interview">INTERVIEW</a>
-        <a href="#personal">PERSONAL</a>
-        <a href="#app-world">APP WORLD</a>
-        <a href="#platform">PLATFORM</a>
-        <a href="#business">BUSINESS</a>
-        <a href="#education">EDUCATION</a>
-        <a href="#contact">CONTACT</a>
+        <a href="#home" data-screen-tab="home" id="tab-home-desk">TOP</a>
+        <a href="#about" data-screen-tab="about" id="tab-about-desk">ABOUT</a>
+        <a href="#interview" data-screen-tab="interview" id="tab-interview-desk">INTERVIEW</a>
+        <a href="#app-world" data-screen-tab="apps" id="tab-apps-desk">APPS</a>
+        <a href="#platform" data-screen-tab="platform" id="tab-platform-desk">PLATFORM</a>
+        <a href="#business" data-screen-tab="business" id="tab-business-desk">BUSINESS</a>
+        <a href="#contact" data-screen-tab="guide" id="tab-guide-desk">CONTACT</a>
       </nav>
 
       <div class="header-right">
@@ -1791,28 +1837,29 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
   <!-- ===== MOBILE DRAWER ===== -->
   <div class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
     <div class="drawer-list">
-      <a href="#about" class="drawer-item"><strong>ABOUT</strong><span>理解の6段階・168時間</span></a>
-      <a href="#interview" class="drawer-item laser"><strong>INTERVIEW</strong><span>対話型カウンセリング</span></a>
-      <a href="#personal" class="drawer-item laser"><strong>PERSONAL</strong><span>パーソナル会員</span></a>
-      <a href="#app-world" class="drawer-item laser"><strong>APP WORLD</strong><span>R.R.R-404 / デジタル</span></a>
-      <a href="#platform" class="drawer-item"><strong>PLATFORM</strong><span>S.u.G AI PLATFORM</span></a>
-      <a href="#business" class="drawer-item gold"><strong>BUSINESS</strong><span>法人プラットフォーム</span></a>
-      <a href="#education" class="drawer-item"><strong>EDUCATION</strong><span>11領域ライブラリー</span></a>
-      <a href="#contact" class="drawer-item"><strong>CONTACT</strong><span>予約・導入相談</span></a>
+      <a href="#home" class="drawer-item" data-screen-tab="home"><strong>TOP</strong><span>最初の画面</span></a>
+      <a href="#about" class="drawer-item" data-screen-tab="about"><strong>ABOUT</strong><span>理解の6段階・168時間</span></a>
+      <a href="#interview" class="drawer-item laser" data-screen-tab="interview"><strong>INTERVIEW</strong><span>対話型カウンセリング</span></a>
+      <a href="#app-world" class="drawer-item laser" data-screen-tab="apps"><strong>APPS</strong><span>R.R.R-404 / デジタル</span></a>
+      <a href="#platform" class="drawer-item" data-screen-tab="platform"><strong>PLATFORM</strong><span>AI PLATFORM・解析</span></a>
+      <a href="#business" class="drawer-item gold" data-screen-tab="business"><strong>BUSINESS</strong><span>3事業・会員</span></a>
+      <a href="#contact" class="drawer-item" data-screen-tab="guide"><strong>CONTACT</strong><span>知識・予約・アクセス</span></a>
     </div>
     <a href="https://lin.ee/PA9c6F5" target="_blank" rel="noopener noreferrer" class="btn btn-laser" style="width:100%;">公式LINEで直接相談する</a>
   </div>
 
-  <!-- ===== MOBILE BOTTOM HUD DOCK (5-SLOT / ZERO OVERLAP) ===== -->
-  <nav class="bottom-dock" aria-label="クイックナビ">
-    <a href="#interview" class="dock-btn"><em>INTERVIEW</em><span>対話</span></a>
-    <a href="#app-world" class="dock-btn"><em>APPS</em><span>アプリ</span></a>
-    <a href="#business" class="dock-btn dock-gold"><em>BIZ</em><span>法人</span></a>
-    <button type="button" class="dock-btn" id="dockNavToggle" aria-expanded="false" aria-controls="rrrNavPanel"><em>NAV</em><span>案内キャラ</span></button>
-    <a href="https://lin.ee/PA9c6F5" target="_blank" rel="noopener noreferrer" class="dock-btn dock-line"><em>LINE</em><span>相談</span></a>
+  <nav class="bottom-dock" aria-label="画面切替">
+    <button type="button" class="dock-btn is-active" data-screen-tab="home" id="tab-home" aria-selected="true" aria-controls="screen-home"><em>TOP</em><span>最初</span></button>
+    <button type="button" class="dock-btn" data-screen-tab="about" id="tab-about" aria-selected="false" aria-controls="screen-about"><em>ABOUT</em><span>理解</span></button>
+    <button type="button" class="dock-btn" data-screen-tab="interview" id="tab-interview" aria-selected="false" aria-controls="screen-interview"><em>TALK</em><span>対話</span></button>
+    <button type="button" class="dock-btn" data-screen-tab="apps" id="tab-apps" aria-selected="false" aria-controls="screen-apps"><em>APPS</em><span>アプリ</span></button>
+    <button type="button" class="dock-btn" data-screen-tab="platform" id="tab-platform" aria-selected="false" aria-controls="screen-platform"><em>CORE</em><span>基盤</span></button>
+    <button type="button" class="dock-btn" data-screen-tab="business" id="tab-business" aria-selected="false" aria-controls="screen-business"><em>BIZ</em><span>事業</span></button>
+    <button type="button" class="dock-btn" data-screen-tab="guide" id="tab-guide" aria-selected="false" aria-controls="screen-guide"><em>BOOK</em><span>予約</span></button>
   </nav>
 
-  <main id="top">
+  <main id="top" class="app-shell">
+<div class="app-screen is-active" id="screen-home" data-screen="home" role="tabpanel" aria-labelledby="tab-home">
     <!-- ===== 1. HERO (3D TOPOGRAPHY CANVAS + HUD) ===== -->
     <section class="hero-wrap">
       <canvas id="heroCanvas" aria-hidden="true"></canvas>
@@ -1873,6 +1920,8 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
       </div>
     </section>
 
+</div>
+    <div class="app-screen" id="screen-about" data-screen="about" role="tabpanel" aria-labelledby="tab-about" hidden>
     <!-- ===== 2. ABOUT: 理解の6段階 / 168時間マトリクス / 正式理念 ===== -->
     <section class="section reveal scroll-fx" id="about" data-scroll-fx="stages">
       <div class="scroll-fx-bar" aria-hidden="true"><div class="scroll-fx-fill"></div></div>
@@ -1938,6 +1987,8 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
 
     <div class="hair-divider"></div>
 
+</div>
+    <div class="app-screen" id="screen-interview" data-screen="interview" role="tabpanel" aria-labelledby="tab-interview" hidden>
     <!-- ===== 3. INTERVIEW (対話型カウンセリング端末) ===== -->
     <section class="section reveal" id="interview">
       <div class="sec-meta"><i></i><span>MODULE 02 // LOCAL BRANCHING ENGINE</span></div>
@@ -1968,6 +2019,8 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
 
     <div class="hair-divider"></div>
 
+</div>
+    <div class="app-screen" id="screen-apps" data-screen="apps" role="tabpanel" aria-labelledby="tab-apps" hidden>
     <!-- ===== 4. R.R.R-404 APP WORLD ===== -->
     <section class="section reveal scroll-fx" id="app-world" data-scroll-fx="rrr404">
       <div class="scroll-fx-bar" aria-hidden="true"><div class="scroll-fx-fill"></div></div>
@@ -2003,6 +2056,8 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
 
     <div class="hair-divider"></div>
 
+</div>
+    <div class="app-screen" id="screen-platform" data-screen="platform" role="tabpanel" aria-labelledby="tab-platform" hidden>
     <!-- ===== 5. S.u.G AI PLATFORM ===== -->
     <section class="section reveal scroll-fx" id="platform" data-scroll-fx="platform">
       <div class="scroll-fx-bar" aria-hidden="true"><div class="scroll-fx-fill"></div></div>
@@ -2128,6 +2183,8 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
 
     <div class="hair-divider"></div>
 
+</div>
+    <div class="app-screen" id="screen-business" data-screen="business" role="tabpanel" aria-labelledby="tab-business" hidden>
     <!-- ===== 6. 3 BUSINESS STRUCTURE ===== -->
     <section class="section reveal scroll-fx" id="businesses" data-scroll-fx="businesses">
       <div class="scroll-fx-bar" aria-hidden="true"><div class="scroll-fx-fill"></div></div>
@@ -2253,55 +2310,8 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
 
     <div class="hair-divider"></div>
 
-    <!-- ===== 7. EDUCATION (11領域ライブラリー & EXPERIENCE 2027) ===== -->
-    <section class="section reveal" id="education">
-      <div class="sec-meta"><i></i><span>MODULE 06 // KNOWLEDGE DATABASE</span></div>
-      <h2 class="sec-h2">KNOWLEDGE<br />LIBRARY</h2>
-      <p class="sec-ja">11領域の専門知識・管理ライブラリー＆講義資産</p>
-      <p class="sec-lead">
-        目的や関心に合わせて必要な視点だけを取り出せる構造化ライブラリー。専門用語は展開式で閲覧できます。医学的診断や一律の改善方法を断定するものではありません。
-      </p>
-
-      <div class="lib-tabs" id="libFilterBar" role="tablist" aria-label="専門知識11領域"></div>
-      <div class="hud-panel" id="libDetailBox"></div>
-
-      <div style="margin-top:32px;">
-        <div class="sec-meta gold"><i></i><span>EXTRACTED ASSET // S.u.G EXPERIENCE 2027 NARA</span></div>
-        <h3 style="font-size:19px; margin:0 0 8px;">最新版講義アプリからの抽出モジュール</h3>
-        <p style="font-size:13px; color:var(--text-secondary); margin:0;">
-          心理学・教育学・神経科学・身体科学・楽しむこと・自己理解のエッセンスをHPへ統合しています。
-        </p>
-        <div class="exp-cards">
-          <div class="hud-panel" style="padding:16px;">
-            <span class="tag-status st-verified">心理学・行動科学</span>
-            <h4 style="margin:10px 0 6px;">楽しむことと自己決定</h4>
-            <p style="font-size:12.5px; color:var(--text-secondary); margin:0;">「やらされ感」ではなく、自分で選び小さな達成を積み上げる構造が継続を生む。</p>
-          </div>
-          <div class="hud-panel" style="padding:16px;">
-            <span class="tag-status st-verified">神経科学・身体科学</span>
-            <h4 style="margin:10px 0 6px;">脳と身体の運動学習</h4>
-            <p style="font-size:12.5px; color:var(--text-secondary); margin:0;">姿勢やフォームは筋力だけでなく神経系の制御で変わる。「なぜ動くか」の理解が鍵。</p>
-          </div>
-          <div class="hud-panel" style="padding:16px;">
-            <span class="tag-status st-verified">教育学・自己理解</span>
-            <h4 style="margin:10px 0 6px;">視点を渡す教育設計</h4>
-            <p style="font-size:12.5px; color:var(--text-secondary); margin:0;">答えを押し付けず、自分で評価し改善できる「判断の軸」を育てる設計。</p>
-          </div>
-        </div>
-
-        <div class="asset-frame" style="margin-top:14px;">
-          <span class="asset-label">EXPERIENCE 2027 NARA</span>
-          <p style="font-size:12.5px; color:var(--text-secondary); margin:0 0 10px;">
-            正式講義アプリをご覧いただけます。講義動画原本は取得後に掲載します。
-          </p>
-          <button type="button" class="btn btn-gold btn-sm" id="btnLazyVideo">講義アプリを開く</button>
-          <div id="lazyVideoContainer" style="margin-top:12px;"></div>
-        </div>
-      </div>
-    </section>
-
-    <div class="hair-divider"></div>
-
+</div>
+    <div class="app-screen" id="screen-guide" data-screen="guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
     <!-- ===== 8. CONTACT ===== -->
     <section class="section reveal" id="contact">
       <div class="sec-meta"><i></i><span>MODULE 07 // CONSULTATION TERMINAL</span></div>
@@ -2454,15 +2464,58 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
       </p>
 
       <button type="submit" class="sug-form-submit">送信する</button><p><a href="https://lin.ee/PA9c6F5" target="_blank" rel="noopener noreferrer">公式LINEで相談</a> ・ <a href="tel:07091068008">電話で相談</a></p>
-    </form></div></div></section><dialog id="sug-story-viewer" aria-label="Instagramストーリー">
-  <div class="sug-story-shell">
-    <div class="sug-story-head"><span>@ko_ji.sug</span><span data-count aria-live="polite"></span><button type="button" data-close aria-label="ストーリーを閉じる">✕</button></div>
-    <div class="sug-story-stage"></div>
-    <div class="sug-story-controls"><button type="button" data-prev>前へ</button><a data-instagram href="https://www.instagram.com/ko_ji.sug/" target="_blank" rel="noopener noreferrer">Instagramで見る ↗</a><button type="button" data-next>次へ</button></div>
-  </div>
-</dialog><link rel="stylesheet" href="stories.css"><script type="module" src="stories.js?v=20261113"></script></main>
+    </form></div></div></section>
+<!-- ===== 7. EDUCATION (11領域ライブラリー & EXPERIENCE 2027) ===== -->
+    <section class="section reveal" id="education">
+      <div class="sec-meta"><i></i><span>MODULE 06 // KNOWLEDGE DATABASE</span></div>
+      <h2 class="sec-h2">KNOWLEDGE<br />LIBRARY</h2>
+      <p class="sec-ja">11領域の専門知識・管理ライブラリー＆講義資産</p>
+      <p class="sec-lead">
+        目的や関心に合わせて必要な視点だけを取り出せる構造化ライブラリー。専門用語は展開式で閲覧できます。医学的診断や一律の改善方法を断定するものではありません。
+      </p>
 
-  <footer>
+      <div class="lib-tabs" id="libFilterBar" role="tablist" aria-label="専門知識11領域"></div>
+      <div class="hud-panel" id="libDetailBox"></div>
+
+      <div style="margin-top:32px;">
+        <div class="sec-meta gold"><i></i><span>EXTRACTED ASSET // S.u.G EXPERIENCE 2027 NARA</span></div>
+        <h3 style="font-size:19px; margin:0 0 8px;">最新版講義アプリからの抽出モジュール</h3>
+        <p style="font-size:13px; color:var(--text-secondary); margin:0;">
+          心理学・教育学・神経科学・身体科学・楽しむこと・自己理解のエッセンスをHPへ統合しています。
+        </p>
+        <div class="exp-cards">
+          <div class="hud-panel" style="padding:16px;">
+            <span class="tag-status st-verified">心理学・行動科学</span>
+            <h4 style="margin:10px 0 6px;">楽しむことと自己決定</h4>
+            <p style="font-size:12.5px; color:var(--text-secondary); margin:0;">「やらされ感」ではなく、自分で選び小さな達成を積み上げる構造が継続を生む。</p>
+          </div>
+          <div class="hud-panel" style="padding:16px;">
+            <span class="tag-status st-verified">神経科学・身体科学</span>
+            <h4 style="margin:10px 0 6px;">脳と身体の運動学習</h4>
+            <p style="font-size:12.5px; color:var(--text-secondary); margin:0;">姿勢やフォームは筋力だけでなく神経系の制御で変わる。「なぜ動くか」の理解が鍵。</p>
+          </div>
+          <div class="hud-panel" style="padding:16px;">
+            <span class="tag-status st-verified">教育学・自己理解</span>
+            <h4 style="margin:10px 0 6px;">視点を渡す教育設計</h4>
+            <p style="font-size:12.5px; color:var(--text-secondary); margin:0;">答えを押し付けず、自分で評価し改善できる「判断の軸」を育てる設計。</p>
+          </div>
+        </div>
+
+        <div class="asset-frame" style="margin-top:14px;">
+          <span class="asset-label">EXPERIENCE 2027 NARA</span>
+          <p style="font-size:12.5px; color:var(--text-secondary); margin:0 0 10px;">
+            正式講義アプリをご覧いただけます。講義動画原本は取得後に掲載します。
+          </p>
+          <button type="button" class="btn btn-gold btn-sm" id="btnLazyVideo">講義アプリを開く</button>
+          <div id="lazyVideoContainer" style="margin-top:12px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="hair-divider"></div>
+
+    
+<footer>
     <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:16px; margin-bottom:14px;">
       <div>
         <strong style="color:var(--text-primary); letter-spacing:0.14em;">S.u.G OSAKA</strong>
@@ -2477,6 +2530,15 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
       &copy; S.u.G OSAKA
     </div>
   </footer>
+</div>
+<dialog id="sug-story-viewer" aria-label="Instagramストーリー">
+  <div class="sug-story-shell">
+    <div class="sug-story-head"><span>@ko_ji.sug</span><span data-count aria-live="polite"></span><button type="button" data-close aria-label="ストーリーを閉じる">✕</button></div>
+    <div class="sug-story-stage"></div>
+    <div class="sug-story-controls"><button type="button" data-prev>前へ</button><a data-instagram href="https://www.instagram.com/ko_ji.sug/" target="_blank" rel="noopener noreferrer">Instagramで見る ↗</a><button type="button" data-next>次へ</button></div>
+  </div>
+</dialog><link rel="stylesheet" href="stories.css"><script type="module" src="stories.js?v=20261113"></script></main>
+
 
   <!-- ===== ⑧ R.R.R-404 FLOATING NAVIGATOR HUD ===== -->
   <button type="button" class="nav-fab" id="rrrNavToggle" aria-expanded="false" aria-controls="rrrNavPanel">
@@ -3636,11 +3698,17 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
       /* ===== 1. Scroll Depth Telemetry & Reveal ===== */
       const scrollDepthEl = document.getElementById("scrollDepth");
       function updateDepth() {
-        const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-        const pct = Math.min(100, Math.max(0, Math.round((window.scrollY / docH) * 100)));
-        scrollDepthEl.textContent = (pct < 10 ? "0" : "") + pct + "%";
+        const pane = document.querySelector(".app-screen.is-active");
+        const el = pane || document.documentElement;
+        const docH = Math.max(1, el.scrollHeight - el.clientHeight);
+        const y = pane ? pane.scrollTop : window.scrollY;
+        const pct = Math.min(100, Math.max(0, Math.round((y / docH) * 100)));
+        if (scrollDepthEl) scrollDepthEl.textContent = (pct < 10 ? "0" : "") + pct + "%";
       }
       window.addEventListener("scroll", updateDepth, { passive: true });
+      document.querySelectorAll(".app-screen").forEach(function (pane) {
+        pane.addEventListener("scroll", updateDepth, { passive: true });
+      });
       updateDepth();
 
       const revealEls = document.querySelectorAll(".reveal");
@@ -4978,5 +5046,86 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
     }
     if (a.href.indexOf('tel:') === 0) gtag('event', 'tel_click');
   });
-</script></body>
+</script>
+<script>
+(function () {
+  var SCREENS = ["home", "about", "interview", "apps", "platform", "business", "guide"];
+  var ANCHOR = {
+    top: "home", home: "home",
+    about: "about",
+    interview: "interview",
+    "app-world": "apps", apps: "apps",
+    platform: "platform", "human-analysis": "platform",
+    personal: "business", digital: "business", business: "business", businesses: "business", "booking-policy": "business",
+    education: "guide", contact: "guide", access: "guide", "official-booking": "guide",
+    "official-cm": "guide", "knowledge-stream": "guide", "contact-anchor": "guide"
+  };
+  function screenFromHash() {
+    var id = (location.hash || "").replace(/^#/, "");
+    if (SCREENS.indexOf(id) >= 0) return id;
+    if (ANCHOR[id]) return ANCHOR[id];
+    return "home";
+  }
+  function showScreen(id, opts) {
+    opts = opts || {};
+    if (SCREENS.indexOf(id) < 0) id = "home";
+    document.querySelectorAll(".app-screen").forEach(function (el) {
+      var on = el.getAttribute("data-screen") === id;
+      el.classList.toggle("is-active", on);
+      el.hidden = !on;
+      el.setAttribute("aria-hidden", on ? "false" : "true");
+      if (on) el.querySelectorAll(".reveal").forEach(function (n) { n.classList.add("visible"); });
+    });
+    document.querySelectorAll("[data-screen-tab]").forEach(function (el) {
+      var on = el.getAttribute("data-screen-tab") === id;
+      el.classList.toggle("is-active", on);
+      if (el.hasAttribute("aria-selected")) el.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    document.body.setAttribute("data-active-screen", id);
+    var pane = document.querySelector('.app-screen[data-screen="' + id + '"]');
+    if (pane) {
+      pane.scrollTop = 0;
+      if (opts.focus) {
+        var target = document.getElementById(opts.focus);
+        if (target && pane.contains(target)) {
+          var top = target.getBoundingClientRect().top - pane.getBoundingClientRect().top;
+          if (top > 24) pane.scrollTop = top - 8;
+        }
+      }
+    }
+    if (opts.history !== false) {
+      var next = "#" + id;
+      if (location.hash !== next) history.pushState({ screen: id }, "", next);
+    }
+    var paneNow = document.querySelector(".app-screen.is-active"); if (paneNow) paneNow.dispatchEvent(new Event("scroll"));
+  }
+  document.addEventListener("click", function (e) {
+    var tab = e.target.closest("[data-screen-tab]");
+    if (tab) {
+      e.preventDefault();
+      showScreen(tab.getAttribute("data-screen-tab"), { reset: true });
+      var drawer = document.getElementById("mobileDrawer");
+      if (drawer && drawer.classList.contains("open")) {
+        drawer.classList.remove("open");
+        drawer.setAttribute("aria-hidden", "true");
+        var menu = document.getElementById("menuToggle");
+        if (menu) menu.setAttribute("aria-expanded", "false");
+      }
+      return;
+    }
+    var a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    var id = decodeURIComponent(a.getAttribute("href").slice(1));
+    if (!id || !ANCHOR[id]) return;
+    e.preventDefault();
+    showScreen(ANCHOR[id], { focus: id });
+  });
+  window.addEventListener("popstate", function () {
+    showScreen(screenFromHash(), { history: false, focus: (location.hash || "").replace(/^#/, "") });
+  });
+  showScreen(screenFromHash(), { history: false, focus: (location.hash || "").replace(/^#/, "") });
+})();
+</script>
+
+</body>
 </html>

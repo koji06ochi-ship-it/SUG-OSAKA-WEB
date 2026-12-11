@@ -4,8 +4,12 @@
 //           (3) KNOWLEDGE STREAM link fallback. No code change needed after posting.
 (function () {
   var BEHOLD_FEED = "https://feeds.behold.so/EOU475Uzd3dkeWdPn3RH";
-  var root = document.getElementById("instagram-behold");
-  if (!root) return;
+  var roots = [
+    document.getElementById("instagram-behold"),
+    document.getElementById("instagram-behold-top")
+  ].filter(Boolean);
+  if (!roots.length) return;
+  var root = roots[0]; // primary for source tracking
 
   var style = document.createElement("style");
   style.textContent =
@@ -45,10 +49,11 @@
   }
   function render(posts) {
     if (!posts.length) return false;
-    root.textContent = "";
-    var grid = document.createElement("div");
-    grid.className = "ig-grid";
-    posts.slice(0, 6).forEach(function (p) {
+    roots.forEach(function (r) {
+      r.textContent = "";
+      var grid = document.createElement("div");
+      grid.className = "ig-grid";
+      posts.slice(0, 6).forEach(function (p) {
       var a = document.createElement("a");
       a.className = "ig-item";
       a.href = p.permalink;
@@ -73,16 +78,18 @@
       }
       grid.appendChild(a);
     });
-    root.appendChild(grid);
-    root.dataset.igSource = posts[0].timestamp || "";
+      r.appendChild(grid);
+      r.dataset.igSource = posts[0].timestamp || "";
+    });
     return true;
   }
   function fallback() {
-    root.innerHTML =
+    var html =
       '<div class="feedPlaceholder"><span>INSTAGRAM</span>' +
       "<strong>@ko_ji.sug</strong>" +
       '<p><a href="https://www.instagram.com/ko_ji.sug/" target="_blank" rel="noopener noreferrer">Instagramで最新投稿を見る</a>' +
       ' ／ <a href="news/">KNOWLEDGE STREAM</a></p></div>';
+    roots.forEach(function (r) { r.innerHTML = html; });
   }
   function getJson(url) {
     return fetch(url, { credentials: "omit" }).then(function (r) {

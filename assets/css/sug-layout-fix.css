@@ -78,3 +78,31 @@
   word-break: normal !important;
   line-break: strict;
 }
+
+/* Character showcase fixes: prevent blank / clipping especially for 000 babykuma */
+#charShowcase .asset-frame,
+.asset-frame {
+  overflow: visible !important;
+  min-height: 200px;
+}
+#charShowcase .asset-frame img,
+.asset-frame img {
+  max-height: none !important;
+  height: auto !important;
+  width: auto !important;
+  max-width: 100% !important;
+  object-fit: contain !important;
+  display: block !important;
+  margin: 0 auto !important;
+}
+.char-slot {
+  min-height: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.talk-stage {
+  overflow: visible;
+  min-height: 120px;
+}

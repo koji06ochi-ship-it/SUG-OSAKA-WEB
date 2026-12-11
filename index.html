@@ -2127,6 +2127,196 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
       #screen-business .biz-filter-bar { display: none !important; }
     }
 </style>
+
+<style id="vision-strategy">
+  .vstrat {
+    margin: 18px 0 22px;
+    padding: 22px 16px 16px;
+    background: #0c0b09;
+    color: #fff8ee;
+    border: 2px solid #f0d78c;
+    border-radius: 22px;
+  }
+  .vstrat-logo { width: 168px; height: auto; margin: 0 auto 14px; }
+  .vstrat-en {
+    margin: 0 0 12px;
+    text-align: center;
+    color: #f0d78c !important;
+    font-size: 15px !important;
+    font-weight: 800 !important;
+    line-height: 1.45 !important;
+    letter-spacing: 0.04em;
+  }
+  .vstrat-title {
+    margin: 0 0 10px;
+    text-align: center;
+    color: #fff !important;
+    font-size: 30px !important;
+    font-weight: 800 !important;
+    line-height: 1.35 !important;
+  }
+  .vstrat-lead, .vstrat p {
+    color: #fff8ee !important;
+    font-size: 17px !important;
+    font-weight: 600 !important;
+    line-height: 1.7 !important;
+  }
+  .vstrat-lead { margin: 0 0 6px; text-align: center; font-weight: 800 !important; }
+  .vflow {
+    list-style: none;
+    margin: 16px 0 10px;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .vflow li em {
+    display: inline-block;
+    min-width: 32px;
+    margin-right: 6px;
+    color: #f0d78c;
+    font-style: normal;
+    font-weight: 800;
+  }
+  .vflow li:not(:last-child)::after {
+    content: "↓";
+    position: absolute;
+    left: 18px;
+    bottom: -16px;
+    color: #ff2e93;
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1;
+  }
+  .vflow li {
+    position: relative;
+    margin: 0;
+    padding: 12px 14px;
+    background: #17140f;
+    color: #fff8ee;
+    border: 2px solid transparent;
+    border-radius: 14px;
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.4;
+    animation: vpulse 7s linear infinite;
+  }
+  .vflow li:nth-child(1) { animation-delay: 0s; }
+  .vflow li:nth-child(2) { animation-delay: 1s; }
+  .vflow li:nth-child(3) { animation-delay: 2s; }
+  .vflow li:nth-child(4) { animation-delay: 3s; }
+  .vflow li:nth-child(5) { animation-delay: 4s; }
+  .vflow li:nth-child(6) { animation-delay: 5s; }
+  .vflow li:nth-child(7) { animation-delay: 6s; }
+  @keyframes vpulse {
+    0%, 12% { border-color: #ff2e93; background: #2a2216; color: #fff; }
+    18%, 100% { border-color: transparent; background: #17140f; color: #fff8ee; }
+  }
+  .vflow-note {
+    margin: 0 0 4px !important;
+    padding: 12px 14px;
+    background: #1a140c;
+    border-left: 4px solid #ff2e93;
+    border-radius: 12px;
+  }
+  .vstrat-nav {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+    margin: 16px 0 12px;
+  }
+  .vstrat-tab {
+    min-height: 52px;
+    padding: 6px 2px;
+    border-radius: 12px;
+    border: 2px solid #f0d78c;
+    background: #120f0b;
+    color: #fff8ee;
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+  .vstrat-tab.is-on {
+    background: #f0d78c;
+    color: #1a1408;
+    border-color: #ff2e93;
+  }
+  .vpanel h3 {
+    margin: 0 0 8px;
+    color: #fff !important;
+    font-size: 24px !important;
+    font-weight: 800 !important;
+    line-height: 1.35 !important;
+  }
+  .vpanel-kicker {
+    margin: 0 0 4px !important;
+    color: #f0d78c !important;
+    font-size: 14px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.06em;
+  }
+  .vitem { margin: 0 0 14px; padding: 14px; background: #17140f; border-radius: 16px; border: 2px solid rgba(240,215,140,0.55); }
+  .vitem h3 { font-size: 20px !important; margin: 0 0 2px; }
+  .vitem .ven { margin: 0 0 6px !important; color: #f0d78c !important; font-size: 14px !important; font-weight: 800 !important; letter-spacing: 0.04em; }
+  .vitem p:last-child { margin: 0 !important; }
+  .vmodel { display: grid; gap: 12px; }
+  .vmodel article { padding: 14px; border-radius: 16px; border: 2px solid; }
+  .vmodel h3 { margin: 0 0 2px; }
+  .vmodel .ven { margin: 0 0 8px !important; font-size: 14px !important; font-weight: 800 !important; }
+  .vmodel .m-p { background: #2a1020; border-color: #ff2e93; }
+  .vmodel .m-p .ven { color: #ff8abf !important; }
+  .vmodel .m-d { background: #0e1c33; border-color: #6eb0ff; }
+  .vmodel .m-d .ven { color: #9dcbff !important; }
+  .vmodel .m-c { background: #14110c; border-color: #f0d78c; }
+  .vmodel .m-c .ven { color: #f0d78c !important; }
+  .vstrat-jump {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 56px;
+    margin-top: 12px;
+    border: 0;
+    border-radius: 14px;
+    background: #ff2e93;
+    color: #fff;
+    font-size: 18px;
+    font-weight: 800;
+  }
+  .m-d .vstrat-jump { background: #2f6fe0; }
+  .m-c .vstrat-jump { background: #f0d78c; color: #1a1408; }
+  .vfuture-flag {
+    margin: 0 0 12px !important;
+    padding: 12px 14px;
+    background: #2a2114;
+    border-left: 4px solid #ff2e93;
+    border-radius: 12px;
+    font-weight: 800 !important;
+  }
+  .vmetrics { list-style: none; margin: 8px 0 12px; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .vmetrics li {
+    margin: 0;
+    padding: 14px 8px;
+    text-align: center;
+    background: #17140f;
+    border: 2px solid #f0d78c;
+    border-radius: 14px;
+    color: #fff8ee;
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.35;
+  }
+  .vmetrics li:last-child { grid-column: 1 / -1; }
+  .vmark { margin: 8px 0 0 !important; text-align: center; color: #f0d78c !important; font-size: 20px !important; font-weight: 800 !important; letter-spacing: 0.04em; }
+  .vbrand { margin: 4px 0 0 !important; text-align: center; font-size: 16px !important; font-weight: 800 !important; }
+  @media (min-width: 768px) {
+    .vstrat { max-width: 760px; }
+    .vstrat-title { font-size: 40px !important; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .vflow li { animation: none; border-color: #f0d78c; }
+  }
+</style>
 </head>
 <body>
   <div class="hud-scan-overlay" aria-hidden="true"></div>
@@ -2544,6 +2734,117 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
         <a href="#personal"><b>パーソナル</b><span>通う人</span><strong>体験 1,100円</strong></a>
         <a href="#digital"><b>デジタル</b><span>通わない人</span><strong>980円</strong></a>
         <a href="#business"><b>法人</b><span>企業・団体</span><strong>個別相談</strong></a>
+      </div>
+
+      <div class="vstrat" id="vision">
+        <img class="vstrat-logo" src="assets/logo.png" alt="S.u.G OSAKA 正式ロゴ">
+        <p class="vstrat-en">BUSINESS STRATEGY & FUTURE VISION</p>
+        <h2 class="vstrat-title">認知は広く。<br>価値は深く。<br>個性は鋭く。</h2>
+        <p class="vstrat-lead">集客する経営から、選ばれる経営へ。</p>
+        <ol class="vflow" aria-label="価値の循環">
+          <li><em>01</em>専門性・個性</li>
+          <li><em>02</em>独自の活動・価値創造</li>
+          <li><em>03</em>ブランド認知の拡大</li>
+          <li><em>04</em>共感・信頼・ファン形成</li>
+          <li><em>05</em>既存会員への価値還元</li>
+          <li><em>06</em>デジタル・法人事業への展開</li>
+          <li><em>07</em>新たな価値創造</li>
+        </ol>
+        <p class="vflow-note">新たな価値創造は、最初の専門性・個性へ戻ります。認知が広がることと、実店舗のお客様が増えることは同じではありません。</p>
+        <div class="vstrat-nav" role="tablist" aria-label="経営戦略の5項目">
+          <button type="button" class="vstrat-tab is-on" data-vtab="philosophy" role="tab" aria-selected="true">理念</button>
+          <button type="button" class="vstrat-tab" data-vtab="strategy" role="tab" aria-selected="false">戦略</button>
+          <button type="button" class="vstrat-tab" data-vtab="model" role="tab" aria-selected="false">事業</button>
+          <button type="button" class="vstrat-tab" data-vtab="future" role="tab" aria-selected="false">展望</button>
+          <button type="button" class="vstrat-tab" data-vtab="purpose" role="tab" aria-selected="false">目的</button>
+        </div>
+        <div class="vpanel is-on" data-vpanel="philosophy" role="tabpanel">
+          <p class="vpanel-kicker">01｜PHILOSOPHY</p>
+          <h3>経営理念</h3>
+          <p>売上とは、提供した価値の対価である。</p>
+          <p>私たちが提供するものは、単なるトレーニングではない。</p>
+          <p>専門技術、知識、人間性、体験、そして限られた時間。</p>
+          <p>独自の価値を創造し、その価値に共感する人々との長期的な関係を築く。</p>
+        </div>
+        <div class="vpanel" data-vpanel="strategy" role="tabpanel" hidden>
+          <p class="vpanel-kicker">02｜BUSINESS STRATEGY</p>
+          <h3>経営戦略</h3>
+          <article class="vitem">
+            <h3>プル型マーケティング</h3>
+            <p class="ven">PULL MARKETING</p>
+            <p>広告だけに依存せず、独自の活動・技術・情報発信によって興味や関心を生み出し、自発的に選ばれる仕組みを構築する。</p>
+          </article>
+          <article class="vitem">
+            <h3>差別化集中戦略</h3>
+            <p class="ven">DIFFERENTIATION FOCUS</p>
+            <p>価格競争ではなく、専門性・個性・独自の体験によって競争優位性を確立する。</p>
+          </article>
+          <article class="vitem">
+            <h3>ブランド主導型経営</h3>
+            <p class="ven">BRAND-DRIVEN MANAGEMENT</p>
+            <p>スポーツ、教育、美容、地域貢献、AI、テクノロジーを通じて、業界の枠を超えたブランド価値を創造する。</p>
+          </article>
+          <article class="vitem">
+            <h3>希少性の維持</h3>
+            <p class="ven">SCARCITY MANAGEMENT</p>
+            <p>実店舗の規模や顧客数を無制限に拡大せず、既存会員へのサービス品質と時間を守る。</p>
+          </article>
+          <article class="vitem">
+            <h3>既存会員への価値還元</h3>
+            <p class="ven">CUSTOMER VALUE</p>
+            <p>ブランドの認知拡大や社会的活動を通じて、既存会員の満足度、愛着、誇り、所属価値の向上を目指す。</p>
+          </article>
+        </div>
+        <div class="vpanel" data-vpanel="model" role="tabpanel" hidden>
+          <p class="vpanel-kicker">03｜BUSINESS MODEL</p>
+          <h3>3つの事業構造</h3>
+          <div class="vmodel">
+            <article class="m-p">
+              <h3>パーソナル会員</h3>
+              <p class="ven">PERSONAL MEMBERSHIP　ピンク</p>
+              <p>専門技術と個別体験を提供する実店舗事業。</p>
+              <button type="button" class="vstrat-jump" data-biz-jump="personal">料金と内容を見る</button>
+            </article>
+            <article class="m-d">
+              <h3>デジタル会員</h3>
+              <p class="ven">DIGITAL MEMBERSHIP　ブルー</p>
+              <p>AI・アプリ・教育コンテンツを活用し、場所や時間に制約されない価値を提供するデジタル事業。</p>
+              <button type="button" class="vstrat-jump" data-biz-jump="digital">いまの内容を見る</button>
+            </article>
+            <article class="m-c">
+              <h3>法人</h3>
+              <p class="ven">CORPORATE PLATFORM　ブラック×ゴールド</p>
+              <p>企業・学校・団体との連携による教育、人体分析、健康支援、共同研究を目指す法人事業。</p>
+              <button type="button" class="vstrat-jump" data-biz-jump="business">法人窓口を見る</button>
+            </article>
+          </div>
+        </div>
+        <div class="vpanel" data-vpanel="future" role="tabpanel" hidden>
+          <p class="vpanel-kicker">04｜FUTURE VISION</p>
+          <h3>将来の展望</h3>
+          <p class="vfuture-flag">ここは今後の方向です。いま提供しているメニューではありません。</p>
+          <p>実店舗のサービス品質と希少性を維持しながら、ブランドの認知範囲を拡大する。</p>
+          <p>AIやデジタル技術を活用し、店舗数や労働時間の増加だけに依存しない収益構造を構築する。</p>
+          <p>企業・教育機関・地域社会との連携を通じて、新たな価値と事業機会を創出する。</p>
+          <p>成長の指標は、店舗数や顧客数だけではない。</p>
+          <ul class="vmetrics">
+            <li>顧客満足度</li>
+            <li>会員継続率</li>
+            <li>ブランド認知度</li>
+            <li>収益性</li>
+            <li>社会的価値</li>
+          </ul>
+          <p>これらを総合的に評価する。</p>
+        </div>
+        <div class="vpanel" data-vpanel="purpose" role="tabpanel" hidden>
+          <p class="vpanel-kicker">05｜PURPOSE</p>
+          <h3>私たちの目的</h3>
+          <p>個性を消すのではなく、個性を価値にする。</p>
+          <p>科学とテクノロジーによって人間の可能性を広げ、一人ひとりが自分らしく成長できる社会を目指す。</p>
+          <p>単なるトレーニング施設から、人間の成長と可能性を支援するブランドへ。</p>
+          <p class="vmark">BE DIFFERENT. CREATE VALUE.</p>
+          <p class="vbrand">S.u.G OSAKA</p>
+        </div>
       </div>
       <div class="biz-filter-bar" role="tablist" aria-label="3事業表示切替">
         <button type="button" class="biz-tab act-p" data-biz-filter="all">すべて</button>
@@ -4593,6 +4894,34 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
         link.addEventListener("click", function () { setBizFilter("all"); });
       });
 
+
+      document.querySelectorAll("[data-vtab]").forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          var id = tab.getAttribute("data-vtab");
+          document.querySelectorAll("[data-vtab]").forEach(function (t) {
+            var on = t.getAttribute("data-vtab") === id;
+            t.classList.toggle("is-on", on);
+            t.setAttribute("aria-selected", on ? "true" : "false");
+          });
+          document.querySelectorAll("[data-vpanel]").forEach(function (panel) {
+            var on = panel.getAttribute("data-vpanel") === id;
+            panel.classList.toggle("is-on", on);
+            panel.hidden = !on;
+          });
+        });
+      });
+      document.querySelectorAll(".vstrat [data-biz-jump]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var id = btn.getAttribute("data-biz-jump");
+          var el = document.getElementById(id);
+          var pane = document.getElementById("screen-business");
+          if (!el || !pane) return;
+          var top = el.getBoundingClientRect().top - pane.getBoundingClientRect().top + pane.scrollTop - 8;
+          pane.scrollTop = Math.max(0, top);
+        });
+      });
+
+
       /* ===== 10. Knowledge Library (11 Domains) ===== */
       const libFilterBar = document.getElementById("libFilterBar");
       const libDetailBox = document.getElementById("libDetailBox");
@@ -5399,7 +5728,7 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
     interview: "interview",
     "app-world": "apps", apps: "apps",
     platform: "platform", "human-analysis": "platform",
-    personal: "business", digital: "business", business: "business", businesses: "business", "booking-policy": "business",
+    personal: "business", digital: "business", business: "business", businesses: "business", "booking-policy": "business", vision: "business",
     education: "guide", contact: "guide", access: "guide", "official-booking": "guide",
     "official-cm": "guide", "knowledge-stream": "guide", "contact-anchor": "guide"
   };

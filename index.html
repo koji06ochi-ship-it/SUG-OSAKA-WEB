@@ -1468,7 +1468,7 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
       .gpu-hud-bottom { flex-direction: row; justify-content: space-between; align-items: center; }
     }
 
-    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 16px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 0 16px; }
     .kpi-box { border: 1px solid var(--line-strong); border-radius: 14px; padding: 16px 8px; text-align: center; background: #07090e; }
     .kpi-label { font-size: 12px; font-weight: 800; letter-spacing: 0.08em; color: var(--laser); }
     .kpi-num { font-size: 32px; font-weight: 900; line-height: 1.1; }
@@ -2379,7 +2379,7 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
   .lab-title { margin: 14px 0 6px; text-align: center; font-size: 30px; font-weight: 800; line-height: 1.25; color: #fff; letter-spacing: 0; text-transform: none; }
   .lab-title em { font-style: normal; color: #ff4fa3; }
   .lab-sub { margin: 0 0 14px; text-align: center; color: #e7f7ff; font-size: 15px; font-weight: 700; line-height: 1.45; }
-  .lab-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .lab-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .lab-card, .lab-mod { display: flex; align-items: center; gap: 8px; min-height: 72px; padding: 10px 12px; border-radius: 16px; border: 2px solid rgba(56,228,255,.75); background: rgba(6,12,22,.88); color: #fff; text-align: left; box-shadow: 0 0 18px rgba(56,228,255,.18), inset 0 0 0 1px rgba(255,46,147,.25); }
   .lab-card b, .lab-mod b { flex: 1; font-size: 18px; font-weight: 800; line-height: 1.25; }
   .lab-card span { color: #7ee7ff; font-size: 22px; font-weight: 700; }
@@ -3196,7 +3196,7 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
         </div>
       </div>
     </div>
-  </section><h3 id="official-cm">Opening CM / 公式CM</h3><video controls playsinline preload="none" poster="assets/img/sug-official-logo-circle.png" src="assets/video/sug_ai_platform_cm_final.mp4" aria-label="S.u.G AI PLATFORM 公式CM"></video><h3>Instagram</h3><div id="sug-stories" hidden data-enabled="false" data-feed="https://raw.githubusercontent.com/koji06ochi-ship-it/SUG-OSAKA-WEB/stories-data/stories.json">
+  </section><h3 id="official-cm">Opening CM / 公式CM</h3><video controls playsinline preload="none" poster="assets/img/sug-official-logo-circle.png" src="assets/video/S_u_G_OSAKA_FINAL_OPENING_CM.mp4" onerror="this.outerHTML='<p>Opening CM coming soon</p>'" aria-label="S.u.G AI PLATFORM 公式CM"></video><h3>Instagram</h3><div id="sug-stories" hidden data-enabled="false" data-feed="https://raw.githubusercontent.com/koji06ochi-ship-it/SUG-OSAKA-WEB/stories-data/stories.json">
     <button type="button" class="sug-story-entry" aria-haspopup="dialog" aria-controls="sug-story-viewer" aria-label="Instagramストーリーを見る">
       <span class="sug-story-ring"><img src="assets/logo.png" alt=""></span>
       <span class="sug-story-label">INSTAGRAM<br>STORIES</span>
@@ -6166,5 +6166,6 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
 })();
 </script>
 
+<script src="instagram-feed.js" defer></script>
 </body>
 </html>

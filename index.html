@@ -2347,6 +2347,40 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
   @media (prefers-reduced-motion: reduce) {
     ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   }
+
+  #screen-home { background: radial-gradient(80% 46% at 88% 0%, rgba(255,46,147,.42), transparent 58%), radial-gradient(60% 40% at 0% 80%, rgba(56,228,255,.14), transparent 55%), #07050a; }
+  #screen-about { background: radial-gradient(90% 42% at 0% 0%, rgba(80,170,255,.34), transparent 58%), #061018; }
+  #screen-interview { background: radial-gradient(70% 40% at 100% 0%, rgba(255,46,147,.32), transparent 55%), #120812; }
+  #screen-apps { background: radial-gradient(80% 36% at 50% 0%, rgba(255,46,147,.22), transparent 50%), #0c0812; }
+  #screen-platform { background: radial-gradient(90% 40% at 50% 0%, rgba(56,228,255,.22), transparent 55%), #05070d; }
+  #screen-business { background: radial-gradient(80% 30% at 50% 0%, rgba(240,215,140,.16), transparent 50%), #0c0b09; }
+  #screen-guide { background: radial-gradient(80% 36% at 0% 0%, rgba(255,46,147,.28), transparent 52%), #140812; }
+  .hero-mascot, .talk-bear { animation: bearIdle 3.4s ease-in-out infinite; }
+  @keyframes bearIdle { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+  .hero-mascot.is-tap { animation: none; }
+  .tech-card { background: linear-gradient(165deg, rgba(255,46,147,.2), #120c12 46%); box-shadow: 0 14px 28px rgba(0,0,0,.38); border-color: rgba(255,190,214,.55); }
+  .tech-card:nth-child(2) { background: linear-gradient(165deg, rgba(56,228,255,.18), #0c1218 48%); border-color: rgba(110,200,255,.7); }
+  .tech-card:nth-child(3) { background: linear-gradient(165deg, rgba(255,46,147,.16), #140c12 50%); }
+  .tech-card:nth-child(4) { background: linear-gradient(165deg, rgba(56,228,255,.12), #10141c 46%); border-color: rgba(180,220,255,.45); }
+  #screen-platform .gpu-stage-wrap { height: 430px; margin: 4px 0 16px; border: 0; border-radius: 22px; background: radial-gradient(circle at 50% 46%, rgba(56,228,255,.28), #03060c 70%); box-shadow: 0 0 0 2px rgba(56,228,255,.5), 0 22px 46px rgba(0,0,0,.48); }
+  #screen-platform .sec-h2 { color: #e8fbff !important; }
+  #screen-about .stage-key { background: rgba(8,20,36,.72); border-left-color: rgba(110,176,255,.7); }
+  #screen-about .stage-key.active { background: linear-gradient(90deg, rgba(47,111,224,.45), transparent); }
+  #screen-about .stage-key.active .sk-idx { background: #2f6fe0; border-color: #9dcbff; }
+  #screen-about .hud-panel { box-shadow: 0 16px 36px rgba(0,20,40,.35); }
+  .talk-stage { display: grid; grid-template-columns: 96px minmax(0,1fr); gap: 10px; align-items: start; }
+  .talk-bear { width: 96px; height: auto; filter: drop-shadow(0 10px 14px rgba(255,46,147,.45)); }
+  #screen-apps .brand-row img:last-child, #charShowcase img { width: min(42vw, 168px); height: auto; filter: drop-shadow(0 12px 16px rgba(0,0,0,.45)); }
+  #human-analysis { background: transparent; }
+  #human-analysis .hud-panel.gold-edge { background: linear-gradient(165deg, rgba(10,24,42,.94), rgba(4,8,14,.96)); }
+  #human-analysis .hud-panel.gold-edge::before, #human-analysis .hud-panel.gold-edge::after { border-color: #6eb0ff; }
+  #human-analysis .mp-viewport { border: 2px solid rgba(56,228,255,.65); border-radius: 18px; box-shadow: inset 0 0 48px rgba(56,228,255,.16); }
+  #screen-guide .cmode-btn { min-height: 52px; font-size: 16px; font-weight: 800; }
+  #screen-guide .hud-input { min-height: 52px; font-size: 17px; }
+  #screen-business .vstrat { box-shadow: 0 18px 40px rgba(0,0,0,.42); }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-mascot, .talk-bear { animation: none; }
+  }
 </style>
 </head>
 <body>
@@ -2563,7 +2597,10 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
 
       <div class="hud-panel laser-edge">
         <div class="console-progress"><div class="console-progress-bar" id="interviewProgress"></div></div>
-        <div id="interviewBody"></div>
+        <div class="talk-stage">
+          <img class="talk-bear" src="assets/rrr404/001_pinkkuma.webp" alt="" />
+          <div id="interviewBody"></div>
+        </div>
         <div class="console-header">
           <span class="tag-status st-live" id="interviewStepBadge">STEP 1</span>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -2641,8 +2678,6 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
       <div class="hud-panel">
         <!-- ① WebGPU 3D NETWORK VISUALIZER (On-Demand / Auto-Pause / Fallback) -->
         <div class="benefit-row"><div><b>相談</b><span>迷ったら聞く</span></div><div><b>記録</b><span>身体を残す</span></div><div><b>管理</b><span>続きを見る</span></div></div>
-        <p class="hero-point">全部、公式LINEから。</p>
-        <details class="fold" id="gpuFold"><summary>専門のしくみを見る</summary>
         <div class="gpu-stage-wrap" id="gpuStageWrap">
           <div class="gpu-hud-top">
             <span class="tag-status st-verified" id="gpuModeBadge">RENDERER: DETECTING</span>
@@ -2655,6 +2690,9 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
             <span id="gpuStateText">STANDBY</span>
           </div>
         </div>
+
+        <p class="hero-point">全部、公式LINEから。</p>
+        <details class="fold" id="gpuFold"><summary>専門のしくみを見る</summary>
         <div class="core-node">
           <div style="font-family:var(--font-mono); font-size:10px; letter-spacing:0.18em; color:var(--laser);">SINGLE ENTRY POINT</div>
           <strong style="font-size:21px; display:block; margin:4px 0;">公式LINE（ONE LINE）</strong>

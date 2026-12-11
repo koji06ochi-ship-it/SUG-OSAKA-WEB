@@ -2545,123 +2545,82 @@ body.sug-opening-lock{overflow:hidden}
 
   <main id="top" class="app-shell">
 <div class="app-screen is-active" id="screen-home" data-screen="home" role="tabpanel" aria-labelledby="tab-home">
-    <!-- ===== 1. HERO (3D TOPOGRAPHY CANVAS + HUD) ===== -->
-    <section class="hero-wrap">
-      <canvas id="heroCanvas" aria-hidden="true"></canvas>
-      <div class="hero-vignette" aria-hidden="true"></div>
 
-      <div class="hero-inner">
-        <div class="holo-stage" aria-hidden="true"><img src="assets/bg/holo-lab.jpg" alt="" /></div>
-        <h1 class="lab-title"><span data-en="Advanced technology, ">先進技術を、</span><em data-en="to experience.">体験する。</em></h1>
-        <p class="lab-sub" data-en="A new door to AI, body analysis, and digital education.">AI・人体分析・デジタル教育の新しい入口</p>
-        <div class="lab-grid" aria-label="体験する">
-          <button type="button" class="lab-card" data-tech="body"><i class="lab-ico ico-body"></i><b data-en="See the skeleton">骨格を見る</b><span>›</span></button>
-          <button type="button" class="lab-card" data-tech="platform"><i class="lab-ico ico-stack"></i><b data-en="The AI core">AIの基盤</b><span>›</span></button>
-          <button type="button" class="lab-card" data-tech="char"><img class="lab-bear" src="assets/rrr404/001_pinkkuma.webp" alt="" /><b data-en="Talk with a character">キャラと話す</b><span>›</span></button>
-          <button type="button" class="lab-card" data-screen-tab="apps"><i class="lab-ico ico-phone"></i><b data-en="See the apps">アプリを見る</b><span>›</span></button>
-        </div>
-        <div class="lab-status"><b>FUTURE LAB</b><em data-en="Still image">静止画</em></div>
-        <p class="lab-mod-title">PLATFORM MODULES</p>
-        <div class="lab-mods">
-          <button type="button" class="lab-mod" data-tech="body"><i class="lab-ico ico-body"></i><b data-en="Analysis">解析</b><small>ANALYSIS</small></button>
-          <button type="button" class="lab-mod" data-screen-tab="about"><i class="lab-ico ico-edu"></i><b data-en="Education">教育</b><small>EDUCATION</small></button>
-          <button type="button" class="lab-mod" data-tech="gpu"><i class="lab-ico ico-net"></i><b data-en="Network">ネットワーク</b><small>NETWORK</small></button>
-        </div>
-        <details class="fold">
-          <summary data-en="A little more">もう少し知る</summary>
-          <p class="hero-copy">トレーニングだけじゃない。食事・睡眠・回復まで、身体づくりをサポートするパーソナルジム。</p>
-          <p class="hero-copy">「知っている」だけじゃ、足りない。聞いて知っている。見て知っている。やったことがある。それと、理解していることは違う。知識と管理。だから、視点を渡す。だから、プラットフォームがある。どうせやるなら、楽しい努力を。</p>
-          <p><a href="#official-cm">Opening CMを見る</a></p>
-
-        <div class="hero-direct-grid" aria-label="3事業ダイレクト導線">
-          <a href="#personal" class="direct-cell c-personal" data-biz-jump="personal">
-            <div>
-              <small>01 // PERSONAL MEMBERSHIP</small>
-              <strong>パーソナル会員・体験予約</strong>
-            </div>
-            <span class="arr">01 →</span>
-          </a>
-          <a href="#digital" class="direct-cell c-personal" data-biz-jump="digital">
-            <div>
-              <small>02 // DIGITAL MEMBERSHIP</small>
-              <strong>980円デジタル・R.R.R-404</strong>
-            </div>
-            <span class="arr">02 →</span>
-          </a>
-          <a href="#business" class="direct-cell c-business" data-biz-jump="business">
-            <div>
-              <small>03 // BUSINESS &amp; PLATFORM</small>
-              <strong>法人向けAIプラットフォーム提供</strong>
-            </div>
-            <span class="arr">03 →</span>
-          </a>
-        </div>
-
-        </details>
-      </div>
-    </section>
-
-    <!-- ===== TOP優先セクション（仕様順：①CMはオーバーレイ、②〜⑧をここに） ===== -->
-    <section class="section" id="ai-human-analysis-top">
-      <h2>まず、自分の身体を知る。</h2>
-      <p>姿勢・動作・関節角度・バランスをその場で測定。ここまで見てくれるのか、という驚きを。</p>
-      <div class="lab-grid">
-        <button type="button" class="lab-card" data-screen-tab="platform" data-focus="human-analysis"><b>姿勢分析を体験</b><span>›</span></button>
+    <section class="section" id="ai-human-analysis-top" style="padding-top:28px;">
+      <h2 style="font-size:28px; line-height:1.3; margin-bottom:10px;">まず、自分の身体を知る。</h2>
+      <p style="font-size:16px; color:#ddd;">姿勢・動作・関節角度・バランスをその場で測定。<br>ここまで見てくれるのか、という驚きを。</p>
+      <div class="lab-grid" style="margin-top:20px;">
+        <button type="button" class="lab-card" data-screen-tab="platform" data-focus="human-analysis"><b>姿勢分析を体験する</b><span>›</span></button>
         <button type="button" class="lab-card" data-screen-tab="platform" data-focus="human-analysis"><b>身体動作分析</b><span>›</span></button>
-        <button type="button" class="lab-card" data-screen-tab="platform" data-focus="human-analysis"><b>関節角度</b><span>›</span></button>
+        <button type="button" class="lab-card" data-screen-tab="platform" data-focus="human-analysis"><b>関節角度を見る</b><span>›</span></button>
         <button type="button" class="lab-card" data-screen-tab="platform" data-focus="human-analysis"><b>身体のバランス</b><span>›</span></button>
       </div>
-      <p class="small">実装済み機能はすぐ体験可能。研究段階のものは区別しています。</p>
+      <p class="small" style="margin-top:14px; color:#aaa;">実装済みの測定機能に直接接続。研究段階のものは区別しています。</p>
     </section>
 
     <section class="section" id="ai-coach-top">
       <h2>あなたの身体の疑問に、AIが答える。</h2>
-      <p>トレーニング・食事・筋肉・回復・生活習慣について。無料登録後、既存のAI相談へ接続します。</p>
-      <div class="question-examples" style="display:grid;gap:8px;margin:12px 0;">
-        <div class="q-card" style="padding:10px;border:1px solid #333;border-radius:8px;">「何を食べたらいい？」</div>
-        <div class="q-card" style="padding:10px;border:1px solid #333;border-radius:8px;">「なぜ体重が減らない？」</div>
-        <div class="q-card" style="padding:10px;border:1px solid #333;border-radius:8px;">「筋肉痛があっても運動していい？」</div>
-        <div class="q-card" style="padding:10px;border:1px solid #333;border-radius:8px;">「自分にはどんな運動が必要？」</div>
+      <p>トレーニング・食事・筋肉・回復・生活習慣について。<br>無料登録後、既存のAI相談へ接続します。</p>
+      <div style="display:grid; gap:10px; margin:18px 0;">
+        <div style="padding:14px; border:1px solid #333; border-radius:12px; background:#0f0f14;">「何を食べたらいい？」</div>
+        <div style="padding:14px; border:1px solid #333; border-radius:12px; background:#0f0f14;">「なぜ体重が減らない？」</div>
+        <div style="padding:14px; border:1px solid #333; border-radius:12px; background:#0f0f14;">「筋肉痛があっても運動していい？」</div>
+        <div style="padding:14px; border:1px solid #333; border-radius:12px; background:#0f0f14;">「自分にはどんな運動が必要？」</div>
       </div>
-      <a href="https://page.line.me/rtf4729q" class="btn" target="_blank" rel="noopener">AIに相談する</a>
+      <a href="https://page.line.me/rtf4729q" class="btn" target="_blank" rel="noopener" style="display:inline-block;">AIに相談する</a>
     </section>
 
     <section class="section" id="body-management-top">
       <h2>トレーニングの時間だけではなく、日常まで管理する。</h2>
-      <p>記録・食事と栄養・活動量・身体の変化・疲労と回復・生活習慣をサポート。</p>
+      <p>記録・食事と栄養・活動量・身体の変化・疲労と回復・生活習慣をサポートします。</p>
       <button type="button" class="btn" data-screen-tab="apps">身体管理を見る</button>
     </section>
 
     <section class="section" id="character-dialogue-top">
       <h2>あなたに必要なサービスを見つける。</h2>
-      <p>R.R.R-404キャラクターが目的・悩み・目標に合わせて案内します。</p>
+      <p>R.R.R-404のキャラクターが、目的・悩み・目標に合わせて案内します。</p>
       <button type="button" class="btn" data-screen-tab="apps">キャラと話す</button>
     </section>
 
     <section class="section" id="services-pricing-top">
       <h2>サービス・料金・体験予約</h2>
       <div class="hero-direct-grid">
-        <a href="#personal" class="direct-cell" data-biz-jump="personal"><strong>PERSONAL MEMBERSHIP</strong></a>
+        <a href="#personal" class="direct-cell" data-biz-jump="personal"><strong>PERSONAL MEMBERSHIP</strong><span>体験予約</span></a>
         <a href="#digital" class="direct-cell" data-biz-jump="digital"><strong>DIGITAL MEMBERSHIP</strong></a>
         <a href="#business" class="direct-cell" data-biz-jump="business"><strong>CORPORATE PLATFORM</strong></a>
       </div>
-      <a href="#contact" class="btn">体験予約・お問い合わせ</a>
+      <a href="#contact" class="btn" style="margin-top:14px; display:inline-block;">体験予約・お問い合わせ</a>
     </section>
 
     <section class="section" id="instagram-top">
       <h2>S.u.Gの日々の活動と最新情報</h2>
       <div id="instagram-behold-top" class="instagramFeed"></div>
-      <p><a href="https://www.instagram.com/ko_ji.sug/" target="_blank" rel="noopener">Instagramを見る ↗</a></p>
+      <p style="margin-top:14px;"><a href="https://www.instagram.com/ko_ji.sug/" target="_blank" rel="noopener">Instagramを見る ↗</a></p>
     </section>
 
     <section class="section" id="knowledge-stream-top">
       <h2>身体が変わる仕組みを、科学から理解する。</h2>
-      <p>トレーニング科学・栄養学・身体の仕組み・運動心理学・回復と適応。既存公開記事で専門性を裏付けます。</p>
+      <p>トレーニング科学・栄養学・身体の仕組み・運動心理学・回復と適応。既存の公開記事で専門性を裏付けます。</p>
       <a href="news/index.html" class="btn">記事を読む</a>
     </section>
 
+    <details class="fold" style="margin:32px 16px 48px;">
+      <summary style="font-size:15px; padding:12px;">技術・ラボの詳細を見る（旧TOP）</summary>
+      <div style="padding:16px 0;">
+        <!-- 旧ヒーローは折りたたみ内に保持 -->
+        <p class="lab-title" style="font-size:22px;">先進技術を、体験する。</p>
+        <p class="lab-sub">AI・人体分析・デジタル教育の新しい入口</p>
+        <div class="lab-grid">
+          <button type="button" class="lab-card" data-tech="body"><b>骨格を見る</b><span>›</span></button>
+          <button type="button" class="lab-card" data-tech="platform"><b>AIの基盤</b><span>›</span></button>
+          <button type="button" class="lab-card" data-tech="char"><b>キャラと話す</b><span>›</span></button>
+          <button type="button" class="lab-card" data-screen-tab="apps"><b>アプリを見る</b><span>›</span></button>
+        </div>
+      </div>
+    </details>
+
 </div>
-    <div class="app-screen" id="screen-about" data-screen="about" role="tabpanel" aria-labelledby="tab-about" hidden>
+<div class="app-screen" id="screen-about" data-screen="about" role="tabpanel" aria-labelledby="tab-about" hidden>
     <!-- ===== 2. ABOUT: 理解の6段階 / 168時間マトリクス / 正式理念 ===== -->
     <section class="section reveal scroll-fx" id="about" data-scroll-fx="stages">
       <div class="scroll-fx-bar" aria-hidden="true"><div class="scroll-fx-fill"></div></div>

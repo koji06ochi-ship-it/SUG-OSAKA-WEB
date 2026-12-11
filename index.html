@@ -1811,6 +1811,118 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
       .app-screen .section { padding: 36px 28px 48px; }
       .app-screen .hero-inner { padding: 36px 28px 48px; }
     }
+
+    /* ===== Smartphone UI refine ===== */
+    .en-kicker {
+      margin: 0 0 6px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      color: var(--laser);
+      text-transform: uppercase;
+    }
+    .ja-title { font-size: 20px; line-height: 1.35; margin: 0 0 8px; }
+    .ja-title small {
+      display: block;
+      margin-top: 3px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+    details.fold {
+      margin: 0 0 14px;
+      border: 1px solid rgba(255, 15, 99, 0.28);
+      background: rgba(255, 15, 99, 0.05);
+    }
+    details.fold summary {
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      list-style: none;
+    }
+    details.fold summary::-webkit-details-marker { display: none; }
+    details.fold summary::after { content: " ＋"; color: var(--laser); font-weight: 500; }
+    details.fold[open] summary::after { content: " −"; }
+    details.fold > p,
+    details.fold .hero-copy,
+    details.fold .sec-lead,
+    details.fold .hero-actions { margin: 0; padding: 0 12px 12px; }
+    .hero-brand, .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .hero-logo { width: 52px; height: 52px; object-fit: contain; }
+    .hero-mascot, .brand-row img:last-child { width: 64px; height: 64px; object-fit: contain; }
+    .brand-row img:first-child { height: 36px; width: auto; object-fit: contain; }
+    @media (max-width: 767px) {
+      .sec-meta { font-size: 9px; letter-spacing: 0.12em; margin-bottom: 8px; }
+      .sec-h2 {
+        font-size: 24px !important;
+        line-height: 1.3 !important;
+        letter-spacing: 0 !important;
+        text-transform: none;
+        margin-bottom: 6px;
+      }
+      .sec-ja { font-size: 13px; font-weight: 500; color: var(--text-secondary); margin-bottom: 10px; }
+      .app-screen .section { padding: 16px 16px 28px !important; }
+      .hero-inner { padding: 12px 16px 16px !important; }
+      .hero-hud-strip { margin-bottom: 10px; gap: 4px 10px; font-size: 8px; letter-spacing: 0.08em; padding-bottom: 8px; }
+      .hero-title {
+        font-size: 28px !important;
+        line-height: 1.35 !important;
+        letter-spacing: 0 !important;
+        text-transform: none;
+        margin-bottom: 10px;
+      }
+      .hero-actions { gap: 8px; margin-bottom: 12px; }
+      .hero-actions .btn { width: 100%; }
+      .direct-cell { padding: 12px; }
+      .direct-cell strong { font-size: 14px; }
+      .stage-console { display: flex; flex-direction: column; gap: 0; margin-bottom: 12px; }
+      .stage-key {
+        display: grid;
+        grid-template-columns: 42px 1fr;
+        align-items: center;
+        text-align: left;
+        padding: 8px 8px 8px 0;
+        border: 0;
+        border-left: 2px solid rgba(255, 15, 99, 0.45);
+        background: transparent;
+      }
+      .stage-key .sk-idx {
+        width: 30px; height: 30px; margin-left: -16px; border-radius: 50%;
+        border: 1px solid var(--laser); background: #07050a;
+        display: grid; place-items: center; color: #fff; font-size: 11px; letter-spacing: 0;
+      }
+      .stage-key .sk-copy { display: flex; flex-direction: column; }
+      .stage-key .sk-ja { font-size: 16px; margin: 0; }
+      .stage-key.active { background: linear-gradient(90deg, rgba(255, 15, 99, 0.16), transparent); }
+      .stage-key.active .sk-idx { background: var(--laser); color: #fff; }
+      .q-heading { font-size: 20px; margin-bottom: 6px; }
+      .q-desc { margin-bottom: 10px; }
+      .opt-card { padding: 15px 14px; font-size: 15px; }
+      .console-header { margin-top: 8px; padding-top: 8px; padding-bottom: 0; margin-bottom: 0; border-bottom: 0; border-top: 1px solid var(--line-hair); }
+      .biz-filter-bar { grid-template-columns: repeat(2, 1fr); }
+      .bottom-dock {
+        background: #07050a;
+        border-top: 1px solid rgba(255, 15, 99, 0.7);
+        gap: 2px;
+        padding: 5px 3px calc(6px + env(safe-area-inset-bottom, 0px));
+      }
+      .dock-btn { min-height: 48px; padding: 5px 0 4px; gap: 1px; border-color: transparent; background: transparent; }
+      .dock-btn span { font-size: 11px; font-weight: 800; color: #f3f5fa; letter-spacing: 0; }
+      .dock-btn em { font-size: 8px; letter-spacing: 0.04em; color: rgba(243, 245, 250, 0.5); }
+      .dock-btn.is-active { border-color: #ff0f63; background: rgba(255, 15, 99, 0.22); box-shadow: inset 0 -2px 0 #ff0f63; }
+      .dock-btn.is-active span { color: #fff; }
+      .dock-btn.is-active em { color: #ff8ab8; }
+      main.app-shell { bottom: calc(60px + env(safe-area-inset-bottom, 0px)) !important; }
+    }
+
 </style>
 </head>
 <body>
@@ -1862,13 +1974,13 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
   </div>
 
   <nav class="bottom-dock" aria-label="画面切替">
-    <button type="button" class="dock-btn is-active" data-screen-tab="home" id="tab-home" aria-selected="true" aria-controls="screen-home"><em>TOP</em><span>最初</span></button>
-    <button type="button" class="dock-btn" data-screen-tab="about" id="tab-about" aria-selected="false" aria-controls="screen-about"><em>ABOUT</em><span>理解</span></button>
-    <button type="button" class="dock-btn" data-screen-tab="interview" id="tab-interview" aria-selected="false" aria-controls="screen-interview"><em>TALK</em><span>対話</span></button>
-    <button type="button" class="dock-btn" data-screen-tab="apps" id="tab-apps" aria-selected="false" aria-controls="screen-apps"><em>APPS</em><span>アプリ</span></button>
-    <button type="button" class="dock-btn" data-screen-tab="platform" id="tab-platform" aria-selected="false" aria-controls="screen-platform"><em>CORE</em><span>基盤</span></button>
-    <button type="button" class="dock-btn" data-screen-tab="business" id="tab-business" aria-selected="false" aria-controls="screen-business"><em>BIZ</em><span>事業</span></button>
-    <button type="button" class="dock-btn" data-screen-tab="guide" id="tab-guide" aria-selected="false" aria-controls="screen-guide"><em>BOOK</em><span>予約</span></button>
+    <button type="button" class="dock-btn is-active" data-screen-tab="home" id="tab-home" aria-selected="true" aria-controls="screen-home"><span>最初</span><em>TOP</em></button>
+    <button type="button" class="dock-btn" data-screen-tab="about" id="tab-about" aria-selected="false" aria-controls="screen-about"><span>理解</span><em>ABOUT</em></button>
+    <button type="button" class="dock-btn" data-screen-tab="interview" id="tab-interview" aria-selected="false" aria-controls="screen-interview"><span>対話</span><em>TALK</em></button>
+    <button type="button" class="dock-btn" data-screen-tab="apps" id="tab-apps" aria-selected="false" aria-controls="screen-apps"><span>アプリ</span><em>APPS</em></button>
+    <button type="button" class="dock-btn" data-screen-tab="platform" id="tab-platform" aria-selected="false" aria-controls="screen-platform"><span>基盤</span><em>CORE</em></button>
+    <button type="button" class="dock-btn" data-screen-tab="business" id="tab-business" aria-selected="false" aria-controls="screen-business"><span>事業</span><em>BIZ</em></button>
+    <button type="button" class="dock-btn" data-screen-tab="guide" id="tab-guide" aria-selected="false" aria-controls="screen-guide"><span>予約</span><em>BOOK</em></button>
   </nav>
 
   <main id="top" class="app-shell">
@@ -1886,26 +1998,32 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
           <span>MODE: <b>PREVIEW 2027</b></span>
         </div>
 
-        <h1 class="hero-title">
-          KNOWLEDGE<br />
-          <span class="stroke-line">×</span> <span class="laser-bar">MANAGEMENT</span>
-        </h1>
-
-        <p class="hero-sub-ja">「知っている」だけじゃ、足りない。</p>
-
-        <p class="hero-copy">
-          聞いて知っている。見て知っている。やったことがある。<br />
-          それと、<strong>理解していること</strong>は違う。<br /><br />
-          知識と管理。だから、視点を渡す。だから、プラットフォームがある。<br />
-          <strong>どうせやるなら、楽しい努力を。</strong>
-        </p>
-
-        <div class="hero-actions">
-          <a href="#official-cm" class="btn btn-ghost">Opening CMを見る</a>
-          <a href="#interview" class="btn btn-solid-white">対話型カウンセリングを起動 →</a>
-          <a href="#businesses" class="btn btn-ghost">3事業へ直接アクセス（スキップ可）</a>
-          <a href="https://lin.ee/PA9c6F5" target="_blank" rel="noopener noreferrer" class="btn btn-laser">公式LINEで直接相談</a>
+        <div class="hero-brand">
+          <img class="hero-logo" src="assets/img/sug-official-logo-circle.png" alt="S.u.G OSAKA" />
+          <img class="hero-mascot" src="assets/rrr404/001_pinkkuma.webp" alt="" />
         </div>
+        <p class="en-kicker">KNOWLEDGE × MANAGEMENT</p>
+        <h1 class="hero-title">「知っている」だけじゃ、足りない。</h1>
+        <details class="fold">
+          <summary>この考えを読む</summary>
+          <p class="hero-copy">
+            聞いて知っている。見て知っている。やったことがある。<br />
+            それと、<strong>理解していること</strong>は違う。<br /><br />
+            知識と管理。だから、視点を渡す。だから、プラットフォームがある。<br />
+            <strong>どうせやるなら、楽しい努力を。</strong>
+          </p>
+        </details>
+        <div class="hero-actions">
+          <a href="#interview" class="btn btn-solid-white">対話を始める</a>
+          <a href="https://lin.ee/PA9c6F5" target="_blank" rel="noopener noreferrer" class="btn btn-laser">公式LINEで相談</a>
+        </div>
+        <details class="fold">
+          <summary>ほかの入口</summary>
+          <div class="hero-actions">
+            <a href="#official-cm" class="btn btn-ghost">Opening CMを見る</a>
+            <a href="#businesses" class="btn btn-ghost">3事業へ直接アクセス（スキップ可）</a>
+          </div>
+        </details>
 
         <div class="hero-direct-grid" aria-label="3事業ダイレクト導線">
           <a href="#personal" class="direct-cell c-personal" data-biz-jump="personal">
@@ -1939,11 +2057,13 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
     <section class="section reveal scroll-fx" id="about" data-scroll-fx="stages">
       <div class="scroll-fx-bar" aria-hidden="true"><div class="scroll-fx-fill"></div></div>
       <div class="sec-meta"><i></i><span>MODULE 01 // UNDERSTANDING SCALE</span></div>
-      <h2 class="sec-h2">6 STAGES OF<br />UNDERSTANDING</h2>
-      <p class="sec-ja">理解の6段階：あなたの現在地を可視化する</p>
-      <p class="sec-lead">
-        各ステージをタップし、自分が今どの段階にいるかを客観的に確認してください。
-      </p>
+      <p class="en-kicker">6 STAGES OF UNDERSTANDING</p>
+      <h2 class="sec-h2">理解の6段階</h2>
+      <p class="sec-ja">あなたの現在地を可視化する</p>
+      <details class="fold">
+        <summary>使い方を見る</summary>
+        <p class="sec-lead">各ステージをタップし、自分が今どの段階にいるかを客観的に確認してください。</p>
+      </details>
 
       <div class="stage-console" id="stagesTrack" role="tablist" aria-label="理解の6段階"></div>
 
@@ -1956,9 +2076,12 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
       <div class="hud-panel matrix-168-wrap">
         <div class="sec-meta gold"><i></i><span>TIME ARCHITECTURE // 2H vs 166H</span></div>
         <h3 style="margin:0 0 8px; font-size:20px;">1週間168マス。ジムにいるのは、光る2マスだけ。</h3>
-        <p style="font-size:13.5px; color:var(--text-secondary); margin:0 0 12px;">
-          <strong style="color:#fff;">KNOWLEDGE</strong>は努力の方向を決め、<strong style="color:var(--gold-light);">MANAGEMENT</strong>は努力を評価し改善につなげる。週2回・各1時間のトレーニングで刺激を与えても、身体の適応を決めるのは残りの<strong>166時間</strong>（食事・睡眠・回復・日常活動）です。
-        </p>
+        <details class="fold">
+          <summary>168時間の意味</summary>
+          <p style="font-size:13.5px; color:var(--text-secondary); margin:0; padding:0 12px 12px;">
+            <strong style="color:#fff;">KNOWLEDGE</strong>は努力の方向を決め、<strong style="color:var(--gold-light);">MANAGEMENT</strong>は努力を評価し改善につなげる。週2回・各1時間のトレーニングで刺激を与えても、身体の適応を決めるのは残りの<strong>166時間</strong>（食事・睡眠・回復・日常活動）です。
+          </p>
+        </details>
 
         <div class="matrix-168" id="matrix168" aria-label="1週間168時間のうち2時間のトレーニングと166時間の日常管理を示すグリッド"></div>
 
@@ -2005,13 +2128,16 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
     <!-- ===== 3. INTERVIEW (対話型カウンセリング端末) ===== -->
     <section class="section reveal" id="interview">
       <div class="sec-meta"><i></i><span>MODULE 02 // LOCAL BRANCHING ENGINE</span></div>
-      <h2 class="sec-h2">INTERACTIVE<br />INTERVIEW</h2>
-      <p class="sec-ja">知識テストではなく、あなたの目的から始める対話</p>
-      <p class="sec-lead">
-        回答に応じて必要な質問だけを表示します。すべての質問はスキップ・戻る・回答変更・途中終了に対応。未回答の情報を推測せず、外部AI通信も一切行いません。
-      </p>
+      <p class="en-kicker">INTERACTIVE INTERVIEW</p>
+      <h2 class="sec-h2">目的から始める対話</h2>
+      <details class="fold">
+        <summary>この対話について</summary>
+        <p class="sec-lead">知識テストではなく、あなたの目的から始める対話。回答に応じて必要な質問だけを表示します。すべての質問はスキップ・戻る・回答変更・途中終了に対応。未回答の情報を推測せず、外部AI通信も一切行いません。</p>
+      </details>
 
       <div class="hud-panel laser-edge">
+        <div class="console-progress"><div class="console-progress-bar" id="interviewProgress"></div></div>
+        <div id="interviewBody"></div>
         <div class="console-header">
           <span class="tag-status st-live" id="interviewStepBadge">STEP 1</span>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -2019,9 +2145,6 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
             <button type="button" class="btn btn-ghost btn-sm" id="btnResetInterview">リセット</button>
           </div>
         </div>
-        <div class="console-progress"><div class="console-progress-bar" id="interviewProgress"></div></div>
-
-        <div id="interviewBody"></div>
 
         <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; padding-top:12px; border-top:1px dashed var(--line-hair);">
           <a href="#businesses" class="btn btn-ghost btn-sm">直接サービスを見る</a>
@@ -2038,11 +2161,17 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
     <section class="section reveal scroll-fx" id="app-world" data-scroll-fx="rrr404">
       <div class="scroll-fx-bar" aria-hidden="true"><div class="scroll-fx-fill"></div></div>
       <div class="sec-meta"><i></i><span>MODULE 03 // R.R.R-404 INTERFACE</span></div>
-      <h2 class="sec-h2">R.R.R-404<br />APP WORLD</h2>
-      <p class="sec-ja">近未来ゲームの機体選択のように、キャラクターとアプリを操る</p>
-      <p class="sec-lead">
-        正式キャラクター5体と6つの対象アプリを切り替え、目的・機能・利用価値・ステータスを確認できます。
-      </p>
+      <div class="brand-row">
+        <img src="assets/img/rrr404-official-logo.png" alt="R.R.R-404" />
+        <img src="assets/rrr404/001_pinkkuma.webp" alt="" />
+      </div>
+      <p class="en-kicker">R.R.R-404 APP WORLD</p>
+      <h2 class="sec-h2">キャラクターとアプリ</h2>
+      <p class="sec-ja">近未来ゲームの機体選択のように操る</p>
+      <details class="fold">
+        <summary>できること</summary>
+        <p class="sec-lead">正式キャラクター5体と6つの対象アプリを切り替え、目的・機能・利用価値・ステータスを確認できます。</p>
+      </details>
 
       <div class="hud-panel laser-edge">
         <div style="font-family:var(--font-mono); font-size:10px; letter-spacing:0.16em; color:var(--text-muted); margin-bottom:8px;">
@@ -2075,11 +2204,13 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
     <section class="section reveal scroll-fx" id="platform" data-scroll-fx="platform">
       <div class="scroll-fx-bar" aria-hidden="true"><div class="scroll-fx-fill"></div></div>
       <div class="sec-meta gold"><i></i><span>MODULE 04 // SYSTEM ARCHITECTURE</span></div>
-      <h2 class="sec-h2">ALL CONNECTED.<br />ONE LINE.</h2>
+      <p class="en-kicker">ALL CONNECTED. ONE LINE.</p>
+      <h2 class="sec-h2">使い方は、シンプルに。</h2>
       <p class="sec-ja">裏側は高度に。使い方はシンプルに。</p>
-      <p class="sec-lead">
-        専門知識・AI・教育・相談・記録・管理・AI HUMAN ANALYSISを共通プラットフォームが統合。利用者は複雑なアプリ操作を必要とせず、公式LINEを単一入口として利用できます。
-      </p>
+      <details class="fold">
+        <summary>しくみを見る</summary>
+        <p class="sec-lead">専門知識・AI・教育・相談・記録・管理・AI HUMAN ANALYSISを共通プラットフォームが統合。利用者は複雑なアプリ操作を必要とせず、公式LINEを単一入口として利用できます。</p>
+      </details>
 
       <div class="hud-panel">
         <!-- ① WebGPU 3D NETWORK VISUALIZER (On-Demand / Auto-Pause / Fallback) -->
@@ -2202,23 +2333,25 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
     <section class="section reveal scroll-fx" id="businesses" data-scroll-fx="businesses">
       <div class="scroll-fx-bar" aria-hidden="true"><div class="scroll-fx-fill"></div></div>
       <div class="sec-meta"><i></i><span>MODULE 05 // THREE INDEPENDENT DIVISIONS</span></div>
-      <h2 class="sec-h2">3 BUSINESS<br />STRUCTURE</h2>
-      <p class="sec-ja">パーソナル・デジタル・法人プラットフォームの独立3事業</p>
-      <p class="sec-lead">
-        パーソナルジムの集客だけにとどまらず、対象者ごとに世界観と導線を独立設計しています。
-      </p>
+      <p class="en-kicker">3 BUSINESS STRUCTURE</p>
+      <h2 class="sec-h2">独立した3つの事業</h2>
+      <p class="sec-ja">パーソナル・デジタル・法人プラットフォーム</p>
+      <details class="fold">
+        <summary>設計の考え方</summary>
+        <p class="sec-lead">パーソナルジムの集客だけにとどまらず、対象者ごとに世界観と導線を独立設計しています。</p>
+      </details>
 
       <div class="biz-filter-bar" role="tablist" aria-label="3事業表示切替">
-        <button type="button" class="biz-tab act-p" data-biz-filter="all">ALL VIEW</button>
-        <button type="button" class="biz-tab" data-biz-filter="personal">01 PERSONAL</button>
-        <button type="button" class="biz-tab" data-biz-filter="digital">02 DIGITAL</button>
-        <button type="button" class="biz-tab" data-biz-filter="business">03 BUSINESS</button>
+        <button type="button" class="biz-tab act-p" data-biz-filter="all">すべて</button>
+        <button type="button" class="biz-tab" data-biz-filter="personal">パーソナル</button>
+        <button type="button" class="biz-tab" data-biz-filter="digital">デジタル</button>
+        <button type="button" class="biz-tab" data-biz-filter="business">法人</button>
       </div>
 
       <!-- ① PERSONAL MEMBERSHIP -->
       <article class="hud-panel laser-edge biz-card" id="personal" data-biz-panel="personal">
         <div class="sec-meta"><i></i><span>DIVISION 01 // PERSONAL MEMBERSHIP — LASER PINK</span></div>
-        <h3 style="font-size:22px; margin:0 0 8px;">PERSONAL MEMBERSHIP（既存パーソナル会員向け）</h3>
+        <h3 class="ja-title">既存パーソナル会員向け<small>PERSONAL MEMBERSHIP</small></h3>
         <p style="color:var(--text-secondary); font-size:13.5px; margin:0 0 12px;">
           トレーニング、ストレッチ、教育、管理、アプリ、AI PLATFORMによる日常サポートを統合。週数時間のセッションだけでなく、残り166時間の生活管理まで一貫して伴走します。
         </p>
@@ -2271,7 +2404,7 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
       <!-- ② DIGITAL MEMBERSHIP -->
       <article class="hud-panel laser-edge biz-card" id="digital" data-biz-panel="digital" style="background:linear-gradient(155deg, rgba(255,15,99,0.08), rgba(7,9,14,0.95) 55%);">
         <div class="sec-meta"><i></i><span>DIVISION 02 // DIGITAL MEMBERSHIP — LASER PINK × R.R.R-404</span></div>
-        <h3 style="font-size:22px; margin:0 0 8px;">DIGITAL MEMBERSHIP（ジムに通わない一般利用者向け）</h3>
+        <h3 class="ja-title">ジムに通わない方向け<small>DIGITAL MEMBERSHIP</small></h3>
         <p style="color:var(--text-secondary); font-size:13.5px; margin:0 0 12px;">
           ジムに通わずにS.u.Gのデジタルサービスを活用できる<strong>980円</strong>の非会員向けサービス。R.R.R-404 APP WORLDから誘導し、利用開始はまず問い合わせ制とします。
         </p>
@@ -2291,7 +2424,7 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
       <!-- ③ BUSINESS & PLATFORM -->
       <article class="hud-panel gold-edge biz-card" id="business" data-biz-panel="business">
         <div class="sec-meta gold"><i></i><span>DIVISION 03 // BUSINESS &amp; PLATFORM — OBSIDIAN × GOLD</span></div>
-        <h3 style="font-size:22px; margin:0 0 8px; color:var(--gold-light);">BUSINESS &amp; PLATFORM（企業・団体向け独立事業）</h3>
+        <h3 class="ja-title" style="color:var(--gold-light);">企業・団体向け<small>BUSINESS & PLATFORM</small></h3>
         <p style="color:var(--text-secondary); font-size:13.5px; margin:0 0 14px;">
           S.u.G AI PLATFORMそのものの提供・導入相談を独立事業として展開。企業・スポーツ現場・教育／研究機関へ、知識基盤・対話エンジン・LINE連携・分析技術を提供します。
         </p>
@@ -2328,11 +2461,13 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
     <!-- ===== 8. CONTACT ===== -->
     <section class="section reveal" id="contact">
       <div class="sec-meta"><i></i><span>MODULE 07 // CONSULTATION TERMINAL</span></div>
-      <h2 class="sec-h2">CONTACT</h2>
-      <p class="sec-ja">予約・デジタル相談・法人導入窓口</p>
-      <p class="sec-lead">
-        公式LINEから直接相談するか、下の端末フォームで相談テキストを生成してコピーできます。（入力内容は端末内で作成されます。LINEに貼り付けて送信してください）
-      </p>
+      <p class="en-kicker">CONTACT</p>
+      <h2 class="sec-h2">予約・相談</h2>
+      <p class="sec-ja">デジタル相談・法人導入窓口</p>
+      <details class="fold">
+        <summary>送り方</summary>
+        <p class="sec-lead">公式LINEから直接相談するか、下の端末フォームで相談テキストを生成してコピーできます。（入力内容は端末内で作成されます。LINEに貼り付けて送信してください）</p>
+      </details>
 
       <div class="hud-panel">
         <div class="contact-mode-bar" role="tablist" aria-label="問い合わせ種別">
@@ -3771,9 +3906,8 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
       function renderStages() {
         stagesTrack.innerHTML = SIX_STAGES.map(function (s, idx) {
           return '<button type="button" class="stage-key ' + (idx === activeStage ? 'active' : '') + '" data-stage="' + idx + '" role="tab" aria-selected="' + (idx === activeStage) + '">' +
-            '<div class="sk-idx">STG ' + s.num + '</div>' +
-            '<div class="sk-ja">' + s.name + '</div>' +
-            '<div class="sk-en">' + s.en + '</div>' +
+            '<span class="sk-idx">' + s.num + '</span>' +
+            '<span class="sk-copy"><span class="sk-ja">' + s.name + '</span><span class="sk-en">' + s.en + '</span></span>' +
           '</button>';
         }).join("");
         const cur = SIX_STAGES[activeStage];

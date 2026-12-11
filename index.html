@@ -2086,6 +2086,46 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
       .stage-key .sk-ja { font-size: 20px; font-weight: 700; }
       details.fold { border: 0; background: transparent; }
     }
+    @media (max-width: 767px) {
+      main.app-shell { background: #3a2c4a !important; bottom: calc(78px + env(safe-area-inset-bottom)) !important; }
+      .sec-meta, .en-kicker, .hero-hud-strip, .sys-telemetry, .depth-readout, .asset-label, .unit-kicker, .scroll-fx-bar, .hair-divider { display: none !important; }
+      .sec-h2, .hero-title { font-size: 32px !important; font-weight: 800 !important; line-height: 1.3 !important; color: #fff !important; }
+      .hero-point, .sec-ja, .app-screen p, .stage-one, .app-one { font-size: 17px !important; font-weight: 600 !important; line-height: 1.7 !important; color: #fff !important; }
+      .btn, .opt-card { min-height: 56px !important; font-size: 18px !important; font-weight: 700 !important; border-radius: 16px !important; clip-path: none !important; }
+      .hero-actions, .opt-grid { display: grid; gap: 12px; }
+      .hero-actions .btn-solid-white, #contactForm .btn-solid-white, .app-lead .btn-solid-white { background: #ff2e93 !important; color: #fff !important; border: 0 !important; box-shadow: none !important; }
+      .btn-quiet { background: #6a5084 !important; color: #fff !important; border: 0 !important; }
+      .hero-brand { display: flex !important; position: relative !important; right: auto !important; top: auto !important; justify-content: center !important; margin: 0 !important; }
+      .hero-logo { display: none !important; }
+      .hero-mascot { width: 200px !important; height: 220px !important; object-fit: contain; }
+      .hero-title, .hero-point { padding: 0 !important; }
+      .hud-panel, .biz-compare a, .benefit-row div, .stage-key { background: #56416c !important; border: 0 !important; box-shadow: none !important; border-radius: 18px !important; }
+      .opt-card { background: #8d72ae !important; }
+      .stage-console { display: flex; flex-direction: column; gap: 10px; }
+      .stage-key { margin: 0 !important; min-height: 64px; }
+      .stage-key .sk-ja { font-size: 22px !important; font-weight: 800 !important; color: #fff !important; }
+      .stage-key .sk-idx { width: 44px; height: 44px; font-size: 16px; font-weight: 800; background: #ff2e93; color: #fff; }
+      .stage-now { display: block; font-size: 24px; font-weight: 800; margin-bottom: 8px; }
+      .talk-row { display: flex; gap: 12px; align-items: center; margin-bottom: 16px; }
+      .talk-char { width: 84px; height: 110px; object-fit: contain; flex: none; }
+      .talk-bubble { flex: 1; background: #8b6eab; border-radius: 18px; padding: 14px 16px; }
+      .talk-bubble .q-heading { margin: 0; font-size: 22px !important; font-weight: 800; color: #fff; line-height: 1.35; }
+      .talk-aux, .talk-aux button, #btnFinishEarly, #btnResetInterview, #btnInjectInterview { background: none !important; border: 0 !important; color: #f6eefe !important; font-size: 14px !important; font-weight: 700 !important; min-height: 0 !important; padding: 6px 4px !important; box-shadow: none !important; }
+      .char-stage img, .app-shot { width: 100%; max-width: 320px; height: auto; display: block; margin: 0 auto 12px; border-radius: 18px; }
+      .app-name { display: block; font-size: 26px; font-weight: 800; margin-bottom: 6px; }
+      .benefit-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 4px 0 14px; }
+      .benefit-row b { display: block; font-size: 20px; font-weight: 800; }
+      .benefit-row span { display: block; margin-top: 4px; font-size: 13px; }
+      .biz-compare { display: grid !important; grid-template-columns: 1fr !important; gap: 16px !important; }
+      .biz-compare strong { font-size: 32px !important; font-weight: 800 !important; color: #ffe59e !important; }
+      .price-table td:nth-child(3) { font-size: 28px !important; font-weight: 800 !important; color: #ffe59e !important; }
+      .dock-btn span { font-size: 14px !important; font-weight: 800 !important; color: #fff !important; }
+      .bottom-dock { background: #2a2038; }
+      .cmode-btn { min-height: 48px; font-size: 16px; font-weight: 800; border-radius: 12px; }
+      .hud-input, textarea.hud-input { font-size: 17px !important; background: #2a2038 !important; color: #fff !important; border: 0 !important; }
+      #screen-interview .hud-panel > div[style*="border-top"] { display: none !important; }
+      #screen-business .biz-filter-bar { display: none !important; }
+    }
 </style>
 </head>
 <body>
@@ -2165,16 +2205,11 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
           <img class="hero-logo" src="assets/img/sug-official-logo-circle.png" alt="S.u.G OSAKA" />
           <img class="hero-mascot" src="assets/rrr404/001_pinkkuma.webp" alt="" />
         </div>
-        <h1 class="hero-title">身体の管理を、<span class="hp-pink">ひとつに。</span></h1>
-        <p class="hero-point">トレーニング、栄養、睡眠、回復。ばらばらの努力を、まとめて整えます。</p>
-        <ul class="hero-points">
-          <li><b>何をするか</b><span>ジムの時間と、残りの生活を一緒に見ます。</span></li>
-          <li><b>他のジムとの違い</b><span>メニューを渡して終わりにせず、自分で続けられるところまで見ます。</span></li>
-          <li><b>あなたへのメリット</b><span>遠回りが減り、楽しい努力になります。</span></li>
-        </ul>
+        <h1 class="hero-title">トレーニングだけじゃない。</h1>
+        <p class="hero-point">食事・睡眠・回復まで、身体づくりをサポートするパーソナルジム。</p>
         <div class="hero-actions">
-          <a href="#interview" class="btn btn-solid-white" data-screen-tab="interview">対話を始める</a>
-          <a href="#guide" class="btn btn-quiet" data-screen-tab="guide">予約・相談する</a>
+          <a href="#about" class="btn btn-solid-white" data-screen-tab="about">S.u.Gを知る</a>
+          <a href="#guide" class="btn btn-quiet" data-screen-tab="guide">体験・相談</a>
         </div>
         <details class="fold">
           <summary>もう少し知る</summary>
@@ -2230,6 +2265,7 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
         ※「理解の6段階」はS.u.G独自の理解度整理モデルであり、医学的・科学的な診断とは区別されます。
       </p>
 
+      <details class="fold deep-more"><summary>168時間と理念を見る</summary>
       <!-- 168時間ヒートマップ -->
       <div class="hud-panel matrix-168-wrap">
         <div class="sec-meta gold"><i></i><span>TIME ARCHITECTURE // 2H vs 166H</span></div>
@@ -2277,6 +2313,7 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
           <div class="pillar-cell"><small>PILLAR 04</small><strong>自己理解（心理学・行動科学）</strong></div>
         </div>
       </div>
+      </details>
     </section>
 
     <div class="hair-divider"></div>
@@ -2372,6 +2409,9 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
 
       <div class="hud-panel">
         <!-- ① WebGPU 3D NETWORK VISUALIZER (On-Demand / Auto-Pause / Fallback) -->
+        <div class="benefit-row"><div><b>相談</b><span>迷ったら聞く</span></div><div><b>記録</b><span>身体を残す</span></div><div><b>管理</b><span>続きを見る</span></div></div>
+        <p class="hero-point">全部、公式LINEから。</p>
+        <details class="fold"><summary>専門のしくみを見る</summary>
         <div class="gpu-stage-wrap" id="gpuStageWrap">
           <div class="gpu-hud-top">
             <span class="tag-status st-verified" id="gpuModeBadge">RENDERER: DETECTING</span>
@@ -2408,6 +2448,7 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
           <span class="tag-status st-dev">開発中</span>
           <span class="tag-status st-research">研究段階</span>
         </div>
+        </details>
       </div>
     </section>
 
@@ -2664,9 +2705,9 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
           </div>
 
           <div style="display:flex; flex-wrap:wrap; gap:8px;">
-            <button type="submit" class="btn btn-solid-white btn-sm">相談テキストを作成（外部送信なし）</button>
-            <button type="button" class="btn btn-ghost btn-sm" id="btnInjectInterview">カウンセリング回答を反映</button>
-            <a href="https://lin.ee/PA9c6F5" target="_blank" rel="noopener noreferrer" class="btn btn-laser btn-sm">公式LINEを開く</a>
+            <a href="https://lin.ee/PA9c6F5" target="_blank" rel="noopener noreferrer" class="btn btn-solid-white">公式LINEで相談する</a>
+            <button type="submit" class="btn btn-quiet">相談テキストを作る</button>
+            <button type="button" id="btnInjectInterview">対話の回答を入れる</button>
           </div>
         </form>
 
@@ -3210,9 +3251,8 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
     "allowUnknown": false,
     "options": [
       { "value": "body", "label": "身体を変えたい", "tags": ["training", "diet"] },
-      { "value": "diff", "label": "他のジムと何が違う？", "tags": ["self_understanding"] },
-      { "value": "price", "label": "料金と予約", "tags": ["neat"] },
-      { "value": "app", "label": "アプリでできること", "tags": ["self_understanding"], "biz": "digital" }
+      { "value": "training", "label": "トレーニングについて知りたい", "tags": ["training"] },
+      { "value": "about", "label": "S.u.Gについて知りたい", "tags": ["self_understanding"] }
     ]
   },
   {
@@ -4090,11 +4130,9 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
         }).join("");
         const cur = SIX_STAGES[activeStage];
         stageDetailPanel.innerHTML =
-          '<strong style="font-size:20px; display:block; margin-bottom:8px;">' + cur.num + '　' + cur.name + '</strong>' +
-          '<div class="signal-bar-track"><div class="signal-bar-fill" style="width:' + cur.pct + '%;"></div></div>' +
-          '<p style="margin:0 0 8px; font-size:15px; line-height:1.7;">' + cur.desc + '</p>' +
-          '<p style="margin:0 0 8px; font-size:14px; line-height:1.7; color:#d5dbe6;">' + cur.state + '</p>' +
-          '<p style="margin:0; font-size:14px; line-height:1.7; color:#ffd98a;">次にやること：' + cur.next + '</p>';
+          '<strong class="stage-now">' + cur.num + '　' + cur.name + '</strong>' +
+          '<p class="stage-one">' + cur.desc + '</p>' +
+          '<details class="fold"><summary>この段階の詳細</summary><p>' + cur.state + '</p><p>次にやること：' + cur.next + '</p></details>';
       }
       stagesTrack.addEventListener("click", function (e) {
         const btn = e.target.closest("[data-stage]");
@@ -4136,7 +4174,7 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
         finished: false
       };
 
-      const interviewStorageKey='sug-hp-counseling-v2';
+      const interviewStorageKey='sug-hp-counseling-v3';
       try { const saved=JSON.parse(sessionStorage.getItem(interviewStorageKey)||'null'); if(saved&&saved.answers&&INTERVIEW_FLOW.some(q=>q.id===saved.currentId)){interviewState.answers=saved.answers;interviewState.history=Array.isArray(saved.history)?saved.history:[];interviewState.currentId=saved.currentId;interviewState.finished=!!saved.finished;} } catch(e){}
       function saveInterview(){try{sessionStorage.setItem(interviewStorageKey,JSON.stringify(interviewState));}catch(e){}}
       function getApplicableQuestions() {
@@ -4175,13 +4213,13 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
 
         const saved = interviewState.answers[q.id] || { selected: [], custom: "", unknown: false, skipped: false };
 
-        let optsHtml = q.options.map(function (opt) {
-          const isSel = saved.selected.includes(opt.value);
-          return '<button type="button" class="opt-card ' + (isSel ? 'selected' : '') + (q.type === "single" ? ' is-tap' : '') + '" data-opt="' + opt.value + '">' +
-            '<span>' + escapeHtml(opt.label) + '</span>' +
-            '<span class="opt-box">' + (isSel ? '■' : '') + '</span>' +
-          '</button>';
-        }).join("");
+        function optBtn(opt) {
+          return '<button type="button" class="opt-card is-tap" data-opt="' + opt.value + '"><span>' + escapeHtml(opt.label) + '</span></button>';
+        }
+        const shown = q.options.slice(0, 3);
+        const extra = q.options.slice(3);
+        let optsHtml = shown.map(optBtn).join("");
+        let extraHtml = extra.length ? '<details class="fold"><summary>ほかの答え</summary><div class="opt-grid">' + extra.map(optBtn).join("") + '</div></details>' : "";
 
         let unknownHtml = q.allowUnknown
           ? '<button type="button" class="opt-card ' + (saved.unknown ? 'selected' : '') + '" data-unknown="true"><span>分からない・まだ整理できていない</span><span class="opt-box">' + (saved.unknown ? '■' : '') + '</span></button>'
@@ -4194,14 +4232,12 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
         const isLast = idx === list.length - 1;
 
         interviewBody.innerHTML =
-          '<h3 class="q-heading">' + escapeHtml(q.title) + '</h3>' +
-          '<p class="q-desc">' + escapeHtml(q.subtitle) + '</p>' +
-          '<div class="opt-grid">' + optsHtml + unknownHtml + '</div>' +
-          customHtml +
-          '<div class="console-actions">' +
-            (interviewState.history.length > 0 ? '<button type="button" class="btn btn-ghost btn-sm" id="btnPrevQ">戻る</button>' : '') +
-            '<button type="button" class="btn btn-ghost btn-sm" id="btnSkipQ">スキップ</button>' +
-            (q.type === "single" ? '' : '<button type="button" class="btn btn-solid-white btn-sm" id="btnNextQ" style="margin-left:auto;">' + (isLast ? '結果を表示 →' : '次へ進む →') + '</button>') +
+          '<div class="talk-row"><img class="talk-char" src="assets/rrr404/001_pinkkuma.webp" alt=""><div class="talk-bubble"><h3 class="q-heading">' + escapeHtml(q.title) + '</h3></div></div>' +
+          '<div class="opt-grid">' + optsHtml + '</div>' +
+          extraHtml +
+          '<div class="talk-aux">' +
+            (interviewState.history.length > 0 ? '<button type="button" id="btnPrevQ">戻る</button>' : '') +
+            '<button type="button" id="btnSkipQ">スキップ</button>' +
           '</div>';
 
         interviewBody.querySelectorAll("[data-opt]").forEach(function (btn) {
@@ -4210,19 +4246,10 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
             const cur = interviewState.answers[q.id] || { selected: [], custom: "", unknown: false, skipped: false };
             cur.unknown = false;
             cur.skipped = false;
-            if (q.type === "single") {
-              cur.selected = [val];
-              interviewState.answers[q.id] = cur;
-              goNextQuestion(q.id);
-              return;
-            }
-            if (cur.selected.includes(val)) {
-              cur.selected = cur.selected.filter(function (v) { return v !== val; });
-            } else {
-              cur.selected.push(val);
-            }
+            cur.selected = [val];
             interviewState.answers[q.id] = cur;
-            renderInterview();
+            goNextQuestion(q.id);
+            return;
           });
         });
 
@@ -4480,25 +4507,14 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
           return '<li style="margin-bottom:5px; color:var(--text-secondary); font-size:13px;">' + escapeHtml(f) + '</li>';
         }).join("");
 
+        var realShot = (a.id==='EXPERIENCE'||a.id==='MEMBER') ? '<img class="app-shot" loading="lazy" src="assets/apps/preview_' + a.id.toLowerCase() + '.jpg" alt="S.u.G ' + a.name + ' 実画面">' : '';
         appDetailCard.innerHTML =
-          '<div>' +
-            '<div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">' +
-              '<strong style="font-family:var(--font-display); font-weight:900; font-size:24px; letter-spacing:0.06em;">S.u.G ' + a.name + '</strong>' +
-              '<span class="tag-status ' + statusClass(a.statusType) + '">' + escapeHtml(a.status) + '</span>' +
-            '</div>' +
-            '<p style="margin:0 0 10px; font-size:13.5px;"><strong>目的：</strong>' + escapeHtml(a.purpose) + '</p>' +
-            '<div style="font-family:var(--font-mono); font-size:10px; letter-spacing:0.14em; color:var(--laser); margin-bottom:6px;">KEY MODULES</div>' +
-            '<ul style="margin:0 0 12px; padding-left:18px;">' + featHtml + '</ul>' +
-            '<p style="margin:0 0 10px; font-size:13px; color:var(--gold-light);"><strong>利用価値：</strong>' + escapeHtml(a.value) + '</p>' +
-            '<a class="btn btn-laser btn-sm" href="' + escapeHtml(a.existingUrlSlot) + '">' + a.name + 'の利用案内を開く →</a>' +
-          '</div>' +
-          '<div class="asset-frame">' +
-            '<span class="asset-label">S.u.G APPLICATION</span>' +
-            '' +
-            '<div style="padding:26px 8px;">' +
-              '<div style="font-family:var(--font-mono); font-size:12px;">' + a.name + '</div>' +
-              (a.id==='EXPERIENCE'||a.id==='MEMBER' ? '<img loading="lazy" src="assets/apps/preview_' + a.id.toLowerCase() + '.jpg" alt="S.u.G ' + a.name + ' 実画面">' : '<p>利用方法・提供範囲は各アプリの案内をご覧ください。</p>') +
-            '</div>' +
+          '<div class="app-lead">' +
+            realShot +
+            '<strong class="app-name">S.u.G ' + a.name + '</strong>' +
+            '<p class="app-one">' + escapeHtml(a.purpose) + '</p>' +
+            '<details class="fold"><summary>できることを見る</summary><ul>' + featHtml + '</ul><p>' + escapeHtml(a.value) + '</p></details>' +
+            '<a class="btn btn-solid-white" href="' + escapeHtml(a.existingUrlSlot) + '">' + a.name + 'の案内</a>' +
           '</div>';
       }
 

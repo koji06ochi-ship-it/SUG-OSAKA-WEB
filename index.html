@@ -2330,7 +2330,7 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
   .tech-card span { display: block; margin-top: 4px; font-size: 13px; font-weight: 700; color: #f0d78c; line-height: 1.35; }
   .hero-mascot { cursor: pointer; pointer-events: auto !important; position: relative; z-index: 4; }
   .hero-mascot.is-tap { transform: translateY(-8px) scale(1.05); }
-  .gpu-stage-wrap { height: 320px; }
+  .gpu-stage-wrap { height: 320px; touch-action: pan-y; }
   .gpu-picks { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
   .gpu-pick {
     position: absolute; left: 0; top: 0; min-width: 64px; min-height: 40px; padding: 6px 8px;
@@ -5441,19 +5441,41 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
             link.btn.style.transform = "translate(" + Math.round(x) + "px," + Math.round(y) + "px)";
           });
         }
+        let gesture = null;
+        let turned = false;
         wrap.addEventListener("pointerdown", function (e) {
-          if (e.target.closest(".gpu-pick,button")) return;
-          dragging = true;
-          dragX = e.clientX;
+          if (e.target.closest("#btnGpuToggle")) return;
+          gesture = { x: e.clientX, y: e.clientY, last: e.clientX, id: e.pointerId, mode: "wait" };
+          turned = false;
         });
         wrap.addEventListener("pointermove", function (e) {
-          if (!dragging) return;
-          yaw += (e.clientX - dragX) * 0.012;
-          dragX = e.clientX;
+          if (!gesture || e.pointerId !== gesture.id) return;
+          const dx = e.clientX - gesture.x;
+          const dy = e.clientY - gesture.y;
+          if (gesture.mode === "wait") {
+            if (Math.hypot(dx, dy) < 10) return;
+            if (Math.abs(dy) > Math.abs(dx)) { turned = true; gesture = null; return; }
+            gesture.mode = "turn";
+            try { wrap.setPointerCapture(e.pointerId); } catch (err) {}
+          }
+          const step = e.clientX - gesture.last;
+          gesture.last = e.clientX;
+          yaw += step * 0.012;
+          turned = true;
           placePicks();
         });
-        wrap.addEventListener("pointerup", function () { dragging = false; });
-        wrap.addEventListener("pointercancel", function () { dragging = false; });
+        function endGesture(e) {
+          if (gesture && turned) e.preventDefault();
+          gesture = null;
+        }
+        wrap.addEventListener("pointerup", endGesture);
+        wrap.addEventListener("pointercancel", function () { gesture = null; });
+        wrap.addEventListener("click", function (e) {
+          if (!turned) return;
+          turned = false;
+          e.preventDefault();
+          e.stopPropagation();
+        }, true);
         placePicks();
 
         btnToggle.addEventListener("click", function () {

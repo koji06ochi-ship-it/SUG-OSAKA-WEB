@@ -1968,6 +1968,88 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
       .unit-kicker,
       #screen-apps .hud-panel > div[style*="letter-spacing"] { display: none !important; }
     }
+    @media (max-width: 767px) {
+      main.app-shell {
+        background:
+          radial-gradient(circle at 78% -8%, rgba(255, 46, 147, 0.34), transparent 46%),
+          radial-gradient(circle at 8% 92%, rgba(232, 190, 99, 0.12), transparent 42%),
+          #09060f;
+      }
+      body {
+        --text-primary: #ffffff;
+        --text-secondary: #f4eef8;
+        --text-muted: #e7d8ee;
+      }
+      .hp-pink { white-space: nowrap; }
+      .brand-mark img { height: 42px; }
+      .hero-brand {
+        display: block !important;
+        position: absolute;
+        right: -4px;
+        top: -8px;
+        margin: 0;
+        z-index: 2;
+        pointer-events: none;
+      }
+      .hero-logo { display: none !important; }
+      .hero-mascot {
+        display: block !important;
+        width: 128px !important;
+        height: 170px !important;
+        object-fit: contain;
+        filter: drop-shadow(0 12px 22px rgba(255, 46, 147, 0.62));
+      }
+      .hero-inner { position: relative; }
+      .hero-title, .hero-point { position: relative; z-index: 1; padding-right: 112px; }
+      .hp-pink {
+        color: #ff4d9a;
+        text-shadow: 0 0 18px rgba(255, 46, 147, 0.45);
+      }
+      .hero-title { color: #fff; }
+      .hero-point, .sec-ja, .app-screen p, .q-desc, .opt-card, .stage-key .sk-ja, .direct-cell strong {
+        color: #fff;
+      }
+      .hero-point { font-size: 15px; line-height: 1.65; }
+      .sec-h2 { color: #fff; }
+      .btn, .direct-cell, .opt-card, .hud-panel, .stage-key, .biz-tab, .cmode-btn, .dock-btn {
+        clip-path: none;
+      }
+      .btn { border-radius: 999px; }
+      .hero-actions .btn-solid-white {
+        background: linear-gradient(90deg, #ff2e93, #ff67b0);
+        color: #fff;
+        border: 0;
+        box-shadow: 0 8px 22px rgba(255, 46, 147, 0.48);
+      }
+      .btn-laser {
+        background: transparent;
+        color: #fff;
+        border: 1.5px solid #ff4d9a;
+        box-shadow: 0 0 16px rgba(255, 46, 147, 0.28);
+      }
+      .hero-direct-grid { background: transparent; border: 0; gap: 8px; }
+      .direct-cell, .hud-panel, .opt-card {
+        background: rgba(22, 14, 28, 0.9);
+        border: 1px solid rgba(255, 77, 154, 0.55);
+        border-radius: 16px;
+        box-shadow: 0 0 18px rgba(255, 46, 147, 0.12);
+      }
+      .opt-card.selected, .dock-btn.is-active, .biz-tab.act-p, .cmode-btn.act-l {
+        background: #ff2e93;
+        border-color: #ff2e93;
+        color: #fff;
+        box-shadow: 0 0 16px rgba(255, 46, 147, 0.45);
+      }
+      .dock-btn.is-active span, .cmode-btn.act-l, .biz-tab.act-p { color: #fff; }
+      .bottom-dock {
+        background: rgba(12, 7, 16, 0.96);
+        border-top: 1px solid rgba(255, 77, 154, 0.8);
+      }
+      .dock-btn span { color: #fff; }
+      .price-table td:nth-child(3) { color: #ffe59e; }
+      .stage-key.active .sk-idx { background: #ff2e93; }
+      details.fold summary { color: #ff8ab8; }
+    }
 </style>
 </head>
 <body>
@@ -2048,7 +2130,7 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
           <img class="hero-mascot" src="assets/rrr404/001_pinkkuma.webp" alt="" />
         </div>
         <p class="en-kicker">KNOWLEDGE × MANAGEMENT</p>
-        <h1 class="hero-title">「知っている」だけじゃ、足りない。</h1>
+        <h1 class="hero-title">「知っている」<br />だけじゃ、<span class="hp-pink">足りない。</span></h1>
         <p class="hero-point">聞いて知っている。見て知っている。やったことがある。<br />それと、<strong>理解していること</strong>は違う。</p>
         <details class="fold">
           <summary>続きを読む</summary>

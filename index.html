@@ -2318,6 +2318,35 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
   @media (prefers-reduced-motion: reduce) {
     .vflow li { animation: none; border-color: #f0d78c; }
   }
+
+  .tech-exp { margin-top: 16px; }
+  .tech-exp-lead { margin: 0 0 8px; text-align: center; color: #f0d78c !important; font-size: 15px !important; font-weight: 800 !important; }
+  .tech-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tech-card {
+    min-height: 72px; padding: 12px; border-radius: 16px; border: 2px solid #f0d78c;
+    background: #14110f; color: #fff; text-align: left;
+  }
+  .tech-card b { display: block; font-size: 17px; font-weight: 800; line-height: 1.3; color: #fff; }
+  .tech-card span { display: block; margin-top: 4px; font-size: 13px; font-weight: 700; color: #f0d78c; line-height: 1.35; }
+  .hero-mascot { cursor: pointer; pointer-events: auto !important; position: relative; z-index: 4; }
+  .hero-mascot.is-tap { transform: translateY(-8px) scale(1.05); }
+  .gpu-stage-wrap { height: 320px; }
+  .gpu-picks { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+  .gpu-pick {
+    position: absolute; left: 0; top: 0; min-width: 64px; min-height: 40px; padding: 6px 8px;
+    border-radius: 999px; border: 2px solid #f0d78c; background: rgba(12,11,9,0.92);
+    color: #fff; font-size: 14px; font-weight: 800; pointer-events: auto;
+  }
+  .nav-note { margin: 0 0 8px; color: #f0d78c; font-size: 13px; font-weight: 700; }
+  .nav-speech { font-size: 16px !important; font-weight: 600; line-height: 1.6 !important; }
+  @media (max-width: 767px) {
+    #gpuModeBadge { display: inline-flex !important; font-size: 12px !important; font-weight: 800 !important; }
+    .gpu-hud-bottom { display: flex !important; font-size: 12px !important; font-weight: 700 !important; }
+    .rrr-nav-panel { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  }
 </style>
 </head>
 <body>
@@ -2402,6 +2431,16 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
         <div class="hero-actions">
           <a href="#about" class="btn btn-solid-white" data-screen-tab="about">S.u.Gを知る</a>
           <a href="#guide" class="btn btn-quiet" data-screen-tab="guide">体験・相談</a>
+        </div>
+
+        <div class="tech-exp" aria-label="このHPで体験できること">
+          <p class="tech-exp-lead">このHPで体験できる</p>
+          <div class="tech-grid">
+            <button type="button" class="tech-card" data-tech="gpu"><b>立体ネットワーク</b><span>指で回して選ぶ</span></button>
+            <button type="button" class="tech-card" data-tech="body"><b>骨格を見る</b><span>承認したときだけ</span></button>
+            <button type="button" class="tech-card" data-tech="char"><b>キャラと話す</b><span>案内は決まった文章</span></button>
+            <button type="button" class="tech-card" data-tech="platform"><b>AIの基盤</b><span>知識とアプリの入口</span></button>
+          </div>
         </div>
         <details class="fold">
           <summary>もう少し知る</summary>
@@ -2603,7 +2642,7 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
         <!-- ① WebGPU 3D NETWORK VISUALIZER (On-Demand / Auto-Pause / Fallback) -->
         <div class="benefit-row"><div><b>相談</b><span>迷ったら聞く</span></div><div><b>記録</b><span>身体を残す</span></div><div><b>管理</b><span>続きを見る</span></div></div>
         <p class="hero-point">全部、公式LINEから。</p>
-        <details class="fold"><summary>専門のしくみを見る</summary>
+        <details class="fold" id="gpuFold"><summary>専門のしくみを見る</summary>
         <div class="gpu-stage-wrap" id="gpuStageWrap">
           <div class="gpu-hud-top">
             <span class="tag-status st-verified" id="gpuModeBadge">RENDERER: DETECTING</span>
@@ -3240,6 +3279,7 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
     </div>
 
     <div class="nav-speech" id="navSpeechBox"></div>
+    <p class="nav-note">この案内は決まった文章です。生成AIではありません。</p>
 
     <div class="nav-action-grid">
       <button type="button" class="btn btn-ghost btn-sm" data-nav-act="interview">質問案内へ</button>
@@ -4303,6 +4343,13 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
         if (!ctx) return;
         const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         let w = 0, h = 0, t = 0;
+        let tx = 0, ty = 0, raf = 0;
+        const sparks = [];
+        const heroWrap = canvas.parentElement;
+        function homeOn() {
+          const home = document.getElementById("screen-home");
+          return !!(home && home.classList.contains("is-active") && !document.hidden);
+        }
 
         function resize() {
           const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -4332,11 +4379,11 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
             ctx.beginPath();
             for (let c = 0; c <= cols; c++) {
               const u = (c / cols) * 2 - 1;
-              const x = w * 0.5 + u * (w * 0.55) * spread;
+              const x = w * 0.5 + u * (w * 0.55) * spread + tx * 26;
               const wave =
                 Math.sin(u * 4.2 + t * 0.9 + r * 0.45) * (6 + depth * 18) +
                 Math.cos(u * 2.1 - t * 0.6) * (4 + depth * 10);
-              const y = yBase + wave;
+              const y = yBase + wave + ty * 10;
               if (c === 0) ctx.moveTo(x, y);
               else ctx.lineTo(x, y);
             }
@@ -4374,12 +4421,43 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
           ctx.lineWidth = 1.4;
           ctx.stroke();
 
-          if (!reduced) {
+          for (let i = sparks.length - 1; i >= 0; i--) {
+            const s = sparks[i];
+            s.life -= 1;
+            if (s.life <= 0) { sparks.splice(i, 1); continue; }
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.life * 0.35, 0, Math.PI * 2);
+            ctx.fillStyle = s.life % 2 ? "rgba(255,15,99,0.85)" : "rgba(242,215,133,0.9)";
+            ctx.fill();
+          }
+          if (!reduced && homeOn()) {
             t += 0.016;
-            window.requestAnimationFrame(drawFrame);
+            raf = window.requestAnimationFrame(drawFrame);
+          } else {
+            raf = 0;
           }
         }
-        drawFrame();
+        function kickHero() {
+          if (!raf && homeOn()) raf = window.requestAnimationFrame(drawFrame);
+        }
+        if (heroWrap) {
+          heroWrap.addEventListener("pointermove", function (e) {
+            const r = heroWrap.getBoundingClientRect();
+            tx = ((e.clientX - r.left) / Math.max(1, r.width) - 0.5);
+            ty = ((e.clientY - r.top) / Math.max(1, r.height) - 0.5);
+          }, { passive: true });
+          heroWrap.addEventListener("pointerdown", function (e) {
+            if (e.target.closest("a,button")) return;
+            const r = heroWrap.getBoundingClientRect();
+            sparks.push({ x: e.clientX - r.left, y: e.clientY - r.top, life: 16 });
+            if (sparks.length > 24) sparks.shift();
+            kickHero();
+          }, { passive: true });
+        }
+        document.addEventListener("visibilitychange", kickHero);
+        document.addEventListener("sug-screen", kickHero);
+        kickHero();
+        if (reduced) drawFrame();
       })();
 
       /* ===== 1. Scroll Depth Telemetry & Reveal ===== */
@@ -5153,7 +5231,7 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
                       let fi = f32(i);
                       let ring = floor(fi / 24.0);
                       let idx = fi - ring * 24.0;
-                      let a = (idx / 24.0) * 6.28318 + u.time * (0.35 + ring * 0.12);
+                      let a = (idx / 24.0) * 6.28318 + u.time * (0.35 + ring * 0.12) + u._p1;
                       let r = 0.28 + ring * 0.22 + sin(u.time * 1.4 + idx) * 0.04;
                       let x = cos(a) * r / max(u.aspect, 0.6);
                       let y = sin(a) * r * 0.68 + sin(a * 2.0 + u.time) * 0.06;
@@ -5217,7 +5295,7 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
           const cy = h * 0.5;
           const scale = Math.min(w, h) * 0.72;
           const pts = nodes.map(function (n, idx) {
-            const ang = t * n.speed + idx * 0.5;
+            const ang = t * n.speed + idx * 0.5 + yaw;
             const rx = n.ax * Math.cos(ang) - n.az * Math.sin(ang);
             const rz = n.ax * Math.sin(ang) + n.az * Math.cos(ang);
             const persp = 1.4 / (2.0 - rz);
@@ -5253,7 +5331,7 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
 
         function drawWebGPU() {
           const aspect = canvas.width / Math.max(1, canvas.height);
-          const data = new Float32Array([t, aspect, 0, 0]);
+          const data = new Float32Array([t, aspect, yaw, 0]);
           gpuDevice.queue.writeBuffer(gpuUniformBuf, 0, data);
           const encoder = gpuDevice.createCommandEncoder();
           const pass = encoder.beginRenderPass({
@@ -5278,6 +5356,7 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
             return;
           }
           t += 0.016;
+          placePicks();
           try {
             if (rendererMode === "WEBGPU" && gpuDevice) drawWebGPU();
             else if (rendererMode === "CANVAS2D" && ctx2d) drawCanvas2D();
@@ -5319,6 +5398,63 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
             stateText.textContent = "PAUSED（省電力停止中）";
           }
         }
+
+
+        let yaw = 0;
+        let dragX = 0;
+        let dragging = false;
+        const picks = [
+          { label: "対話", screen: "interview", focus: "" },
+          { label: "アプリ", screen: "apps", focus: "" },
+          { label: "骨格", screen: "platform", focus: "human-analysis" },
+          { label: "知識", screen: "guide", focus: "education" },
+          { label: "事業", screen: "business", focus: "vision" },
+          { label: "基盤", screen: "platform", focus: "platform" }
+        ];
+        const pickHost = document.createElement("div");
+        pickHost.className = "gpu-picks";
+        picks.forEach(function (link, i) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "gpu-pick";
+          btn.textContent = link.label;
+          btn.addEventListener("click", function () {
+            stateText.textContent = "選択: " + link.label;
+            if (link.focus === "platform") {
+              const fold = document.getElementById("gpuFold");
+              if (fold) fold.open = true;
+            }
+            if (window.__sugShow) window.__sugShow(link.screen, { focus: link.focus });
+          });
+          link.btn = btn;
+          pickHost.appendChild(btn);
+        });
+        wrap.appendChild(pickHost);
+        function placePicks() {
+          const w = wrap.clientWidth || 320;
+          const h = wrap.clientHeight || 260;
+          const rad = Math.min(w, h) * 0.30;
+          picks.forEach(function (link, i) {
+            const a = yaw + (i / picks.length) * Math.PI * 2 - Math.PI / 2;
+            const x = w * 0.5 + Math.cos(a) * rad - 32;
+            const y = h * 0.52 + Math.sin(a) * rad * 0.72 - 18;
+            link.btn.style.transform = "translate(" + Math.round(x) + "px," + Math.round(y) + "px)";
+          });
+        }
+        wrap.addEventListener("pointerdown", function (e) {
+          if (e.target.closest(".gpu-pick,button")) return;
+          dragging = true;
+          dragX = e.clientX;
+        });
+        wrap.addEventListener("pointermove", function (e) {
+          if (!dragging) return;
+          yaw += (e.clientX - dragX) * 0.012;
+          dragX = e.clientX;
+          placePicks();
+        });
+        wrap.addEventListener("pointerup", function () { dragging = false; });
+        wrap.addEventListener("pointercancel", function () { dragging = false; });
+        placePicks();
 
         btnToggle.addEventListener("click", function () {
           userPaused = !userPaused;
@@ -5693,17 +5829,30 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
             const act = btn.getAttribute("data-nav-act");
             renderNav(act);
             const targetMap = {
-              interview: "#interview",
-              knowledge: "#education",
-              apps: "#app-world",
-              tech: "#human-analysis"
+              interview: ["interview", ""],
+              knowledge: ["guide", "education"],
+              apps: ["apps", ""],
+              tech: ["platform", "human-analysis"]
             };
-            const target = document.querySelector(targetMap[act]);
-            if (target) target.scrollIntoView({ behavior: "smooth" });
+            const pair = targetMap[act];
+            if (pair && window.__sugShow) window.__sugShow(pair[0], { focus: pair[1] });
             if (window.innerWidth < 768) setOpen(false);
           });
         });
 
+        window.__sugOpenNav = function (line) {
+          setOpen(true);
+          renderNav(line || "hello");
+        };
+        const mascot = document.querySelector(".hero-mascot");
+        if (mascot) {
+          mascot.alt = "ピンククマ。タップすると案内";
+          mascot.addEventListener("click", function () {
+            mascot.classList.add("is-tap");
+            window.setTimeout(function () { mascot.classList.remove("is-tap"); }, 280);
+            window.__sugOpenNav("hello");
+          });
+        }
         renderNav("hello");
       })();
 
@@ -5778,7 +5927,18 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
       section.hidden = !on;
     });
   }
+  var screenReady = false;
   function showScreen(id, opts) {
+    opts = opts || {};
+    var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (screenReady && !reduced && document.startViewTransition) {
+      document.startViewTransition(function () { applyScreen(id, opts); });
+      return;
+    }
+    screenReady = true;
+    applyScreen(id, opts);
+  }
+  function applyScreen(id, opts) {
     opts = opts || {};
     if (SCREENS.indexOf(id) < 0) id = "home";
     document.querySelectorAll(".app-screen").forEach(function (el) {
@@ -5797,14 +5957,43 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
     var pane = document.querySelector('.app-screen[data-screen="' + id + '"]');
     if (pane) {
       showOnlySection(pane, opts.focus || "");
+      if (opts.openGpu) {
+        var fold = document.getElementById("gpuFold");
+        if (fold) fold.open = true;
+      }
       pane.scrollTop = 0;
+      if (opts.openGpu) {
+        var stage = document.getElementById("gpuStageWrap");
+        if (stage) pane.scrollTop = Math.max(0, stage.getBoundingClientRect().top - pane.getBoundingClientRect().top + pane.scrollTop - 8);
+      }
     }
     if (opts.history !== false) {
       var next = "#" + id;
       if (location.hash !== next) history.pushState({ screen: id }, "", next);
     }
     var paneNow = document.querySelector(".app-screen.is-active"); if (paneNow) paneNow.dispatchEvent(new Event("scroll"));
+    document.dispatchEvent(new CustomEvent("sug-screen", { detail: id }));
   }
+  window.__sugShow = showScreen;
+  document.querySelectorAll("[data-tech]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var kind = btn.getAttribute("data-tech");
+      if (kind === "char") {
+        if (window.__sugOpenNav) window.__sugOpenNav("tech");
+        return;
+      }
+      if (kind === "body") {
+        showScreen("platform", { focus: "human-analysis" });
+        return;
+      }
+      if (kind === "gpu") {
+        showScreen("platform", { focus: "platform", openGpu: true });
+        return;
+      }
+      showScreen("platform", { focus: "platform" });
+    });
+  });
+
   var lastY = 0;
   document.addEventListener("touchstart", function (e) {
     if (e.touches && e.touches[0]) lastY = e.touches[0].clientY;

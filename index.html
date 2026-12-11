@@ -2349,12 +2349,32 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
   }
 
 
-  .holo-stage { height: 232px; margin: -12px -16px 12px; border-radius: 18px; overflow: hidden; position: relative; box-shadow: 0 0 0 2px rgba(56,228,255,.45), 0 16px 36px rgba(0,0,0,.45); }
-  .holo-stage img { width: 100%; height: 100%; object-fit: cover; object-position: center 38%; display: block; }
-  .holo-stage::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 54px; background: linear-gradient(180deg, transparent, #07050a); }
-  .hero-guide { background: rgba(7,5,10,.94); border: 2px solid rgba(255,46,147,.55); border-radius: 18px; padding: 14px 14px 16px; box-shadow: 0 14px 30px rgba(0,0,0,.4); }
-  .hero-guide .hero-title { margin-bottom: 8px; }
-  .hero-guide .hero-actions { margin-bottom: 0; }
+  #screen-home #heroCanvas { opacity: .22; }
+  .holo-stage { height: 280px; margin: -12px -16px 0; overflow: hidden; position: relative; }
+  .holo-stage img { width: 100%; height: 100%; object-fit: cover; object-position: center 42%; display: block; }
+  .holo-stage::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5,6,12,.05) 35%, #07050a 96%); }
+  .lab-title { margin: -28px 0 6px; text-align: center; font-size: 30px; font-weight: 800; line-height: 1.25; color: #fff; letter-spacing: 0; text-transform: none; }
+  .lab-title em { font-style: normal; color: #ff4fa3; }
+  .lab-sub { margin: 0 0 14px; text-align: center; color: #e7f7ff; font-size: 15px; font-weight: 700; line-height: 1.45; }
+  .lab-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .lab-card, .lab-mod { display: flex; align-items: center; gap: 8px; min-height: 72px; padding: 10px 12px; border-radius: 16px; border: 2px solid rgba(56,228,255,.75); background: rgba(6,12,22,.88); color: #fff; text-align: left; box-shadow: 0 0 18px rgba(56,228,255,.18), inset 0 0 0 1px rgba(255,46,147,.25); }
+  .lab-card b, .lab-mod b { flex: 1; font-size: 18px; font-weight: 800; line-height: 1.25; }
+  .lab-card span { color: #7ee7ff; font-size: 22px; font-weight: 700; }
+  .lab-bear { width: 36px; height: 36px; object-fit: contain; }
+  .lab-ico { width: 28px; height: 28px; flex: 0 0 28px; border-radius: 8px; background: rgba(56,228,255,.16) center / 18px 18px no-repeat; box-shadow: inset 0 0 0 1px rgba(56,228,255,.45); }
+  .ico-body { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237ee7ff' stroke-width='1.7'><circle cx='12' cy='4.5' r='2'/><path d='M12 6.5v5M8 9.5h8M12 11.5l-3 4M12 11.5l3 4M9 20.5l3-5 3 5'/></svg>"); }
+  .ico-stack { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff7ad0' stroke-width='1.7'><path d='M12 4 4 8l8 4 8-4-8-4Z'/><path d='M4 12l8 4 8-4'/><path d='M4 16l8 4 8-4'/></svg>"); }
+  .ico-phone { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237ee7ff' stroke-width='1.7'><rect x='7' y='3' width='10' height='18' rx='2'/><path d='M11 18h2'/></svg>"); }
+  .ico-edu { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237ee7ff' stroke-width='1.7'><path d='M3 10 12 6l9 4-9 4-9-4Z'/><path d='M7 12v4c2 2 8 2 10 0v-4'/></svg>"); }
+  .ico-net { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237ee7ff' stroke-width='1.7'><circle cx='12' cy='12' r='8'/><path d='M4 12h16M12 4c2.5 2.8 2.5 13.2 0 16M12 4c-2.5 2.8-2.5 13.2 0 16'/></svg>"); }
+  .lab-status { display: flex; align-items: center; justify-content: space-between; margin: 12px 0; min-height: 46px; padding: 0 14px; border-radius: 14px; border: 2px solid rgba(56,228,255,.55); background: rgba(6,12,22,.9); }
+  .lab-status b { color: #d8f6ff; font-size: 13px; font-weight: 800; letter-spacing: .08em; }
+  .lab-status em { font-style: normal; color: #041018; background: #39e7c5; border-radius: 999px; padding: 4px 10px; font-size: 13px; font-weight: 800; }
+  .lab-mod-title { margin: 8px 0 10px; text-align: center; color: #fff; font-size: 16px; font-weight: 800; letter-spacing: .12em; }
+  .lab-mods { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
+  .lab-mod { min-height: 108px; flex-direction: column; justify-content: center; text-align: center; padding: 12px 6px; }
+  .lab-mod b { flex: none; font-size: 15px; }
+  .lab-mod small { color: #8fdfff; font-size: 11px; font-weight: 800; letter-spacing: .04em; }
 
   #screen-home { background: radial-gradient(80% 46% at 88% 0%, rgba(255,46,147,.42), transparent 58%), radial-gradient(60% 40% at 0% 80%, rgba(56,228,255,.14), transparent 55%), #07050a; }
   #screen-about { background: radial-gradient(90% 42% at 0% 0%, rgba(80,170,255,.34), transparent 58%), #061018; }
@@ -2402,7 +2422,7 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
           <img src="assets/logo/sug-logo.png" alt="S.u.G OSAKA 正式ロゴ" onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='inline-flex';" />
           <span id="logoFallback" class="logo-fallback" style="display:none;"><i class="logo-dot"></i>S.u.G OSAKA</span>
         </a>
-        <div class="sys-telemetry">SYS:<span>ONLINE</span> // OSAKA.TENMA // LOCAL-CORE</div>
+        <div class="sys-telemetry">AI HUMAN ANALYSIS</div>
       </div>
 
       <nav class="desktop-nav" aria-label="メインナビゲーション">
@@ -2458,37 +2478,24 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
 
       <div class="hero-inner">
         <div class="holo-stage" aria-hidden="true"><img src="assets/bg/holo-lab.jpg" alt="" /></div>
-        <div class="hero-hud-strip">
-          <span>UNIT: <b>S.u.G OSAKA</b></span>
-          <span>ARCH: <b class="accent">HUMAN PERFORMANCE OS</b></span>
-          <span>ENGINE: <b>168H MANAGEMENT</b></span>
-          <span>MODE: <b>PREVIEW 2027</b></span>
+        <h1 class="lab-title">先進技術を、<em>体験する。</em></h1>
+        <p class="lab-sub">AI・人体分析・デジタル教育の新しい入口</p>
+        <div class="lab-grid" aria-label="体験する">
+          <button type="button" class="lab-card" data-tech="body"><i class="lab-ico ico-body"></i><b>骨格を見る</b><span>›</span></button>
+          <button type="button" class="lab-card" data-tech="platform"><i class="lab-ico ico-stack"></i><b>AIの基盤</b><span>›</span></button>
+          <button type="button" class="lab-card" data-tech="char"><img class="lab-bear" src="assets/rrr404/001_pinkkuma.webp" alt="" /><b>キャラと話す</b><span>›</span></button>
+          <button type="button" class="lab-card" data-screen-tab="apps"><i class="lab-ico ico-phone"></i><b>アプリを見る</b><span>›</span></button>
         </div>
-
-        <div class="hero-guide">
-        <div class="hero-brand">
-          <img class="hero-logo" src="assets/img/sug-official-logo-circle.png" alt="S.u.G OSAKA" />
-          <img class="hero-mascot" src="assets/rrr404/001_pinkkuma.webp" alt="" />
-        </div>
-        <h1 class="hero-title">トレーニングだけじゃない。</h1>
-        <p class="hero-point">食事・睡眠・回復まで、身体づくりをサポートするパーソナルジム。</p>
-        <div class="hero-actions">
-          <a href="#about" class="btn btn-solid-white" data-screen-tab="about">S.u.Gを知る</a>
-          <a href="#guide" class="btn btn-quiet" data-screen-tab="guide">体験・相談</a>
-        </div>
-        </div>
-
-        <div class="tech-exp" aria-label="このHPで体験できること">
-          <p class="tech-exp-lead">このHPで体験できる</p>
-          <div class="tech-grid">
-            <button type="button" class="tech-card" data-tech="gpu"><b>立体ネットワーク</b><span>指で回して選ぶ</span></button>
-            <button type="button" class="tech-card" data-tech="body"><b>骨格を見る</b><span>承認したときだけ</span></button>
-            <button type="button" class="tech-card" data-tech="char"><b>キャラと話す</b><span>案内は決まった文章</span></button>
-            <button type="button" class="tech-card" data-tech="platform"><b>AIの基盤</b><span>知識とアプリの入口</span></button>
-          </div>
+        <div class="lab-status" aria-hidden="true"><b>FUTURE LAB</b><em>ACTIVE</em></div>
+        <p class="lab-mod-title">PLATFORM MODULES</p>
+        <div class="lab-mods">
+          <button type="button" class="lab-mod" data-tech="body"><i class="lab-ico ico-body"></i><b>解析</b><small>ANALYSIS</small></button>
+          <button type="button" class="lab-mod" data-screen-tab="about"><i class="lab-ico ico-edu"></i><b>教育</b><small>EDUCATION</small></button>
+          <button type="button" class="lab-mod" data-tech="gpu"><i class="lab-ico ico-net"></i><b>ネットワーク</b><small>NETWORK</small></button>
         </div>
         <details class="fold">
           <summary>もう少し知る</summary>
+          <p class="hero-copy">トレーニングだけじゃない。食事・睡眠・回復まで、身体づくりをサポートするパーソナルジム。</p>
           <p class="hero-copy">「知っている」だけじゃ、足りない。聞いて知っている。見て知っている。やったことがある。それと、理解していることは違う。知識と管理。だから、視点を渡す。だから、プラットフォームがある。どうせやるなら、楽しい努力を。</p>
           <p><a href="#official-cm">Opening CMを見る</a></p>
 

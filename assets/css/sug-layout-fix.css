@@ -1,16 +1,7 @@
-/* =========================================================
-   S.u.G OSAKA — ALL-SCREEN TYPOGRAPHY & LAYOUT STABILITY
-   Fixes iPhone/mobile horizontal overflow, grid/flex min-width,
-   Japanese text wrapping, auto button heights, and header/dock clearance.
-   ========================================================= */
+/* S.u.G OSAKA — targeted stability fixes only
+   Do not override original design system globally.
+   Prevent horizontal overflow without forcing heights, grid columns, or image sizes. */
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-/* Prevent grid/flex children from expanding past viewport */
 .app-shell,
 .app-screen,
 .section,
@@ -18,91 +9,33 @@
 .hero-inner,
 .hud-panel,
 .talk-stage,
-.talk-row,
-.talk-bubble,
-.opt-grid,
 .lab-grid,
-.lab-mods,
-.hero-direct-grid,
-.benefit-row,
-.biz-compare,
-.pillars-grid,
-.kpi-strip,
-.exp-cards,
-.grid-2,
-.char-stage,
-.app-viewport,
-.vstrat,
-.sug-contact-form,
-.sug-form-grid {
-  min-width: 0 !important;
-  max-width: 100% !important;
+.hero-direct-grid {
+  min-width: 0;
+  max-width: 100%;
 }
 
-.app-screen,
-.section,
-.hud-panel,
-.talk-stage,
-.talk-bubble {
-  width: 100%;
-}
-
-/* Grid templates using minmax(0, 1fr) so long text wraps instead of widening tracks */
-.opt-grid,
-.hero-actions {
-  grid-template-columns: minmax(0, 1fr) !important;
-}
-
-.lab-grid,
-.lab-mods {
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-}
-
-/* Natural Japanese wrapping + auto height on all cards, buttons, headings, descriptions */
-.opt-card,
-.lab-card,
-.lab-mod,
-.btn,
-.cmode-btn,
-.stage-key,
-.direct-cell,
-.biz-tab,
-.dock-btn,
-.ks-link,
-.drawer-item {
-  max-width: 100% !important;
-  min-width: 0 !important;
-  height: auto !important;
-  white-space: normal !important;
-  overflow-wrap: anywhere !important;
-  word-break: normal !important;
-  line-break: strict;
-}
-
-/* Character showcase fixes: prevent blank / clipping especially for 000 babykuma */
-#charShowcase .asset-frame,
-.asset-frame {
-  overflow: visible !important;
-  min-height: 200px;
-}
-#charShowcase .asset-frame img,
-.asset-frame img {
-  max-height: none !important;
-  height: auto !important;
-  width: auto !important;
-  max-width: 100% !important;
-  object-fit: contain !important;
-  display: block !important;
-  margin: 0 auto !important;
-}
-.char-slot {
-  min-height: 64px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-}
-.talk-stage {
+/* Character display: keep aspect ratio, avoid blank and clipping */
+#charShowcase .asset-frame {
   overflow: visible;
-  min-height: 120px;
+  min-height: 160px;
+}
+#charShowcase .asset-frame img {
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto;
+}
+
+/* Screen transition: ensure inactive screens do not overlap */
+.app-screen:not(.is-active) {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+.app-screen.is-active {
+  display: block;
+  visibility: visible;
+  pointer-events: auto;
 }

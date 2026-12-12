@@ -4329,7 +4329,7 @@ body.sug-opening-lock{overflow:hidden}
         "2027 BEST OF MISS NARA 講義資産との連携"
       ],
       "value": "「なぜそれが必要か」を納得し、遠回りしない努力の土台をつくる。",
-      "previewAsset": "assets/apps/preview_experience.png",
+      "previewAsset": "assets/apps/experience_top.webp",
       "existingUrlSlot": "https://sug-experience-2027-nara.vercel.app/"
     },
     {
@@ -4345,7 +4345,7 @@ body.sug-opening-lock{overflow:hidden}
         "ゲーム感覚で継続を後押しするUI設計"
       ],
       "value": "感覚任せのトレーニングから脱却し、再現性のある成長へつなげる。",
-      "previewAsset": "assets/apps/preview_swag.png",
+      "previewAsset": "assets/apps/swag_training.webp",
       "existingUrlSlot": "swag.html"
     },
     {
@@ -4361,7 +4361,7 @@ body.sug-opening-lock{overflow:hidden}
         "166時間の日常管理を楽しくする仕組み"
       ],
       "value": "ジム以外の166時間を「義務」ではなく「楽しい日常」に変える。",
-      "previewAsset": "assets/apps/preview_walk.png",
+      "previewAsset": "assets/apps/walk_home.webp",
       "existingUrlSlot": "walk.html"
     },
     {
@@ -4377,7 +4377,7 @@ body.sug-opening-lock{overflow:hidden}
         "無理なく整えるルーティン支援"
       ],
       "value": "見た目の美しさと動きやすさを、身体の仕組みから引き出す。",
-      "previewAsset": "assets/apps/preview_glow.png",
+      "previewAsset": "assets/img/sug-official-logo.png",
       "existingUrlSlot": "#digital"
     },
     {
@@ -4393,7 +4393,7 @@ body.sug-opening-lock{overflow:hidden}
         "AI PLATFORMとの共通データ連携"
       ],
       "value": "セッションの1時間だけでなく、毎日の判断と改善を伴走する。",
-      "previewAsset": "assets/apps/preview_member.png",
+      "previewAsset": "assets/apps/member_top.webp",
       "existingUrlSlot": "https://sug-member.vercel.app/"
     },
     {
@@ -4409,7 +4409,7 @@ body.sug-opening-lock{overflow:hidden}
         "リバウンドを防ぐ維持フェーズの視点"
       ],
       "value": "我慢だけの食事制限を卒業し、自分で調整できる力を身につける。",
-      "previewAsset": "assets/apps/preview_balance.png",
+      "previewAsset": "assets/apps/balance_talk.webp",
       "existingUrlSlot": "https://sug-balance-nara.vercel.app/"
     }
   ]
@@ -5045,29 +5045,142 @@ body.sug-opening-lock{overflow:hidden}
         }
       }
 
+      const APP_GALLERIES = {
+        EXPERIENCE: [
+          { src: "assets/apps/experience_top.webp", label: "講義TOP", orient: "portrait" },
+          { src: "assets/apps/experience_portal.webp", label: "ポータル", orient: "landscape" }
+        ],
+        SWAG: [
+          { src: "assets/apps/swag_training.webp", label: "TRAINING", orient: "landscape" },
+          { src: "assets/apps/swag_recovery.webp", label: "RECOVERY", orient: "landscape" },
+          { src: "assets/apps/swag_lifestyle.webp", label: "LIFESTYLE", orient: "portrait" },
+          { src: "assets/apps/swag_coach.webp", label: "AI COACH", orient: "portrait" },
+          { src: "assets/apps/swag_brand.webp", label: "公式ロゴ", orient: "landscape" }
+        ],
+        WALK: [
+          { src: "assets/apps/walk_home.webp", label: "ホーム", orient: "square" },
+          { src: "assets/apps/walk_map.webp", label: "3Dマップ", orient: "portrait" }
+        ],
+        GLOW: [],
+        MEMBER: [
+          { src: "assets/apps/member_top.webp", label: "公式画面", orient: "landscape" }
+        ],
+        BALANCE: [
+          { src: "assets/apps/balance_talk.webp", label: "AI TALK", orient: "portrait" },
+          { src: "assets/apps/balance_design.webp", label: "DESIGN", orient: "portrait" },
+          { src: "assets/apps/balance_vision.webp", label: "VISION", orient: "landscape" }
+        ]
+      };
+
+      function openImageLightbox(src, caption) {
+        var box = document.getElementById("sugLightbox");
+        if (!box) {
+          box = document.createElement("div");
+          box.id = "sugLightbox";
+          box.className = "sug-lightbox";
+          box.setAttribute("role", "dialog");
+          box.setAttribute("aria-modal", "true");
+          box.setAttribute("aria-label", "画像拡大表示");
+          box.innerHTML =
+            '<div class="sug-lightbox-backdrop" data-lb-close="1"></div>' +
+            '<div class="sug-lightbox-panel">' +
+              '<div class="sug-lightbox-bar">' +
+                '<span class="sug-lightbox-cap" id="sugLbCap"></span>' +
+                '<button type="button" class="sug-lightbox-close" id="sugLbClose" aria-label="閉じる">閉じる ×</button>' +
+              '</div>' +
+              '<div class="sug-lightbox-scroll">' +
+                '<img id="sugLbImg" src="" alt="" />' +
+              '</div>' +
+            '</div>';
+          document.body.appendChild(box);
+          box.addEventListener("click", function (ev) {
+            if (ev.target.closest("[data-lb-close]") || ev.target.closest("#sugLbClose")) {
+              box.classList.remove("is-open");
+              box.setAttribute("hidden", "");
+            }
+          });
+          document.addEventListener("keydown", function (ev) {
+            if (ev.key === "Escape" && box.classList.contains("is-open")) {
+              box.classList.remove("is-open");
+              box.setAttribute("hidden", "");
+            }
+          });
+        }
+        var img = document.getElementById("sugLbImg");
+        var cap = document.getElementById("sugLbCap");
+        img.src = src;
+        img.alt = caption || "";
+        cap.textContent = caption || "";
+        box.removeAttribute("hidden");
+        box.classList.add("is-open");
+      }
+
       function renderApps() {
-        var shots = {
-          EXPERIENCE: "assets/apps/preview_experience.jpg",
-          MEMBER: "assets/apps/preview_member.jpg",
-          WALK: "assets/app-walk-screen.png"
-        };
         appTabs.innerHTML = RRR404_DATA.apps.map(function (a) {
           const isAct = a.id === activeAppId;
           return '<button type="button" class="app-key ' + (isAct ? 'active' : '') + '" data-app="' + a.id + '" role="tab" aria-selected="' + isAct + '">' + a.name + '</button>';
         }).join("");
+
         var slides = RRR404_DATA.apps.map(function (a) {
-          var shot = shots[a.id] ? '<img class="app-shot" src="' + shots[a.id] + '" alt="S.u.G ' + escapeHtml(a.name) + '">' : '';
+          var gallery = APP_GALLERIES[a.id] || [];
+          var mediaHtml = "";
+          if (gallery.length > 0) {
+            var first = gallery[0];
+            var switcher = gallery.length > 1
+              ? '<div class="app-shot-tabs" role="tablist" aria-label="' + escapeHtml(a.name) + ' 画面切替">' +
+                  gallery.map(function (g, idx) {
+                    return '<button type="button" class="app-shot-tab ' + (idx === 0 ? 'is-on' : '') + '" data-shot-src="' + g.src + '" data-shot-orient="' + g.orient + '" data-shot-label="' + escapeHtml(a.name + ' - ' + g.label) + '">' + escapeHtml(g.label) + '</button>';
+                  }).join("") +
+                '</div>'
+              : "";
+            mediaHtml =
+              '<div class="app-media-wrap">' +
+                '<button type="button" class="app-media-stage is-' + first.orient + '" data-zoom-src="' + first.src + '" data-zoom-cap="' + escapeHtml(a.name + ' - ' + first.label) + '" aria-label="' + escapeHtml(a.name) + 'の画像を拡大">' +
+                  '<img class="app-shot" loading="lazy" decoding="async" src="' + first.src + '" alt="S.u.G ' + escapeHtml(a.name + ' ' + first.label) + '">' +
+                  '<span class="app-zoom-badge">タップで拡大</span>' +
+                '</button>' +
+                switcher +
+              '</div>';
+          } else {
+            mediaHtml =
+              '<div class="app-media-wrap">' +
+                '<div class="app-media-stage is-placeholder">' +
+                  '<img class="app-logo-mark" loading="lazy" decoding="async" src="assets/img/sug-official-logo.png" alt="S.u.G 公式ロゴ">' +
+                  '<span class="app-dev-note">OFFICIAL LOGO // 開発中プレビュー準備中</span>' +
+                '</div>' +
+              '</div>';
+          }
+
+          var feats = (a.features || []).slice(0, 3).map(function (f) {
+            return '<li>' + escapeHtml(f) + '</li>';
+          }).join("");
+
+          var isExternal = /^https?:\/\//.test(a.existingUrlSlot || "");
+          var isHash = (a.existingUrlSlot || "").startsWith("#");
+          var btnLabel = isHash ? escapeHtml(a.name) + "の詳細を見る" : escapeHtml(a.name) + "を開く";
+          var targetAttrs = isExternal ? ' target="_blank" rel="noopener noreferrer"' : "";
+          var bizAttr = a.existingUrlSlot === "#digital" ? ' data-biz-jump="digital"' : "";
+
           return '<article class="app-slide" data-app-slide="' + a.id + '">' +
-            shot +
-            '<div class="app-copy"><strong class="app-name">' + escapeHtml(a.name) + '</strong>' +
-            '<p class="app-one">' + escapeHtml(a.purpose) + '</p></div>' +
-            '<a class="btn btn-solid-white" href="' + escapeHtml(a.existingUrlSlot) + '">' + escapeHtml(a.name) + 'を開く</a>' +
+            '<div class="app-head">' +
+              '<h3 class="app-name">' + escapeHtml(a.name) + '</h3>' +
+              '<span class="app-status-pill">' + escapeHtml(a.status) + '</span>' +
+            '</div>' +
+            mediaHtml +
+            '<ul class="app-features">' + feats + '</ul>' +
+            '<p class="app-one">' + escapeHtml(a.purpose) + '</p>' +
+            '<a class="btn btn-solid-white app-launch-btn" href="' + escapeHtml(a.existingUrlSlot) + '"' + targetAttrs + bizAttr + '>' +
+              '<span>' + btnLabel + '</span><span class="btn-arr" aria-hidden="true">→</span>' +
+            '</a>' +
           '</article>';
         }).join("");
+
         var dots = RRR404_DATA.apps.map(function (a, i) {
           return '<button type="button" data-app-dot="' + a.id + '" aria-label="' + (i + 1) + '"></button>';
         }).join("");
+
         appDetailCard.innerHTML = '<div class="app-rail" id="appRail">' + slides + '</div><div class="app-dots" id="appDots">' + dots + '</div>';
+
         var rail = document.getElementById("appRail");
         function markDot() {
           if (!rail) return;
@@ -5086,6 +5199,41 @@ body.sug-opening-lock{overflow:hidden}
         if (active && rail) rail.scrollLeft = active.offsetLeft;
         markDot();
         if (rail) rail.addEventListener("scroll", function () { window.requestAnimationFrame(markDot); }, { passive: true });
+
+        appDetailCard.querySelectorAll("[data-shot-src]").forEach(function (tab) {
+          tab.addEventListener("click", function () {
+            var slide = tab.closest(".app-slide");
+            if (!slide) return;
+            var stage = slide.querySelector(".app-media-stage");
+            var img = slide.querySelector(".app-shot");
+            var src = tab.getAttribute("data-shot-src");
+            var orient = tab.getAttribute("data-shot-orient") || "portrait";
+            var label = tab.getAttribute("data-shot-label") || "";
+            if (img) { img.src = src; img.alt = label; }
+            if (stage) {
+              stage.classList.remove("is-portrait", "is-landscape", "is-square");
+              stage.classList.add("is-" + orient);
+              stage.setAttribute("data-zoom-src", src);
+              stage.setAttribute("data-zoom-cap", label);
+            }
+            slide.querySelectorAll("[data-shot-src]").forEach(function (b) { b.classList.remove("is-on"); });
+            tab.classList.add("is-on");
+          });
+        });
+
+        appDetailCard.querySelectorAll("[data-zoom-src]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            openImageLightbox(btn.getAttribute("data-zoom-src"), btn.getAttribute("data-zoom-cap"));
+          });
+        });
+
+        appDetailCard.querySelectorAll("[data-app-dot]").forEach(function (dot) {
+          dot.addEventListener("click", function () {
+            var id = dot.getAttribute("data-app-dot");
+            var target = rail && rail.querySelector('[data-app-slide="' + id + '"]');
+            if (target && rail) rail.scrollTo({ left: target.offsetLeft, behavior: "smooth" });
+          });
+        });
       }
 
       charSelectBar.addEventListener("click", function (e) {

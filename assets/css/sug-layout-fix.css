@@ -48,7 +48,7 @@ body.sug-cm-exit::after {
   background: #07050a;
   z-index: 9998;
   pointer-events: none;
-  animation: sugCmExit 400ms ease forwards;
+  animation: sugCmExit 220ms ease forwards;
 }
 @keyframes sugCmExit {
   from { opacity: 1; }

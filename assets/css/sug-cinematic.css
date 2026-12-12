@@ -10,7 +10,7 @@
 
 /* Screen transitions: prevent overlap */
 .app-screen {
-  transition: opacity 280ms ease;
+  transition: none;
 }
 .app-screen:not(.is-active) {
   display: none !important;
@@ -27,9 +27,8 @@
 
 /* TOP: prioritize two main actions in first view */
 #screen-home .hero-wrap {
-  min-height: min(72dvh, 640px);
-  display: flex;
-  align-items: center;
+  min-height: 0;
+  display: block;
 }
 #screen-home .lab-title {
   font-size: clamp(26px, 7vw, 36px);

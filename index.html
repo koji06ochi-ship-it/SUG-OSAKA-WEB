@@ -2435,20 +2435,23 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
 
 <link rel="stylesheet" href="assets/css/sug-layout-fix.css" />
   <link rel="stylesheet" href="assets/css/sug-cinematic.css">
+<link rel="stylesheet" href="assets/css/sug-2027-ux.css">
 <style id="sug-opening-cm-css">
 .sug-opening-overlay{position:fixed;inset:0;z-index:9999;background:#000;display:flex;align-items:center;justify-content:center}
 .sug-opening-overlay[hidden]{display:none!important}
 .sug-opening-inner{position:relative;width:100%;max-width:480px;height:100%}
 .sug-opening-inner video{width:100%;height:100%;object-fit:cover}
-.sug-opening-controls{position:absolute;top:16px;right:16px;display:flex;gap:8px;z-index:2}
-.sug-opening-controls button{background:rgba(0,0,0,.6);color:#fff;border:1px solid #ff1e8a;border-radius:8px;padding:8px 12px;font-size:13px}
+.sug-opening-controls{position:absolute;top:calc(12px + env(safe-area-inset-top, 0px));right:12px;display:flex;gap:8px;z-index:2}
+.sug-opening-controls button{background:rgba(0,0,0,.72);color:#fff;border:1px solid #ff1e8a;border-radius:10px;padding:0 12px;font-size:13px;min-width:44px;min-height:44px}
 .sug-opening-progress{position:absolute;bottom:0;left:0;height:4px;background:#ff1e8a;width:0%}
-.sug-opening-endframe{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.75);color:#fff;text-align:center;opacity:0;pointer-events:none;transition:opacity .4s}
+.sug-opening-endframe{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#000;color:#fff;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
 .sug-opening-endframe.is-visible{opacity:1;pointer-events:auto}
 .sug-opening-title{font-size:28px;font-weight:900;letter-spacing:.1em;margin-bottom:12px}
 .sug-opening-line{font-size:22px;margin:4px 0}
 .sug-opening-ok{font-size:32px;font-weight:900;color:#ff1e8a;margin:16px 0}
-.sug-opening-enter{background:#ff1e8a;color:#fff;border:0;border-radius:999px;padding:14px 36px;font-size:18px;font-weight:800;margin-top:12px}
+.sug-opening-enter{background:#ff1e8a;color:#fff;border:0;border-radius:999px;padding:0 28px;min-height:52px;min-width:180px;font-size:18px;font-weight:800;margin-top:12px}
+.sug-opening-overlay.is-leaving .sug-opening-inner{opacity:0;transition:opacity .2s linear}
+.sug-opening-overlay.is-leaving{background:#000}
 .sug-opening-fallback{position:absolute;inset:0;background:#000;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px}
 .sug-opening-fallback.is-visible{display:flex}
 body.sug-opening-lock{overflow:hidden}
@@ -2475,7 +2478,6 @@ body.sug-opening-lock{overflow:hidden}
       <div class="sug-opening-line">NO.</div>
       <div class="sug-opening-ok">200 OK.</div>
       <button type="button" data-opening-enter class="sug-opening-enter">体験する</button>
-      <p data-opening-hint>CM終了後に「体験する」が有効になります</p>
     </div>
     <div data-opening-fallback class="sug-opening-fallback">
       <p>動画の再生に問題が発生しました</p>
@@ -2492,7 +2494,7 @@ body.sug-opening-lock{overflow:hidden}
     <div class="header-inner">
       <div class="brand-mark">
         <a href="#top" style="display:flex; align-items:center; gap:8px;">
-          <img src="assets/logo/sug-logo.png" alt="S.u.G OSAKA 正式ロゴ" onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='inline-flex';" />
+          <img class="brand-logo" src="assets/logo/sug-logo.png" alt="S.u.G OSAKA 正式ロゴ" onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='inline-flex';" />
           <span id="logoFallback" class="logo-fallback" style="display:none;"><i class="logo-dot"></i>S.u.G OSAKA</span>
         </a>
         <div class="sys-telemetry">AI HUMAN ANALYSIS</div>
@@ -2535,142 +2537,87 @@ body.sug-opening-lock{overflow:hidden}
   </div>
 
   <nav class="bottom-dock" aria-label="画面切替">
-    <button type="button" class="dock-btn is-active" data-screen-tab="home" id="tab-home" aria-selected="true" aria-controls="screen-home"><span data-en="Home">最初</span><em>TOP</em></button>
-    <button type="button" class="dock-btn" data-screen-tab="about" id="tab-about" aria-selected="false" aria-controls="screen-about"><span data-en="Learn">理解</span><em>ABOUT</em></button>
-    <button type="button" class="dock-btn" data-screen-tab="interview" id="tab-interview" aria-selected="false" aria-controls="screen-interview"><span data-en="Talk">対話</span><em>TALK</em></button>
-    <button type="button" class="dock-btn" data-screen-tab="apps" id="tab-apps" aria-selected="false" aria-controls="screen-apps"><span data-en="Apps">アプリ</span><em>APPS</em></button>
-    <button type="button" class="dock-btn" data-screen-tab="platform" id="tab-platform" aria-selected="false" aria-controls="screen-platform"><span data-en="Core">基盤</span><em>CORE</em></button>
-    <button type="button" class="dock-btn" data-screen-tab="business" id="tab-business" aria-selected="false" aria-controls="screen-business"><span data-en="Business">事業</span><em>BIZ</em></button>
-    <button type="button" class="dock-btn" data-screen-tab="guide" id="tab-guide" aria-selected="false" aria-controls="screen-guide"><span data-en="Book">予約</span><em>BOOK</em></button>
+    <button type="button" class="dock-btn is-active" data-screen-tab="home" id="tab-home" aria-selected="true" aria-controls="screen-home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.2 12 4l8 7.2V20a1 1 0 0 1-1 1h-5.2v-6.2H10.2V21H5a1 1 0 0 1-1-1z"/></svg><span data-en="Home">TOP</span></button>
+    <button type="button" class="dock-btn" data-screen-tab="about" id="tab-about" aria-selected="false" aria-controls="screen-about"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16M8 16V9M12 16V7M16 16v-4"/></svg><span data-en="Learn">理解</span></button>
+    <button type="button" class="dock-btn" data-screen-tab="interview" id="tab-interview" aria-selected="false" aria-controls="screen-interview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14v9H8l-3 3z"/></svg><span data-en="Talk">対話</span></button>
+    <button type="button" class="dock-btn" data-screen-tab="apps" id="tab-apps" aria-selected="false" aria-controls="screen-apps"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg><span data-en="Apps">アプリ</span></button>
+    <button type="button" class="dock-btn" data-screen-tab="platform" id="tab-platform" aria-selected="false" aria-controls="screen-platform"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="M12 7v5M8 10h8M12 12l-3 4M12 12l3 4M9 20l3-4 3 4"/></svg><span data-en="Core">基盤</span></button>
+    <button type="button" class="dock-btn" data-screen-tab="business" id="tab-business" aria-selected="false" aria-controls="screen-business"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V9l8-5 8 5v11M9 20v-6h6v6"/></svg><span data-en="Business">事業</span></button>
+    <button type="button" class="dock-btn" data-screen-tab="guide" data-focus="official-booking" id="tab-guide" aria-selected="false" aria-controls="screen-guide"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg><span data-en="Book">予約</span></button>
   </nav>
 
   <main id="top" class="app-shell">
 <div class="app-screen is-active" id="screen-home" data-screen="home" role="tabpanel" aria-labelledby="tab-home">
 
-    <section class="hero-wrap">
+    <section class="hero-wrap" id="home-hero">
       <canvas id="heroCanvas" aria-hidden="true"></canvas>
       <div class="hero-vignette" aria-hidden="true"></div>
-
       <div class="hero-inner">
         <div class="holo-stage" aria-hidden="true"><img src="assets/bg/holo-lab.jpg" alt="" /></div>
         <h1 class="lab-title"><span data-en="Know your body. ">身体を知る。</span><em data-en="Ask AI.">AIに聞く。</em></h1>
         <p class="lab-sub" data-en="Body analysis, AI advice, and daily health management.">身体測定・AI相談・日々の身体管理</p>
-        <div class="lab-grid" aria-label="体験する">
-          <button type="button" class="lab-card" data-screen-tab="platform" data-focus="human-analysis" data-measure="posture"><i class="lab-ico ico-body"></i><b data-en="Body analysis">身体測定</b><span>›</span></button>
-          <button type="button" class="lab-card" data-screen-tab="home" data-home-scroll="ai-coach-top"><i class="lab-ico ico-stack"></i><b data-en="Ask AI">AI相談</b><span>›</span></button>
+        <div class="lab-grid zone1-actions" aria-label="最初の操作">
+          <button type="button" class="lab-card zone-btn" data-screen-tab="platform" data-focus="human-analysis"><b data-en="Measure">身体測定</b></button>
+          <button type="button" class="lab-card zone-btn" data-home-scroll="ai-coach-top"><b data-en="Ask AI">AI相談</b></button>
         </div>
       </div>
     </section>
 
-        <section class="section" id="ai-human-analysis-top">
-      <div class="sec-meta"><i></i><span>MODULE // BODY ANALYSIS</span></div>
-      <p class="en-kicker">AI HUMAN ANALYSIS</p>
-      <h2 class="sec-h2">測定目的を選ぶ</h2>
-      <div class="lab-grid" style="margin-top:10px;">
-        <button type="button" class="lab-card" data-screen-tab="platform" data-focus="human-analysis" data-measure="posture"><b>姿勢</b></button>
-        <button type="button" class="lab-card" data-screen-tab="platform" data-focus="human-analysis" data-measure="movement"><b>動作</b></button>
-        <button type="button" class="lab-card" data-screen-tab="platform" data-focus="human-analysis" data-measure="angles"><b>関節</b></button>
-        <button type="button" class="lab-card" data-screen-tab="platform" data-focus="human-analysis" data-measure="balance"><b>バランス</b></button>
+    <section class="section home-block" id="home-routes" aria-label="主な導線">
+      <div class="route-grid">
+        <button type="button" class="route-card" data-screen-tab="apps"><b data-en="Daily care">身体管理</b><span>記録・食事・活動・回復はアプリへ。</span></button>
+        <button type="button" class="route-card" data-screen-tab="interview"><b data-en="Talk">キャラクターと相談</b><span>質問に答えて、合うメニューを探す。</span></button>
+        <button type="button" class="route-card" data-screen-tab="apps" data-focus="app-world"><b data-en="Try apps">アプリを体験</b><span>6つの公式アプリを横に見て起動。</span></button>
+        <button type="button" class="route-card" data-screen-tab="business"><b data-en="Plans">サービス・料金</b><span>パーソナル、デジタル、法人。</span></button>
       </div>
     </section>
 
-    <section class="section" id="ai-coach-top">
-      <div class="sec-meta gold"><i></i><span>TERMINAL // AI COACH</span></div>
-      <p class="en-kicker">AI CONSULTATION</p>
-      <h2 class="sec-h2">身体の疑問に、AIが答えます。</h2>
-      <p class="sec-ja">身体について、何が知りたいですか？</p>
-      <div style="display:flex; align-items:center; gap:8px; margin:8px 0 12px; font-family:var(--font-mono); font-size:11px; color:#7ee7ff;">
-        <span style="width:6px; height:6px; border-radius:50%; background:#7ee7ff; display:inline-block;"></span>
-        S.u.G AI COACH // READY
+    <section class="section home-block" id="ai-coach-top">
+      <h2 class="sec-h2" data-en="AI answers questions about your body.">身体の疑問に、AIが答えます。</h2>
+      <div class="ai-actions">
+        <a href="https://lin.ee/PA9c6F5" class="ai-btn" target="_blank" rel="noopener" data-en="Sign up and ask">無料登録して相談する</a>
+        <p class="ai-note">公式LINEに無料登録すると、続きから相談できます。</p>
+        <a href="https://page.line.me/rtf4729q" class="ai-btn ghost" target="_blank" rel="noopener" data-en="Ask without signing up">登録せず相談する</a>
+        <p class="ai-note">登録の手続きなしで、その場の質問ができます。会員向けの継続管理は含まれません。</p>
+        <a href="https://sug-member.vercel.app/" class="ai-btn ghost" target="_blank" rel="noopener" data-en="Open MEMBER">MEMBERを開く</a>
+        <p class="ai-note">会員の記録と身体管理の画面です。相談の登録とは別の入口です。</p>
       </div>
-      <div class="hud-panel gold-edge" style="margin-top:16px;">
-        <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:14px;">
-          <a href="https://lin.ee/PA9c6F5" class="btn btn-gold" target="_blank" rel="noopener" style="min-height:48px;">無料登録してAIに相談する</a>
-          <a href="https://page.line.me/rtf4729q" class="btn btn-ghost" target="_blank" rel="noopener" style="min-height:48px;">登録済みの方は直接相談</a>
-          <a href="https://sug-member.vercel.app/" class="btn btn-ghost" target="_blank" rel="noopener" style="min-height:44px;">MEMBERを開く</a>
+      <details class="fold">
+        <summary>質問の例を見る</summary>
+        <div class="route-grid" style="margin-top:8px;">
+          <div class="route-card"><b>食事について</b></div>
+          <div class="route-card"><b>筋肉について</b></div>
+          <div class="route-card"><b>体重について</b></div>
+          <div class="route-card"><b>疲労と回復</b></div>
         </div>
-        <details>
-          <summary style="font-size:13px; color:#aaa; cursor:pointer;">質問の例を見る</summary>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;">
-            <div style="padding:10px; border:1px solid var(--line-hair); border-radius:8px; font-size:13px;">食事について</div>
-            <div style="padding:10px; border:1px solid var(--line-hair); border-radius:8px; font-size:13px;">筋肉について</div>
-            <div style="padding:10px; border:1px solid var(--line-hair); border-radius:8px; font-size:13px;">体重について</div>
-            <div style="padding:10px; border:1px solid var(--line-hair); border-radius:8px; font-size:13px;">疲労と回復</div>
-          </div>
-        </details>
+      </details>
+    </section>
+
+    <section class="section home-block" id="instagram-top">
+      <h2 class="sec-h2">Instagram</h2>
+      <div id="instagram-behold-top" class="instagramFeed ig-swipe"></div>
+      <p style="margin:8px 0 0;"><a class="news-all" href="https://www.instagram.com/ko_ji.sug/" target="_blank" rel="noopener">公式アカウントを見る</a></p>
+    </section>
+
+    <section class="section home-block" id="knowledge-stream-top">
+      <h2 class="sec-h2">専門知識・NEWS</h2>
+      <div class="news-list">
+        <a class="news-card" href="news/18104788946653123.html"><small>2026-12-05</small><b>次は</b></a>
+        <a class="news-card" href="news/18078022970776141.html"><small>2026-12-05</small><b>【R.R.R-404 HUMAN GAMES】</b></a>
+        <a class="news-card" href="news/18389238943236825.html"><small>2026-12-04</small><b>【S.u.Gの公式LINEが変わる。】</b></a>
       </div>
+      <a class="news-all" href="news/index.html">すべての記事を見る</a>
     </section>
 
-<section class="section" id="body-management-top">
-      <h2>トレーニングの時間だけではなく、日常まで管理する。</h2>
-      <p>記録・食事と栄養・活動量・身体の変化・疲労と回復・生活習慣をサポートします。</p>
-      <button type="button" class="btn" data-screen-tab="apps">身体管理を見る</button>
-    </section>
-
-    <section class="section" id="character-dialogue-top">
-      <h2>あなたに必要なサービスを見つける。</h2>
-      <p>目的や悩みに合わせて、合うメニューやサポートを案内します。</p>
-      <button type="button" class="btn" data-screen-tab="interview">キャラと話す</button>
-    </section>
-
-    <section class="section" id="services-pricing-top">
-      <h2>サービス・料金・体験予約</h2>
-        <div class="hero-direct-grid" aria-label="3事業ダイレクト導線">
-          <a href="#personal" class="direct-cell c-personal" data-biz-jump="personal">
-            <div>
-              <small>01 // PERSONAL MEMBERSHIP</small>
-              <strong>パーソナル会員・体験予約</strong>
-            </div>
-            <span class="arr">01 →</span>
-          </a>
-          <a href="#digital" class="direct-cell c-personal" data-biz-jump="digital">
-            <div>
-              <small>02 // DIGITAL MEMBERSHIP</small>
-              <strong>980円デジタル・R.R.R-404</strong>
-            </div>
-            <span class="arr">02 →</span>
-          </a>
-          <a href="#business" class="direct-cell c-business" data-biz-jump="business">
-            <div>
-              <small>03 // BUSINESS &amp; PLATFORM</small>
-              <strong>法人向けAIプラットフォーム提供</strong>
-            </div>
-            <span class="arr">03 →</span>
-          </a>
-        </div>
-      <a href="#contact" class="btn" style="margin-top:14px; display:inline-block;">体験予約・お問い合わせ</a>
-    </section>
-
-    <section class="section" id="instagram-top">
-      <h2>S.u.Gの日々の活動と最新情報</h2>
-      <div id="instagram-behold-top" class="instagramFeed"></div>
-      <p style="margin-top:14px;"><a href="https://www.instagram.com/ko_ji.sug/" target="_blank" rel="noopener">Instagramを見る ↗</a></p>
-    </section>
-
-    <section class="section" id="knowledge-stream-top">
-      <h2>身体が変わる仕組みを、科学から理解する。</h2>
-      <p>トレーニング科学・栄養学・身体の仕組み・運動心理学・回復と適応。公開中の記事から、身体が変わる仕組みを学べます。</p>
-      <a href="news/index.html" class="btn">記事を読む</a>
-    </section>
-
-    <details class="fold" style="margin:32px 16px 48px;">
+    <details class="fold" style="margin:8px 16px 28px;">
       <summary>技術・ラボの詳細を見る</summary>
-        <div class="lab-grid" aria-label="体験する">
-          <button type="button" class="lab-card" data-tech="body"><i class="lab-ico ico-body"></i><b data-en="See the skeleton">骨格を見る</b><span>›</span></button>
-          <button type="button" class="lab-card" data-tech="platform"><i class="lab-ico ico-stack"></i><b data-en="The AI core">AIの基盤</b><span>›</span></button>
-          <button type="button" class="lab-card" data-screen-tab="interview"><img loading="lazy" decoding="async" class="lab-bear" src="assets/rrr404/001_pinkkuma.webp" alt="" /><b data-en="Talk with a character">キャラと話す</b><span>›</span></button>
-          <button type="button" class="lab-card" data-screen-tab="apps"><i class="lab-ico ico-phone"></i><b data-en="See the apps">アプリを見る</b><span>›</span></button>
+        <div class="lab-grid" aria-label="ラボ">
+          <button type="button" class="lab-card" data-tech="body"><i class="lab-ico ico-body"></i><b data-en="See the skeleton">骨格を見る</b></button>
+          <button type="button" class="lab-card" data-tech="platform"><i class="lab-ico ico-stack"></i><b data-en="The AI core">AIの基盤</b></button>
+          <button type="button" class="lab-card" data-screen-tab="interview"><img loading="lazy" decoding="async" class="lab-bear" src="assets/rrr404/001_pinkkuma.webp" alt="" /><b data-en="Talk with a character">キャラと話す</b></button>
+          <button type="button" class="lab-card" data-screen-tab="apps"><i class="lab-ico ico-phone"></i><b data-en="See the apps">アプリを見る</b></button>
         </div>
-        <div class="lab-status"><b>FUTURE LAB</b><em data-en="Still image">静止画</em></div>
-        <p class="lab-mod-title">PLATFORM MODULES</p>
-        <div class="lab-mods">
-          <button type="button" class="lab-mod" data-tech="body"><i class="lab-ico ico-body"></i><b data-en="Analysis">解析</b><small>ANALYSIS</small></button>
-          <button type="button" class="lab-mod" data-screen-tab="about"><i class="lab-ico ico-edu"></i><b data-en="Education">教育</b><small>EDUCATION</small></button>
-          <button type="button" class="lab-mod" data-tech="gpu"><i class="lab-ico ico-net"></i><b data-en="Network">ネットワーク</b><small>NETWORK</small></button>
-        </div>
-      <div class="hero-copy">トレーニングだけじゃない。食事・睡眠・回復まで、身体づくりをサポートするパーソナルジム。</div>
-      <p class="hero-copy">「知っている」だけじゃ、足りない。聞いて知っている。見て知っている。やったことがある。それと、理解していることは違う。知識と管理。だから、視点を渡す。だから、プラットフォームがある。どうせやるなら、楽しい努力を。</p>
-      <p><a href="#official-cm">Opening CMを見る</a></p>
+      <p class="hero-copy">トレーニングだけじゃない。食事・睡眠・回復まで、身体づくりをサポートするパーソナルジム。</p>
     </details>
 
 </div>
@@ -2888,72 +2835,63 @@ body.sug-opening-lock{overflow:hidden}
 
     <!-- ===== ② MediaPipe HUMAN ANALYSIS EXPERIENCE ===== -->
     <section class="section reveal scroll-fx" id="human-analysis" data-scroll-fx="mediapipe">
-      <div class="scroll-fx-bar" aria-hidden="true"><div class="scroll-fx-fill"></div></div>
-      <div class="sec-meta gold"><i></i><span>TECH LAB // MEDIAPIPE POSE LANDMARKER (ON-DEVICE)</span></div>
-      <h2 class="sec-h2">AI HUMAN<br />ANALYSIS LAB</h2>
-      <p class="sec-ja">リアルタイム骨格認識・関節角度・左右差の参考体験</p>
-      <p class="sec-lead">
-        端末内のカメラ映像のみを使用し、リアルタイムで骨格ポイント・関節角度・肩と骨盤の左右差を参考値として表示します。画像は外部送信・保存されず、画面離脱時にカメラと解析を自動停止します。
-      </p>
+      <h2 class="measure-title" data-en="Measure your body">身体を測定する</h2>
+      <p class="measure-kicker">AI HUMAN ANALYSIS LAB</p>
 
-      <div class="hud-panel gold-edge">
-        <div class="mp-grid">
-          <div>
-            <div class="mp-viewport" id="mpViewport">
-              <video id="mpVideo" playsinline muted style="display:none;"></video>
-              <canvas id="mpCanvas"></canvas>
-              <div class="mp-standby" id="mpStandby">
-                <span class="tag-status st-research" style="margin-bottom:10px;">研究段階・体験デモ</span>
-                <div style="font-family:var(--font-mono); font-size:12px; color:var(--ice); margin-bottom:6px;">CAMERA STANDBY // ZERO-UPLOAD</div>
-                <p style="font-size:12px; color:var(--text-secondary); margin:0;">
-                  下の承認チェック後にカメラを起動すると、MediaPipeモデルを必要時のみ読み込み、端末内で骨格解析を開始します。
-                </p>
-              </div>
-            </div>
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:8px; font-family:var(--font-mono); font-size:10px; color:var(--text-muted);">
-              <span id="mpStatusText">未起動</span>
-              <span>LICENSE: MediaPipe Apache-2.0 / ON-DEMAND LOAD</span>
-            </div>
-          </div>
+      <div class="lab-grid measure-grid" role="group" aria-label="測定目的">
+        <button type="button" class="lab-card measure-pick" data-measure-pick="posture" aria-pressed="false"><b>姿勢</b></button>
+        <button type="button" class="lab-card measure-pick" data-measure-pick="movement" aria-pressed="false"><b>動作</b></button>
+        <button type="button" class="lab-card measure-pick" data-measure-pick="angles" aria-pressed="false"><b>関節角度</b></button>
+        <button type="button" class="lab-card measure-pick" data-measure-pick="balance" aria-pressed="false"><b>左右バランス</b></button>
+      </div>
 
-          <div>
-            <label class="consent-row">
-              <input type="checkbox" id="mpConsentCheck" />
-              <span>カメラ映像が<strong>端末内のみで処理され、外部送信・保存されないこと</strong>、および本表示が<strong>医学的診断ではない参考値</strong>であることに同意して起動する</span>
-            </label>
+      <div id="mpSelectedMeasure" class="measure-how">目的を選ぶと、必要な撮影条件を表示します。</div>
 
-            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
-              <button type="button" class="btn btn-laser btn-sm" id="btnMpStart" disabled>承認してカメラ解析を起動</button>
-              <button type="button" class="btn btn-ghost btn-sm" id="btnMpStop" disabled>解析・カメラを停止</button>
-            </div>
-
-            <div id="mpSelectedMeasure" style="display:none; padding:12px 14px; margin-bottom:12px; border:1px solid rgba(56,228,255,.65); border-radius:12px; background:rgba(56,228,255,.08); font-size:14px; line-height:1.6;"></div>
-            <div style="font-family:var(--font-mono); font-size:10px; letter-spacing:0.14em; color:var(--gold-light); margin-bottom:8px;">REFERENCE METRICS（参考値・非診断）</div>
-            <div class="mp-metrics">
-              <div class="mp-metric-box" data-metric="angles movement"><small>右ひじ</small><strong id="mRightElbow">未計測</strong></div>
-              <div class="mp-metric-box" data-metric="angles movement"><small>左ひじ</small><strong id="mLeftElbow">未計測</strong></div>
-              <div class="mp-metric-box" data-metric="angles movement"><small>右ひざ</small><strong id="mRightKnee">未計測</strong></div>
-              <div class="mp-metric-box" data-metric="angles movement"><small>左ひざ</small><strong id="mLeftKnee">未計測</strong></div>
-              <div class="mp-metric-box" data-metric="posture balance movement"><small>肩の左右差</small><strong id="mShoulderDiff">未計測</strong></div>
-              <div class="mp-metric-box" data-metric="posture balance movement"><small>骨盤の左右差</small><strong id="mPelvisDiff">未計測</strong></div>
-            </div>
-
-            <div class="sys-note" style="margin-top:12px;">
-              <strong>重要注記：</strong>本機能は姿勢や動きの「視点」を体験するための参考表示であり、医学的診断・治療・一律の改善判断には使用できません。タブ切替・画面離脱時はカメラと解析を自動停止します。
-            </div>
-            <details style="margin-top:10px; border:1px solid var(--line-hair); background:#04060A; padding:10px 12px; font-size:11.5px; color:var(--text-secondary);">
-              <summary style="cursor:pointer; font-family:var(--font-mono); font-size:10.5px; color:var(--gold-light);">技術仕様・配信容量・ライセンス・外部通信先（タップで展開）</summary>
-              <ul style="margin:8px 0 0; padding-left:16px; line-height:1.65;">
-                <li><strong>ライセンス：</strong>MediaPipe Tasks Vision（Apache License 2.0）</li>
-                <li><strong>初期ページ読込時の通信：</strong>0バイト（承認＋起動クリック時のみ動的ロード）</li>
-                <li><strong>起動時の目安配信容量：</strong>合計 約8〜11MB（JSバンドル 約0.1〜0.15MB / WASM 約2〜5MB / Liteモデル 約5.5〜5.8MB ※実測転送量は配信環境依存・未検証）</li>
-                <li><strong>モデル取得先（読込専用）：</strong><code>cdn.jsdelivr.net</code>（<code>@mediapipe/tasks-vision@0.10.14</code>）、<code>storage.googleapis.com</code>（<code>pose_landmarker_lite.task</code>）</li>
-                <li><strong>カメラ映像の送信：</strong>一切なし（端末内メモリ上でのみ解析・保存なし）</li>
-              </ul>
-            </details>
-          </div>
+      <div class="mp-viewport" id="mpViewport">
+        <video id="mpVideo" playsinline muted style="display:none;"></video>
+        <canvas id="mpCanvas"></canvas>
+        <div class="mp-standby" id="mpStandby">
+          <div style="font-size:15px; font-weight:800; margin-bottom:6px;">カメラ待機</div>
+          <p style="font-size:13px; color:#d5e7ee; margin:0;">同意して測定を開始すると、端末内で骨格を表示します。映像は外に送りません。</p>
         </div>
       </div>
+      <div style="display:flex; justify-content:space-between; gap:8px; margin-top:8px; font-size:12px; color:#9ad8ea;">
+        <span id="mpStatusText">未起動</span>
+        <span id="mpResultNote" data-state="idle">未測定</span>
+      </div>
+
+      <label class="consent-row">
+        <input type="checkbox" id="mpConsentCheck" />
+        <span>カメラ映像が<strong>端末内のみで処理され、外部送信・保存されないこと</strong>、および本表示が<strong>医学的診断ではない参考値</strong>であることに同意して起動する</span>
+      </label>
+
+      <button type="button" class="btn btn-laser" id="btnMpStart" disabled>測定を開始する</button>
+      <button type="button" class="btn btn-ghost" id="btnMpStop" hidden disabled>測定を停止する</button>
+
+      <div class="mp-metrics" style="margin-top:14px;">
+        <div class="mp-metric-box" data-metric="angles movement"><small>右ひじ</small><strong id="mRightElbow">未測定</strong></div>
+        <div class="mp-metric-box" data-metric="angles movement"><small>左ひじ</small><strong id="mLeftElbow">未測定</strong></div>
+        <div class="mp-metric-box" data-metric="angles movement"><small>右ひざ</small><strong id="mRightKnee">未測定</strong></div>
+        <div class="mp-metric-box" data-metric="angles movement"><small>左ひざ</small><strong id="mLeftKnee">未測定</strong></div>
+        <div class="mp-metric-box" data-metric="posture balance movement"><small>肩の左右差</small><strong id="mShoulderDiff">未測定</strong></div>
+        <div class="mp-metric-box" data-metric="posture balance movement"><small>骨盤の左右差</small><strong id="mPelvisDiff">未測定</strong></div>
+      </div>
+
+      <p class="sys-note" style="margin-top:12px;">
+        <strong>重要注記：</strong>本機能は姿勢や動きの「視点」を体験するための参考表示であり、医学的診断・治療・一律の改善判断には使用できません。タブ切替・画面離脱時はカメラと解析を自動停止します。
+      </p>
+      <details style="margin-top:10px; border:1px solid rgba(255,255,255,.12); background:#04060A; padding:10px 12px; font-size:13px; color:#d7deea;">
+        <summary style="cursor:pointer; font-size:14px; font-weight:700;">解析の説明と技術仕様</summary>
+        <p style="margin:8px 0;">端末内のカメラ映像のみを使用し、骨格ポイント・関節角度・肩と骨盤の左右差を参考値として表示します。画像は外部送信・保存されません。</p>
+        <ul style="margin:8px 0 0; padding-left:16px; line-height:1.65;">
+          <li><strong>ライセンス：</strong>MediaPipe Tasks Vision（Apache License 2.0）</li>
+          <li><strong>初期ページ読込時の通信：</strong>0バイト（承認＋起動クリック時のみ動的ロード）</li>
+          <li><strong>起動時の目安配信容量：</strong>合計 約8〜11MB（JSバンドル 約0.1〜0.15MB / WASM 約2〜5MB / Liteモデル 約5.5〜5.8MB ※実測転送量は配信環境依存・未検証）</li>
+          <li><strong>モデル取得先（読込専用）：</strong><code>cdn.jsdelivr.net</code>（<code>@mediapipe/tasks-vision@0.10.14</code>）、<code>storage.googleapis.com</code>（<code>pose_landmarker_lite.task</code>）</li>
+          <li><strong>カメラ映像の送信：</strong>一切なし（端末内メモリ上でのみ解析・保存なし）</li>
+          <li><strong>表示の区別：</strong>未測定（まだ測っていない）／検出失敗（映像はあるが姿勢を取れない）／解析不能（権限拒否・モデル失敗・処理エラー）。数値は実測のみです。</li>
+        </ul>
+      </details>
     </section>
 
     <div class="hair-divider"></div>
@@ -3117,6 +3055,7 @@ body.sug-opening-lock{overflow:hidden}
       <article class="hud-panel laser-edge biz-card" id="personal" data-biz-panel="personal">
         <div class="sec-meta"><i></i><span>DIVISION 01 // PERSONAL MEMBERSHIP — LASER PINK</span></div>
         <h3 class="ja-title">既存パーソナル会員向け<small>PERSONAL MEMBERSHIP</small></h3>
+        <p class="biz-who">対象：通ってトレーニングする人。価値：セッションと166時間の日常管理。</p>
         <p style="color:var(--text-secondary); font-size:13.5px; margin:0 0 12px;">
           トレーニング、ストレッチ、教育、管理、アプリ、AI PLATFORMによる日常サポートを統合。週数時間のセッションだけでなく、残り166時間の生活管理まで一貫して伴走します。
         </p>
@@ -3170,6 +3109,7 @@ body.sug-opening-lock{overflow:hidden}
       <article class="hud-panel laser-edge biz-card" id="digital" data-biz-panel="digital" >
         <div class="sec-meta"><i></i><span>DIVISION 02 // DIGITAL MEMBERSHIP — LASER PINK × R.R.R-404</span></div>
         <h3 class="ja-title">ジムに通わない方向け<small>DIGITAL MEMBERSHIP</small></h3>
+        <p class="biz-who">対象：通わない人。価値：アプリと教育。料金：980円（問い合わせ制）。</p>
         <p style="color:var(--text-secondary); font-size:13.5px; margin:0 0 12px;">
           ジムに通わずにS.u.Gのデジタルサービスを活用できる<strong>980円</strong>の非会員向けサービス。R.R.R-404 APP WORLDから誘導し、利用開始はまず問い合わせ制とします。
         </p>
@@ -3189,7 +3129,8 @@ body.sug-opening-lock{overflow:hidden}
       <!-- ③ BUSINESS & PLATFORM -->
       <article class="hud-panel gold-edge biz-card" id="business" data-biz-panel="business">
         <div class="sec-meta gold"><i></i><span>DIVISION 03 // BUSINESS &amp; PLATFORM — OBSIDIAN × GOLD</span></div>
-        <h3 class="ja-title" style="color:var(--gold-light);">企業・団体向け<small>BUSINESS & PLATFORM</small></h3>
+        <h3 class="ja-title" style="color:var(--gold-light);">企業・団体向け<small>CORPORATE PLATFORM</small></h3>
+        <p class="biz-who">対象：企業・学校・団体。価値：教育、人体分析、共同研究。料金：個別相談。</p>
         <p style="color:var(--text-secondary); font-size:13.5px; margin:0 0 14px;">
           S.u.G AI PLATFORMそのものの提供・導入相談を独立事業として展開。企業・スポーツ現場・教育／研究機関へ、知識基盤・対話エンジン・LINE連携・分析技術を提供します。
         </p>
@@ -3329,7 +3270,7 @@ body.sug-opening-lock{overflow:hidden}
 
   <div id="instagram-behold" class="instagramFeed" style="min-height:0;border:0;display:block;">
     
-  </div><p><a href="https://www.instagram.com/ko_ji.sug/">@ko_ji.sug をInstagramで開く</a></p></section><section class="section" id="access"><h2>ACCESS / S.u.G OSAKA</h2><p>〒530-0041 大阪市北区天神橋4-7-11 グリフォンビル5F 501<br>扇町駅 徒歩1分 ／ JR天満駅 徒歩3分<br>営業時間：9:00〜24:00 ／ <a href="tel:07091068008">070-9106-8008</a></p><p><a href="https://www.google.com/maps/search/?api=1&query=S.u.G+Conditioning+Studio+大阪天満&query_place_id=ChIJb9zSMaXnAGARN4jLrYR42cc">Google Mapsで見る</a> ／ <a href="https://www.instagram.com/ko_ji.sug/" target="_blank" rel="noopener">Instagram DM</a></p><img loading="lazy" decoding="async" src="assets/line-qr.png" alt="既存公式LINE QRコード" width="80" height="80"><p><a href="official-services.html#plans">既存公式サービス・全料金・お問い合わせ</a></p></section><section class="section" id="official-booking"><h2>体験予約・お問い合わせ</h2><div id="contact-anchor" class="grid-2">
+  </div><p><a href="https://www.instagram.com/ko_ji.sug/">@ko_ji.sug をInstagramで開く</a></p></section><section class="section" id="access"><h2>ACCESS / S.u.G OSAKA</h2><p>〒530-0041 大阪市北区天神橋4-7-11 グリフォンビル5F 501<br>扇町駅 徒歩1分 ／ JR天満駅 徒歩3分<br>営業時間：9:00〜24:00 ／ <a href="tel:07091068008">070-9106-8008</a></p><p><a href="https://www.google.com/maps/search/?api=1&query=S.u.G+Conditioning+Studio+大阪天満&query_place_id=ChIJb9zSMaXnAGARN4jLrYR42cc">Google Mapsで見る</a> ／ <a href="https://www.instagram.com/ko_ji.sug/" target="_blank" rel="noopener">Instagram DM</a></p><img loading="lazy" decoding="async" src="assets/line-qr.png" alt="既存公式LINE QRコード" width="80" height="80"><p><a href="official-services.html#plans">既存公式サービス・全料金・お問い合わせ</a></p></section><section class="section" id="official-booking"><h2 class="sec-h2">予約</h2><ol class="book-steps" aria-label="予約の手順"><li>予約内容</li><li>必要入力</li><li>確認</li><li>予約確定</li></ol><p class="biz-who">体験60分 1,100円。トレーナー1名・1枠1名の完全予約制です。</p><div id="contact-anchor" class="grid-2">
       <div class="card-dark">
         <h3 style="margin-bottom:12px;">お問い合わせフォーム</h3>
         <form
@@ -3376,7 +3317,7 @@ body.sug-opening-lock{overflow:hidden}
         送信内容は、お問い合わせへの対応のために使用します。
       </p>
 
-      <button type="submit" class="sug-form-submit">送信する</button><p><a href="https://lin.ee/PA9c6F5" target="_blank" rel="noopener noreferrer">公式LINEで相談</a> ・ <a href="tel:07091068008">電話で相談</a></p>
+      <p class="book-label">内容を確認してから確定してください。</p><button type="submit" class="sug-form-submit">予約を確定する</button><p><a href="https://lin.ee/PA9c6F5" target="_blank" rel="noopener noreferrer">公式LINEで相談</a> ・ <a href="tel:07091068008">電話で相談</a></p>
     </form></div></div></section>
 <!-- ===== 7. EDUCATION (11領域ライブラリー & EXPERIENCE 2027) ===== -->
     <section class="section reveal" id="education">
@@ -5105,32 +5046,46 @@ body.sug-opening-lock{overflow:hidden}
       }
 
       function renderApps() {
+        var shots = {
+          EXPERIENCE: "assets/apps/preview_experience.jpg",
+          MEMBER: "assets/apps/preview_member.jpg",
+          WALK: "assets/app-walk-screen.png"
+        };
         appTabs.innerHTML = RRR404_DATA.apps.map(function (a) {
           const isAct = a.id === activeAppId;
           return '<button type="button" class="app-key ' + (isAct ? 'active' : '') + '" data-app="' + a.id + '" role="tab" aria-selected="' + isAct + '">' + a.name + '</button>';
         }).join("");
-
-        const a = RRR404_DATA.apps.find(function (x) { return x.id === activeAppId; }) || RRR404_DATA.apps[0];
-        const featHtml = a.features.map(function (f) {
-          return '<li style="margin-bottom:5px; color:var(--text-secondary); font-size:13px;">' + escapeHtml(f) + '</li>';
+        var slides = RRR404_DATA.apps.map(function (a) {
+          var shot = shots[a.id] ? '<img class="app-shot" src="' + shots[a.id] + '" alt="S.u.G ' + escapeHtml(a.name) + '">' : '<div class="app-fallback">' + escapeHtml(a.name) + '</div>';
+          return '<article class="app-slide" data-app-slide="' + a.id + '">' +
+            shot +
+            '<div class="app-copy"><strong class="app-name">' + escapeHtml(a.name) + '</strong>' +
+            '<p class="app-one">' + escapeHtml(a.purpose) + '</p></div>' +
+            '<a class="btn btn-solid-white" href="' + escapeHtml(a.existingUrlSlot) + '">' + escapeHtml(a.name) + 'を開く</a>' +
+          '</article>';
         }).join("");
-
-        var realShot = (a.id==='EXPERIENCE'||a.id==='MEMBER') ? '<img class="app-shot" loading="lazy" src="assets/apps/preview_' + a.id.toLowerCase() + '.jpg" alt="S.u.G ' + a.name + ' 実画面">' : '';
-        var idx = RRR404_DATA.apps.findIndex(function (x) { return x.id === a.id; });
-        var pos = (idx + 1) + ' / ' + RRR404_DATA.apps.length;
-        appDetailCard.innerHTML =
-          '<div class="app-lead">' +
-            realShot +
-            '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin:8px 0;">' +
-              '<button type="button" class="btn btn-ghost" data-app-prev aria-label="前のアプリ">‹</button>' +
-              '<span style="font-size:12px; letter-spacing:.12em; color:#aaa;">' + pos + '</span>' +
-              '<button type="button" class="btn btn-ghost" data-app-next aria-label="次のアプリ">›</button>' +
-            '</div>' +
-            '<strong class="app-name">S.u.G ' + a.name + '</strong>' +
-            '<p class="app-one">' + escapeHtml(a.purpose) + '</p>' +
-            '<details class="fold"><summary>できることを見る</summary><ul>' + featHtml + '</ul><p>' + escapeHtml(a.value) + '</p></details>' +
-            '<a class="btn btn-solid-white" href="' + escapeHtml(a.existingUrlSlot) + '">' + a.name + 'の案内</a>' +
-          '</div>';
+        var dots = RRR404_DATA.apps.map(function (a, i) {
+          return '<button type="button" data-app-dot="' + a.id + '" aria-label="' + (i + 1) + '"></button>';
+        }).join("");
+        appDetailCard.innerHTML = '<div class="app-rail" id="appRail">' + slides + '</div><div class="app-dots" id="appDots">' + dots + '</div>';
+        var rail = document.getElementById("appRail");
+        function markDot() {
+          if (!rail) return;
+          var slidesEl = rail.querySelectorAll(".app-slide");
+          var current = 0;
+          var best = Infinity;
+          slidesEl.forEach(function (slide, i) {
+            var d = Math.abs(slide.offsetLeft - rail.scrollLeft);
+            if (d < best) { best = d; current = i; }
+          });
+          document.querySelectorAll("[data-app-dot]").forEach(function (dot, i) {
+            dot.classList.toggle("is-on", i === current);
+          });
+        }
+        var active = rail && rail.querySelector('[data-app-slide="' + activeAppId + '"]');
+        if (active && rail) rail.scrollLeft = active.offsetLeft;
+        markDot();
+        if (rail) rail.addEventListener("scroll", function () { window.requestAnimationFrame(markDot); }, { passive: true });
       }
 
       charSelectBar.addEventListener("click", function (e) {
@@ -5158,7 +5113,7 @@ body.sug-opening-lock{overflow:hidden}
           tracking = true;
         }, { passive: true });
         viewport.addEventListener("touchend", function (e) {
-          if (!tracking || !e.changedTouches || !e.changedTouches[0]) return;
+          if (viewport.querySelector(".app-rail")) return;
           tracking = false;
           var dx = e.changedTouches[0].clientX - startX;
           var dy = e.changedTouches[0].clientY - startY;
@@ -5174,6 +5129,13 @@ body.sug-opening-lock{overflow:hidden}
       })();
 
       appDetailCard.addEventListener("click", function (e) {
+        var dot = e.target.closest("[data-app-dot]");
+        if (dot) {
+          var rail = document.getElementById("appRail");
+          var slide = rail && rail.querySelector('[data-app-slide="' + dot.getAttribute("data-app-dot") + '"]');
+          if (rail && slide) rail.scrollTo({ left: slide.offsetLeft, behavior: "smooth" });
+          return;
+        }
         var prev = e.target.closest("[data-app-prev]");
         var next = e.target.closest("[data-app-next]");
         if (!prev && !next) return;
@@ -5798,6 +5760,24 @@ body.sug-opening-lock{overflow:hidden}
         const elLKnee = document.getElementById("mLeftKnee");
         const elShoulder = document.getElementById("mShoulderDiff");
         const elPelvis = document.getElementById("mPelvisDiff");
+        const resultNote = document.getElementById("mpResultNote");
+        const metricEls = [elRElbow, elLElbow, elRKnee, elLKnee, elShoulder, elPelvis];
+
+        function setMetrics(text) {
+          metricEls.forEach(function (el) { if (el) el.textContent = text; });
+        }
+        function setResultState(kind, label) {
+          if (!resultNote) return;
+          resultNote.dataset.state = kind;
+          resultNote.textContent = label;
+        }
+        function syncMeasureButtons() {
+          var live = running;
+          btnStart.hidden = live;
+          btnStop.hidden = !live;
+          btnStart.textContent = "測定を開始する";
+          btnStop.textContent = "測定を停止する";
+        }
 
         let stream = null;
         let poseLandmarker = null;
@@ -5849,8 +5829,11 @@ body.sug-opening-lock{overflow:hidden}
           if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
           btnStop.disabled = true;
           btnStart.disabled = !consentCheck.checked;
-          statusText.textContent = "停止" + (reason ? "（" + reason + "）" : "");
-          [elRElbow, elLElbow, elRKnee, elLKnee, elShoulder, elPelvis].forEach(function (el) { if (el) el.textContent = "未計測"; });
+          var failed = reason && /エラー|解析処理|非対応|失敗/.test(reason);
+          statusText.textContent = failed ? "解析不能" : ("停止" + (reason ? "（" + reason + "）" : ""));
+          setMetrics(failed ? "解析不能" : "未測定");
+          setResultState(failed ? "fail" : "idle", failed ? "解析不能" : "未測定");
+          syncMeasureButtons();
         }
 
         function drawPose(landmarks) {
@@ -5859,7 +5842,12 @@ body.sug-opening-lock{overflow:hidden}
           canvas.width = video.videoWidth || 640;
           canvas.height = video.videoHeight || 480;
           ctx.clearRect(0, 0, canvas.width, canvas.height);
-          if (!landmarks || !landmarks.length) return;
+          if (!landmarks || !landmarks.length) {
+            setMetrics("検出失敗");
+            setResultState("miss", "検出失敗");
+            return;
+          }
+          setResultState("live", "実測値");
 
           const lm = landmarks[0];
           const pairs = [
@@ -5893,12 +5881,12 @@ body.sug-opening-lock{overflow:hidden}
           const sTilt = calcTiltDeg(lm[11], lm[12]);
           const pTilt = calcTiltDeg(lm[23], lm[24]);
 
-          elRElbow.textContent = rElbow !== null ? rElbow + "°" : "未計測";
-          elLElbow.textContent = lElbow !== null ? lElbow + "°" : "未計測";
-          elRKnee.textContent = rKnee !== null ? rKnee + "°" : "未計測";
-          elLKnee.textContent = lKnee !== null ? lKnee + "°" : "未計測";
-          elShoulder.textContent = sTilt !== null ? sTilt + "°" : "未計測";
-          elPelvis.textContent = pTilt !== null ? pTilt + "°" : "未計測";
+          elRElbow.textContent = rElbow !== null ? rElbow + "°" : "検出失敗";
+          elLElbow.textContent = lElbow !== null ? lElbow + "°" : "検出失敗";
+          elRKnee.textContent = rKnee !== null ? rKnee + "°" : "検出失敗";
+          elLKnee.textContent = lKnee !== null ? lKnee + "°" : "検出失敗";
+          elShoulder.textContent = sTilt !== null ? sTilt + "°" : "検出失敗";
+          elPelvis.textContent = pTilt !== null ? pTilt + "°" : "検出失敗";
         }
 
         function detectLoop() {
@@ -5921,7 +5909,8 @@ body.sug-opening-lock{overflow:hidden}
           const ticket=++generation; starting=true;
           const active=()=>ticket===generation&&consentCheck.checked&&!document.hidden;
           if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-            statusText.textContent = "STATUS: このブラウザはカメラAPI非対応です（HTTPS環境が必要）";
+            statusText.textContent = "解析不能（このブラウザはカメラAPI非対応です）";
+            setResultState("fail", "解析不能");
             starting=false;return;
           }
           btnStop.disabled=false;
@@ -5970,7 +5959,8 @@ body.sug-opening-lock{overflow:hidden}
             starting=false;
             running = true;
             btnStop.disabled = false;
-            statusText.textContent = "STATUS: ACTIVE（端末内リアルタイム骨格解析中・外部送信なし）";
+            syncMeasureButtons();
+            statusText.textContent = "測定中（端末内・外部送信なし）";
             detectLoop();
           } catch (err) {
             if(ticket!==generation) return;
@@ -6235,24 +6225,33 @@ body.sug-opening-lock{overflow:hidden}
       section.hidden = !on;
     });
   }
-  var screenReady = false;
+  var screenLock = false;
+  var screenQueue = null;
   function showScreen(id, opts) {
     opts = opts || {};
-    var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (screenReady && !reduced && document.startViewTransition) {
-      document.startViewTransition(function () { applyScreen(id, opts); });
+    if (screenLock) {
+      screenQueue = { id: id, opts: opts };
       return;
     }
-    screenReady = true;
+    screenLock = true;
     applyScreen(id, opts);
+    window.setTimeout(function () {
+      screenLock = false;
+      if (!screenQueue) return;
+      var next = screenQueue;
+      screenQueue = null;
+      showScreen(next.id, next.opts);
+    }, 210);
   }
   function applyScreen(id, opts) {
     opts = opts || {};
     if (SCREENS.indexOf(id) < 0) id = "home";
+    if (id === "guide" && (!opts.focus || opts.focus === "guide")) opts.focus = "official-booking";
     document.querySelectorAll(".app-screen").forEach(function (el) {
       var on = el.getAttribute("data-screen") === id;
       el.classList.toggle("is-active", on);
       el.hidden = !on;
+      el.inert = !on;
       el.setAttribute("aria-hidden", on ? "false" : "true");
       if (on) el.querySelectorAll(".reveal").forEach(function (n) { n.classList.add("visible"); });
     });
@@ -6286,29 +6285,33 @@ body.sug-opening-lock{overflow:hidden}
       var next = "#" + id;
       if (location.hash !== next) history.pushState({ screen: id }, "", next);
     }
-    var paneNow = document.querySelector(".app-screen.is-active"); if (paneNow) paneNow.dispatchEvent(new Event("scroll"));
+    var paneNow = document.querySelector(".app-screen.is-active");
+    if (paneNow) paneNow.dispatchEvent(new Event("scroll"));
     document.dispatchEvent(new CustomEvent("sug-screen", { detail: id }));
   }
   var MEASURES = {
-    posture: { label: "姿勢を見る", desc: "肩と骨盤の左右差を中心に表示します。カメラ起動後、下の「肩の左右差」「骨盤の左右差」を確認してください。" },
-    movement: { label: "動きを見る", desc: "骨格ポイント全体の動きを表示します。カメラ起動後、身体を動かしながら全指標の変化を確認してください。" },
-    angles: { label: "関節の角度", desc: "ひじ・ひざの関節角度を中心に表示します。カメラ起動後、下の角度指標を確認してください。" },
-    balance: { label: "バランス", desc: "左右バランス（肩・骨盤の左右差）を中心に表示します。カメラ起動後、下の左右差指標を確認してください。" }
+    posture: { label: "姿勢", desc: "全身が映る距離で、正面を向いて立ってください。" },
+    movement: { label: "動作", desc: "全身が映る距離で、ゆっくり動いてください。" },
+    angles: { label: "関節角度", desc: "ひじとひざが映るように、腕と脚を動かしてください。" },
+    balance: { label: "左右バランス", desc: "正面を向いて立ち、肩と骨盤が両方映るようにしてください。" }
   };
   function applyMeasure(key) {
     var m = MEASURES[key];
     var banner = document.getElementById("mpSelectedMeasure");
     if (!m || !banner) return;
     banner.style.display = "block";
-    banner.innerHTML = "<strong>選択中の測定：" + m.label + "</strong><br>" + m.desc;
+    banner.innerHTML = "<strong>" + m.label + "</strong><br>" + m.desc;
     document.querySelectorAll(".mp-metric-box").forEach(function (box) {
       var groups = (box.getAttribute("data-metric") || "").split(" ");
       var on = groups.indexOf(key) >= 0;
       box.style.outline = on ? "2px solid rgba(56,228,255,.9)" : "";
-      box.style.opacity = on ? "1" : ".45";
+      box.style.opacity = on ? "1" : ".55";
     });
-    document.querySelectorAll("[data-measure]").forEach(function (b) {
-      b.setAttribute("aria-pressed", b.getAttribute("data-measure") === key ? "true" : "false");
+    document.querySelectorAll("[data-measure],[data-measure-pick]").forEach(function (b) {
+      var val = b.getAttribute("data-measure") || b.getAttribute("data-measure-pick");
+      var on = val === key;
+      b.classList.toggle("is-on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
     });
   }
   window.__sugApplyMeasure = applyMeasure;
@@ -6354,11 +6357,17 @@ body.sug-opening-lock{overflow:hidden}
       e.preventDefault();
       return;
     }
+    if (e.target.closest && e.target.closest(".ig-rail, .app-rail")) return;
     var atTop = pane.scrollTop <= 0;
     var atBottom = pane.scrollTop + pane.clientHeight >= pane.scrollHeight - 1;
     if ((atTop && dy > 0) || (atBottom && dy < 0)) e.preventDefault();
   }, { passive: false });
   document.addEventListener("click", function (e) {
+    var pick = e.target.closest("[data-measure-pick]");
+    if (pick && !pick.hasAttribute("data-screen-tab")) {
+      applyMeasure(pick.getAttribute("data-measure-pick"));
+      return;
+    }
     var tab = e.target.closest("[data-screen-tab]");
     if (tab) {
       e.preventDefault();

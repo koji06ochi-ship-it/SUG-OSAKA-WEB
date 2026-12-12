@@ -1,25 +1,14 @@
 // S.u.G OSAKA Instagram auto-reflection.
 // Priority: (1) own API /api/instagram (Vercel, INSTAGRAM_ACCESS_TOKEN)
-//           (2) existing Behold feed (re-auth on Behold side resumes updates)
-//           (3) KNOWLEDGE STREAM link fallback. No code change needed after posting.
+//           (2) existing Behold feed
+//           (3) account link fallback. Credentials and endpoints are unchanged.
 (function () {
   var BEHOLD_FEED = "https://feeds.behold.so/EOU475Uzd3dkeWdPn3RH";
   var roots = [
-    document.getElementById("instagram-behold"),
-    document.getElementById("instagram-behold-top")
+    document.getElementById("instagram-behold-top"),
+    document.getElementById("instagram-behold")
   ].filter(Boolean);
   if (!roots.length) return;
-  var root = roots[0]; // primary for source tracking
-
-  var style = document.createElement("style");
-  style.textContent =
-    ".ig-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%}" +
-    "@media(max-width:560px){.ig-grid{grid-template-columns:repeat(2,1fr)}}" +
-    ".ig-item{position:relative;display:block;aspect-ratio:1/1;overflow:hidden;border:1px solid rgba(255,15,99,.35);background:#0a0a12}" +
-    ".ig-item img{width:100%;height:100%;object-fit:cover;display:block}" +
-    ".ig-item .ig-cap{position:absolute;left:0;right:0;bottom:0;padding:18px 8px 6px;font-size:11px;line-height:1.35;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.82));display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}" +
-    ".ig-item .ig-type{position:absolute;top:6px;right:8px;font-size:10px;letter-spacing:.12em;color:#fff;text-shadow:0 1px 4px #000}";
-  document.head.appendChild(style);
 
   function normalizeOwn(data) {
     return (data || []).map(function (p) {
@@ -27,8 +16,7 @@
         permalink: p.permalink,
         img: p.thumbnail_url || p.media_url,
         caption: p.caption || "",
-        type: p.media_type || "",
-        timestamp: p.timestamp || ""
+        type: p.media_type || ""
       };
     }).filter(function (p) { return p.permalink && p.img; });
   }
@@ -42,53 +30,65 @@
         permalink: p.permalink,
         img: img,
         caption: p.caption || "",
-        type: p.mediaType || "",
-        timestamp: p.timestamp || ""
+        type: p.mediaType || ""
       };
     }).filter(function (p) { return p.permalink && p.img; });
   }
   function render(posts) {
     if (!posts.length) return false;
+    var slice = posts.slice(0, 6);
     roots.forEach(function (r) {
       r.textContent = "";
-      var grid = document.createElement("div");
-      grid.className = "ig-grid";
-      posts.slice(0, 6).forEach(function (p) {
-      var a = document.createElement("a");
-      a.className = "ig-item";
-      a.href = p.permalink;
-      a.target = "_blank";
-      a.rel = "noopener noreferrer";
-      var img = document.createElement("img");
-      img.src = p.img;
-      img.alt = (p.caption || "S.u.G OSAKA Instagram投稿").slice(0, 80);
-      img.loading = "lazy";
-      a.appendChild(img);
-      if (p.type === "VIDEO") {
-        var t = document.createElement("span");
-        t.className = "ig-type";
-        t.textContent = "REEL";
-        a.appendChild(t);
-      }
-      if (p.caption) {
-        var c = document.createElement("span");
-        c.className = "ig-cap";
-        c.textContent = p.caption.split("\n")[0];
-        a.appendChild(c);
-      }
-      grid.appendChild(a);
-    });
-      r.appendChild(grid);
-      r.dataset.igSource = posts[0].timestamp || "";
+      var rail = document.createElement("div");
+      rail.className = "ig-rail";
+      var dots = document.createElement("div");
+      dots.className = "ig-dots";
+      slice.forEach(function (p, i) {
+        var a = document.createElement("a");
+        a.className = "ig-card";
+        a.href = p.permalink;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        var img = document.createElement("img");
+        img.src = p.img;
+        img.alt = (p.caption || "S.u.G OSAKA Instagram投稿").slice(0, 80);
+        img.loading = "lazy";
+        a.appendChild(img);
+        if (p.caption) {
+          var c = document.createElement("span");
+          c.className = "ig-cap";
+          c.textContent = p.caption.split("\n")[0];
+          a.appendChild(c);
+        }
+        rail.appendChild(a);
+        var dot = document.createElement("button");
+        dot.type = "button";
+        dot.setAttribute("aria-label", String(i + 1));
+        if (i === 0) dot.className = "is-on";
+        dot.addEventListener("click", function () {
+          var card = rail.children[i];
+          if (card) rail.scrollTo({ left: card.offsetLeft, behavior: "smooth" });
+        });
+        dots.appendChild(dot);
+      });
+      rail.addEventListener("scroll", function () {
+        var best = 0;
+        var dist = Infinity;
+        Array.prototype.forEach.call(rail.children, function (card, i) {
+          var d = Math.abs(card.offsetLeft - rail.scrollLeft);
+          if (d < dist) { dist = d; best = i; }
+        });
+        Array.prototype.forEach.call(dots.children, function (dot, i) {
+          dot.classList.toggle("is-on", i === best);
+        });
+      }, { passive: true });
+      r.appendChild(rail);
+      r.appendChild(dots);
     });
     return true;
   }
   function fallback() {
-    var html =
-      '<div class="feedPlaceholder"><span>INSTAGRAM</span>' +
-      "<strong>@ko_ji.sug</strong>" +
-      '<p><a href="https://www.instagram.com/ko_ji.sug/" target="_blank" rel="noopener noreferrer">Instagramで最新投稿を見る</a>' +
-      ' ／ <a href="news/">KNOWLEDGE STREAM</a></p></div>';
+    var html = '<p><a class="news-all" href="https://www.instagram.com/ko_ji.sug/" target="_blank" rel="noopener noreferrer">@ko_ji.sug をInstagramで見る</a></p>';
     roots.forEach(function (r) { r.innerHTML = html; });
   }
   function getJson(url) {

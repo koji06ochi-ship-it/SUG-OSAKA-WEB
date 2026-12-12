@@ -51,12 +51,10 @@
         enterBtn.classList.toggle('is-ready', ready);
         enterBtn.tabIndex = ready ? 0 : -1;
       }
-      if (enterHint) {
-        enterHint.classList.toggle('is-ready', ready);
-      }
-      if (endframe) {
-        endframe.classList.toggle('is-visible', ready);
-      }
+      if (enterHint) enterHint.classList.toggle('is-ready', ready);
+      if (endframe) endframe.classList.toggle('is-visible', ready);
+      var controls = overlay.querySelector('.sug-opening-controls');
+      if (controls) controls.hidden = !!ready;
     }
 
     function markSeen() {
@@ -86,11 +84,19 @@
       var canvas = document.getElementById('heroCanvas');
       if (canvas) canvas.style.visibility = 'hidden';
       document.body.classList.add('sug-cm-active');
+      ['app-shell', 'bottom-dock', 'site-header'].forEach(function (cls) {
+        var el = document.querySelector('.' + cls);
+        if (el) el.inert = true;
+      });
     }
     function resumeBackground() {
       var canvas = document.getElementById('heroCanvas');
       if (canvas) canvas.style.visibility = '';
       document.body.classList.remove('sug-cm-active');
+      ['app-shell', 'bottom-dock', 'site-header'].forEach(function (cls) {
+        var el = document.querySelector('.' + cls);
+        if (el) el.inert = false;
+      });
     }
 
     function openOpening(force) {
@@ -121,15 +127,13 @@
     }
 
     function closeOpening(reason) {
-      document.body.classList.add('sug-cm-exit');
-      setTimeout(function(){ document.body.classList.remove('sug-cm-exit'); }, 420);
       if (!isOpen) return;
       isOpen = false;
       clearLoadTimer();
       markSeen();
       video.pause();
-      document.body.classList.remove('sug-opening-lock');
       overlay.classList.add('is-leaving');
+      document.body.classList.add('sug-cm-exit');
 
       if (typeof window.gtag === 'function') {
         window.gtag('event', 'opening_cm_exit', { exit_reason: reason || 'enter' });
@@ -137,9 +141,13 @@
 
       window.setTimeout(function () {
         overlay.hidden = true;
-      resumeBackground();
+        document.body.classList.remove('sug-opening-lock');
+        resumeBackground();
         overlay.classList.remove('is-leaving');
-      }, 400);
+      }, 200);
+      window.setTimeout(function () {
+        document.body.classList.remove('sug-cm-exit');
+      }, 440);
     }
 
     if (playBtn) {
@@ -215,9 +223,6 @@
       if (!video.duration || !isFinite(video.duration)) return;
       var pct = Math.min(100, Math.max(0, (video.currentTime / video.duration) * 100));
       if (progressBar) progressBar.style.width = pct.toFixed(1) + '%';
-      if (video.currentTime >= video.duration - 0.5) {
-        setEnterReady(true);
-      }
     });
 
     video.addEventListener('ended', function () {

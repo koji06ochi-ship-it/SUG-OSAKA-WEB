@@ -39,3 +39,18 @@
   visibility: visible;
   pointer-events: auto;
 }
+
+/* CM exit: short dark transition to TOP */
+body.sug-cm-exit::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: #07050a;
+  z-index: 9998;
+  pointer-events: none;
+  animation: sugCmExit 400ms ease forwards;
+}
+@keyframes sugCmExit {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}

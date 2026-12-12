@@ -218,7 +218,23 @@ body.sug-opening-lock .site-header { pointer-events: none !important; }
 #btnMpStop[hidden], #btnMpStart[hidden] { display: none !important; }
 #human-analysis .mp-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
-#screen-interview .talk-char { width: 72% !important; max-width: 320px; height: auto !important; }
+.holo-stage::after {
+  background: linear-gradient(180deg, transparent 62%, rgba(7, 5, 10, 0.72) 100%) !important;
+}
+#screen-interview .talk-stage { align-items: stretch !important; width: 100%; }
+#screen-interview .talk-row { width: 100%; align-items: center; }
+#screen-interview .hud-panel,
+#screen-interview .talk-stage,
+#screen-interview .talk-row { overflow: visible; }
+#screen-interview .talk-char {
+  width: 76vw !important;
+  max-width: none !important;
+  align-self: center;
+  height: auto !important;
+  max-height: 36dvh !important;
+  object-fit: contain !important;
+  object-position: center bottom !important;
+}
 #screen-interview .q-heading { font-size: 22px !important; line-height: 1.4 !important; }
 #screen-interview .opt-grid { display: flex; flex-direction: column; gap: 12px; }
 #screen-interview .opt-card { min-height: 56px !important; }

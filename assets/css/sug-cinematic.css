@@ -108,3 +108,43 @@ body.sug-cm-active #heroCanvas,
 body.sug-cm-active .holo-stage {
   visibility: hidden;
 }
+
+/* Visual completion layer — applied to existing components */
+
+/* TOP first view: tighten spacing, emphasize two actions */
+#screen-home .hero-inner { padding-top: 12px; }
+#screen-home .lab-sub { margin-bottom: 4px; }
+#screen-home .section { padding-top: 18px; padding-bottom: 18px; }
+
+/* Analysis lab: clearer measurement panel */
+#human-analysis .mp-viewport { min-height: 280px; }
+#human-analysis .mp-metric-box { transition: outline .2s, opacity .2s; }
+#mpSelectedMeasure { font-size: 13px; line-height: 1.6; padding: 10px 12px; border: 1px solid rgba(56,228,255,.4); border-radius: 10px; margin-bottom: 10px; background: rgba(8,16,28,.8); }
+
+/* AI coach: terminal feel */
+#ai-coach-top .hud-panel { border-color: rgba(255,216,117,.35); }
+#ai-coach-top .btn-gold { min-width: 200px; }
+
+/* Dialogue: character full body, text below */
+#screen-interview .talk-stage { display: flex; flex-direction: column; align-items: center; }
+#screen-interview .talk-bubble { max-width: 92%; margin-top: 8px; }
+
+/* App world: card polish */
+#screen-apps .app-lead { text-align: center; }
+#screen-apps .app-shot { max-width: 100%; height: auto; border-radius: 12px; margin-bottom: 10px; }
+#screen-apps .app-name { display: block; font-size: 20px; margin: 6px 0; }
+
+/* Platform network area */
+#screen-platform .hud-panel { margin-bottom: 12px; }
+
+/* Business cards: clearer separation */
+.biz-card { margin-bottom: 16px; }
+#personal.biz-card { border-color: #ff1e8a !important; }
+#digital.biz-card { border-color: #4aa8ff !important; }
+
+/* Guide / reservation: more spacing */
+#screen-guide .section { padding-bottom: 24px; }
+#screen-guide input, #screen-guide textarea, #screen-guide select { margin-bottom: 8px; }
+
+/* Dock: clearer active state */
+.dock-btn.is-active { box-shadow: inset 0 -2px 0 var(--cine-laser); }

@@ -148,3 +148,14 @@ body.sug-cm-active .holo-stage {
 
 /* Dock: clearer active state */
 .dock-btn.is-active { box-shadow: inset 0 -2px 0 var(--cine-laser); }
+
+/* Logo visibility */
+.brand-mark img, .hero-logo { min-width: 48px; min-height: 48px; }
+.lab-title span { font-size: clamp(26px, 7vw, 32px); }
+
+/* Dialogue choices */
+.opt-card, .opt-grid button { min-height: 48px; }
+
+/* Business color distinction */
+#personal.biz-card { box-shadow: inset 0 0 0 2px #ff1e8a; }
+#digital.biz-card { box-shadow: inset 0 0 0 2px #4aa8ff; }

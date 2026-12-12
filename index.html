@@ -2556,8 +2556,8 @@ body.sug-opening-lock{overflow:hidden}
         <h1 class="lab-title"><span data-en="Know your body. ">身体を知る。</span><em data-en="Ask AI.">AIに聞く。</em></h1>
         <p class="lab-sub" data-en="Body analysis, AI advice, and daily health management.">身体測定・AI相談・日々の身体管理</p>
         <div class="lab-grid" aria-label="体験する">
-          <button type="button" class="lab-card" data-home-scroll="ai-human-analysis-top"><i class="lab-ico ico-body"></i><b data-en="Body analysis">身体測定</b><span>›</span></button>
-          <button type="button" class="lab-card" data-home-scroll="ai-coach-top"><i class="lab-ico ico-stack"></i><b data-en="Ask AI">AI相談</b><span>›</span></button>
+          <button type="button" class="lab-card" data-screen-tab="platform" data-focus="human-analysis" data-measure="posture"><i class="lab-ico ico-body"></i><b data-en="Body analysis">身体測定</b><span>›</span></button>
+          <button type="button" class="lab-card" data-screen-tab="home" data-home-scroll="ai-coach-top"><i class="lab-ico ico-stack"></i><b data-en="Ask AI">AI相談</b><span>›</span></button>
         </div>
       </div>
     </section>
@@ -2565,16 +2565,12 @@ body.sug-opening-lock{overflow:hidden}
         <section class="section" id="ai-human-analysis-top">
       <div class="sec-meta"><i></i><span>MODULE // BODY ANALYSIS</span></div>
       <p class="en-kicker">AI HUMAN ANALYSIS</p>
-      <h2 class="sec-h2">まず、自分の身体を知る。</h2>
-      <p class="sec-ja">姿勢・動き・関節の角度・左右のバランスを、その場で確認できます。</p>
-      <div class="hud-panel laser-edge" style="margin-top:16px;">
-        <div class="lab-grid">
-          <button type="button" class="lab-card" data-screen-tab="platform" data-focus="human-analysis" data-measure="posture"><i class="lab-ico ico-body"></i><b>姿勢を見る</b><span>›</span></button>
-          <button type="button" class="lab-card" data-screen-tab="platform" data-focus="human-analysis" data-measure="movement"><i class="lab-ico ico-body"></i><b>動きを見る</b><span>›</span></button>
-          <button type="button" class="lab-card" data-screen-tab="platform" data-focus="human-analysis" data-measure="angles"><i class="lab-ico ico-body"></i><b>関節の角度</b><span>›</span></button>
-          <button type="button" class="lab-card" data-screen-tab="platform" data-focus="human-analysis" data-measure="balance"><i class="lab-ico ico-body"></i><b>バランス</b><span>›</span></button>
-        </div>
-        <p style="font-size:12px; color:#7ee7ff; margin:10px 0 0; text-align:center;">選択した目的で解析画面を開きます</p>
+      <h2 class="sec-h2">測定目的を選ぶ</h2>
+      <div class="lab-grid" style="margin-top:10px;">
+        <button type="button" class="lab-card" data-screen-tab="platform" data-focus="human-analysis" data-measure="posture"><b>姿勢</b></button>
+        <button type="button" class="lab-card" data-screen-tab="platform" data-focus="human-analysis" data-measure="movement"><b>動作</b></button>
+        <button type="button" class="lab-card" data-screen-tab="platform" data-focus="human-analysis" data-measure="angles"><b>関節</b></button>
+        <button type="button" class="lab-card" data-screen-tab="platform" data-focus="human-analysis" data-measure="balance"><b>バランス</b></button>
       </div>
     </section>
 

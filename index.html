@@ -2546,15 +2546,33 @@ body.sug-opening-lock{overflow:hidden}
   <main id="top" class="app-shell">
 <div class="app-screen is-active" id="screen-home" data-screen="home" role="tabpanel" aria-labelledby="tab-home">
 
+    <section class="section" id="top-visual" style="padding:0; position:relative; overflow:hidden;">
+      <div style="position:relative; min-height:340px; background:#05060a;">
+        <img src="assets/body-system.jpg" alt="S.u.G 人体分析" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.55;">
+        <div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(5,6,10,.25), rgba(5,6,10,.88) 78%);"></div>
+        <img src="assets/rrr404/001_pinkkuma.webp" alt="ピンククマ" style="position:absolute; right:2px; bottom:10px; width:104px; max-width:32vw; filter:drop-shadow(0 0 18px rgba(255,45,150,.65));">
+        <img src="assets/rrr404/000_babykuma.webp" alt="ベビークマ" style="position:absolute; right:92px; bottom:8px; width:72px; max-width:24vw; filter:drop-shadow(0 0 14px rgba(255,255,255,.45));">
+        <div style="position:relative; padding:30px 18px 96px; max-width:560px;">
+          <p style="font-size:12px; letter-spacing:.22em; color:#ff4fa3; margin:0 0 10px;">S.u.G OSAKA // HUMAN SCIENCE × AI</p>
+          <h1 style="font-size:32px; line-height:1.3; margin:0 0 12px;">身体を知る。<br>AIに聞く。</h1>
+          <p style="font-size:15px; line-height:1.7; color:#f0f0f0; margin:0 0 20px; max-width:17em;">姿勢・動き・関節・バランスの身体測定と、食事やトレーニングのAI相談。どちらもここから始められます。</p>
+          <div style="display:flex; flex-direction:column; align-items:flex-start; gap:10px;">
+            <button type="button" class="btn" data-home-scroll="ai-human-analysis-top" style="min-width:190px;">身体測定をはじめる</button>
+            <button type="button" class="btn btn-ghost" data-home-scroll="ai-coach-top" style="min-width:190px; background:rgba(5,6,10,.72);">AIに相談する</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="section" id="ai-human-analysis-top" style="padding:32px 16px 24px; text-align:center;">
       <p style="font-size:12px; letter-spacing:.18em; color:#ff4fa3; margin:0 0 8px;">BODY ANALYSIS</p>
       <h2 style="font-size:26px; line-height:1.35; margin:0 0 12px;">まず、自分の身体を知る。</h2>
       <p style="font-size:15px; color:#e8e8e8; line-height:1.7; margin:0 auto 20px; max-width:28em;">姿勢、動き方、関節の角度、左右のバランス。<br>今の身体の状態を、その場で確認できます。</p>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; max-width:420px; margin:0 auto;">
-        <button type="button" class="lab-card" data-screen-tab="platform" data-focus="human-analysis" style="min-height:72px;"><b>姿勢を見る</b></button>
-        <button type="button" class="lab-card" data-screen-tab="platform" data-focus="human-analysis" style="min-height:72px;"><b>動きを見る</b></button>
-        <button type="button" class="lab-card" data-screen-tab="platform" data-focus="human-analysis" style="min-height:72px;"><b>関節の角度</b></button>
-        <button type="button" class="lab-card" data-screen-tab="platform" data-focus="human-analysis" style="min-height:72px;"><b>バランス</b></button>
+        <button type="button" class="lab-card" data-screen-tab="platform" data-focus="human-analysis" data-measure="posture" style="min-height:72px; flex-direction:column; align-items:flex-start; justify-content:center; gap:2px;"><b>姿勢を見る</b><small style="color:#7ee7ff; font-size:12px;">肩・骨盤の左右差</small></button>
+        <button type="button" class="lab-card" data-screen-tab="platform" data-focus="human-analysis" data-measure="movement" style="min-height:72px; flex-direction:column; align-items:flex-start; justify-content:center; gap:2px;"><b>動きを見る</b><small style="color:#7ee7ff; font-size:12px;">骨格ポイントの動き</small></button>
+        <button type="button" class="lab-card" data-screen-tab="platform" data-focus="human-analysis" data-measure="angles" style="min-height:72px; flex-direction:column; align-items:flex-start; justify-content:center; gap:2px;"><b>関節の角度</b><small style="color:#7ee7ff; font-size:12px;">ひじ・ひざの角度</small></button>
+        <button type="button" class="lab-card" data-screen-tab="platform" data-focus="human-analysis" data-measure="balance" style="min-height:72px; flex-direction:column; align-items:flex-start; justify-content:center; gap:2px;"><b>バランス</b><small style="color:#7ee7ff; font-size:12px;">左右バランス</small></button>
       </div>
       <p style="font-size:13px; color:#aaa; margin:16px 0 0;">今すぐ試せる測定から始められます。</p>
     </section>
@@ -2569,8 +2587,22 @@ body.sug-opening-lock{overflow:hidden}
         <div style="padding:12px 14px; border:1px solid #333; border-radius:12px; background:#111; font-size:14px;">「筋肉痛があっても運動していい？」</div>
         <div style="padding:12px 14px; border:1px solid #333; border-radius:12px; background:#111; font-size:14px;">「自分にはどんな運動が必要？」</div>
       </div>
-      <a href="https://page.line.me/rtf4729q" class="btn" target="_blank" rel="noopener" style="display:inline-block; min-width:200px;">AIに相談する</a>
-      <p style="font-size:12px; color:#999; margin:12px 0 0;">無料登録後、公式LINEから相談できます。</p>
+      <div style="display:grid; gap:12px; max-width:460px; margin:0 auto; text-align:left;">
+        <div style="padding:16px; border:1px solid rgba(255,79,163,.55); border-radius:14px; background:rgba(255,30,138,.07);">
+          <p style="font-size:12px; letter-spacing:.14em; color:#ff4fa3; margin:0 0 6px;">はじめての方</p>
+          <p style="font-size:14px; line-height:1.7; margin:0 0 12px;">公式LINE（@sugosaka）に無料登録すると、AI相談の案内が届きます。登録後にそのまま質問を送れます。</p>
+          <a href="https://lin.ee/PA9c6F5" class="btn" target="_blank" rel="noopener" style="display:inline-block; min-width:220px; text-align:center;">無料登録してAIに相談する</a>
+        </div>
+        <div style="padding:16px; border:1px solid #333; border-radius:14px; background:#0b0d14;">
+          <p style="font-size:12px; letter-spacing:.14em; color:#9fd8ff; margin:0 0 6px;">登録済みの方</p>
+          <p style="font-size:14px; line-height:1.7; margin:0 0 12px;">登録済みの方は、AI相談LINEへ直接質問できます。日々の記録・管理はMEMBERアプリから。</p>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <a href="https://page.line.me/rtf4729q" class="btn btn-ghost" target="_blank" rel="noopener" style="display:inline-block; min-width:190px; text-align:center;">直接AIに相談する</a>
+            <a href="https://sug-member.vercel.app/" class="btn btn-ghost" target="_blank" rel="noopener" style="display:inline-block; min-width:190px; text-align:center;">MEMBERを開く</a>
+          </div>
+        </div>
+      </div>
+      <p style="font-size:12px; color:#999; margin:12px 0 0;">現在も機能追加・改修中です。利用方法・登録方法はDMでも案内しています。</p>
     </section>
 
     <section class="section" id="body-management-top">
@@ -2582,7 +2614,7 @@ body.sug-opening-lock{overflow:hidden}
     <section class="section" id="character-dialogue-top">
       <h2>あなたに必要なサービスを見つける。</h2>
       <p>目的や悩みに合わせて、合うメニューやサポートを案内します。</p>
-      <button type="button" class="btn" data-screen-tab="apps">キャラと話す</button>
+      <button type="button" class="btn" data-screen-tab="interview">キャラと話す</button>
     </section>
 
     <section class="section" id="services-pricing-top">
@@ -2616,7 +2648,7 @@ body.sug-opening-lock{overflow:hidden}
         <div class="lab-grid">
           <button type="button" class="lab-card" data-tech="body"><b>骨格を見る</b><span>›</span></button>
           <button type="button" class="lab-card" data-tech="platform"><b>AIの基盤</b><span>›</span></button>
-          <button type="button" class="lab-card" data-tech="char"><b>キャラと話す</b><span>›</span></button>
+          <button type="button" class="lab-card" data-screen-tab="interview"><b>キャラと話す</b><span>›</span></button>
           <button type="button" class="lab-card" data-screen-tab="apps"><b>アプリを見る</b><span>›</span></button>
         </div>
       </div>
@@ -2876,14 +2908,15 @@ body.sug-opening-lock{overflow:hidden}
               <button type="button" class="btn btn-ghost btn-sm" id="btnMpStop" disabled>解析・カメラを停止</button>
             </div>
 
+            <div id="mpSelectedMeasure" style="display:none; padding:12px 14px; margin-bottom:12px; border:1px solid rgba(56,228,255,.65); border-radius:12px; background:rgba(56,228,255,.08); font-size:14px; line-height:1.6;"></div>
             <div style="font-family:var(--font-mono); font-size:10px; letter-spacing:0.14em; color:var(--gold-light); margin-bottom:8px;">REFERENCE METRICS（参考値・非診断）</div>
             <div class="mp-metrics">
-              <div class="mp-metric-box"><small>右ひじ</small><strong id="mRightElbow">未計測</strong></div>
-              <div class="mp-metric-box"><small>左ひじ</small><strong id="mLeftElbow">未計測</strong></div>
-              <div class="mp-metric-box"><small>右ひざ</small><strong id="mRightKnee">未計測</strong></div>
-              <div class="mp-metric-box"><small>左ひざ</small><strong id="mLeftKnee">未計測</strong></div>
-              <div class="mp-metric-box"><small>肩の左右差</small><strong id="mShoulderDiff">未計測</strong></div>
-              <div class="mp-metric-box"><small>骨盤の左右差</small><strong id="mPelvisDiff">未計測</strong></div>
+              <div class="mp-metric-box" data-metric="angles movement"><small>右ひじ</small><strong id="mRightElbow">未計測</strong></div>
+              <div class="mp-metric-box" data-metric="angles movement"><small>左ひじ</small><strong id="mLeftElbow">未計測</strong></div>
+              <div class="mp-metric-box" data-metric="angles movement"><small>右ひざ</small><strong id="mRightKnee">未計測</strong></div>
+              <div class="mp-metric-box" data-metric="angles movement"><small>左ひざ</small><strong id="mLeftKnee">未計測</strong></div>
+              <div class="mp-metric-box" data-metric="posture balance movement"><small>肩の左右差</small><strong id="mShoulderDiff">未計測</strong></div>
+              <div class="mp-metric-box" data-metric="posture balance movement"><small>骨盤の左右差</small><strong id="mPelvisDiff">未計測</strong></div>
             </div>
 
             <div class="sys-note" style="margin-top:12px;">
@@ -6079,6 +6112,12 @@ body.sug-opening-lock{overflow:hidden}
     return "home";
   }
   function showOnlySection(pane, focusId) {
+    if (pane.getAttribute("data-screen") === "home") {
+      for (var hi = 0; hi < pane.children.length; hi++) {
+        if (pane.children[hi].tagName === "SECTION") pane.children[hi].hidden = false;
+      }
+      return;
+    }
     var sections = [];
     for (var i = 0; i < pane.children.length; i++) {
       if (pane.children[i].tagName === "SECTION") sections.push(pane.children[i]);
@@ -6133,6 +6172,13 @@ body.sug-opening-lock{overflow:hidden}
         if (fold) fold.open = true;
       }
       pane.scrollTop = 0;
+      if (opts.focus) {
+        var focusEl = document.getElementById(opts.focus);
+        if (focusEl && pane.contains(focusEl) && focusEl.tagName !== "SECTION") {
+          pane.scrollTop = Math.max(0, focusEl.getBoundingClientRect().top - pane.getBoundingClientRect().top + pane.scrollTop - 8);
+        }
+      }
+      if (opts.measure) applyMeasure(opts.measure);
       if (opts.openGpu) {
         var stage = document.getElementById("gpuStageWrap");
         if (stage) pane.scrollTop = Math.max(0, stage.getBoundingClientRect().top - pane.getBoundingClientRect().top + pane.scrollTop - 8);
@@ -6145,6 +6191,38 @@ body.sug-opening-lock{overflow:hidden}
     var paneNow = document.querySelector(".app-screen.is-active"); if (paneNow) paneNow.dispatchEvent(new Event("scroll"));
     document.dispatchEvent(new CustomEvent("sug-screen", { detail: id }));
   }
+  var MEASURES = {
+    posture: { label: "姿勢を見る", desc: "肩と骨盤の左右差を中心に表示します。カメラ起動後、下の「肩の左右差」「骨盤の左右差」を確認してください。" },
+    movement: { label: "動きを見る", desc: "骨格ポイント全体の動きを表示します。カメラ起動後、身体を動かしながら全指標の変化を確認してください。" },
+    angles: { label: "関節の角度", desc: "ひじ・ひざの関節角度を中心に表示します。カメラ起動後、下の角度指標を確認してください。" },
+    balance: { label: "バランス", desc: "左右バランス（肩・骨盤の左右差）を中心に表示します。カメラ起動後、下の左右差指標を確認してください。" }
+  };
+  function applyMeasure(key) {
+    var m = MEASURES[key];
+    var banner = document.getElementById("mpSelectedMeasure");
+    if (!m || !banner) return;
+    banner.style.display = "block";
+    banner.innerHTML = "<strong>選択中の測定：" + m.label + "</strong><br>" + m.desc;
+    document.querySelectorAll(".mp-metric-box").forEach(function (box) {
+      var groups = (box.getAttribute("data-metric") || "").split(" ");
+      var on = groups.indexOf(key) >= 0;
+      box.style.outline = on ? "2px solid rgba(56,228,255,.9)" : "";
+      box.style.opacity = on ? "1" : ".45";
+    });
+    document.querySelectorAll("[data-measure]").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-measure") === key ? "true" : "false");
+    });
+  }
+  window.__sugApplyMeasure = applyMeasure;
+  document.addEventListener("click", function (e) {
+    var hs = e.target.closest("[data-home-scroll]");
+    if (!hs) return;
+    var target = document.getElementById(hs.getAttribute("data-home-scroll"));
+    var pane = document.querySelector('.app-screen[data-screen="home"]');
+    if (target && pane) {
+      pane.scrollTo({ top: Math.max(0, target.getBoundingClientRect().top - pane.getBoundingClientRect().top + pane.scrollTop - 8), behavior: "smooth" });
+    }
+  });
   window.__sugShow = showScreen;
   document.querySelectorAll("[data-tech]").forEach(function (btn) {
     btn.addEventListener("click", function () {
@@ -6186,7 +6264,7 @@ body.sug-opening-lock{overflow:hidden}
     var tab = e.target.closest("[data-screen-tab]");
     if (tab) {
       e.preventDefault();
-      showScreen(tab.getAttribute("data-screen-tab"), { reset: true });
+      showScreen(tab.getAttribute("data-screen-tab"), { reset: true, focus: tab.getAttribute("data-focus") || "", measure: tab.getAttribute("data-measure") || "" });
       var drawer = document.getElementById("mobileDrawer");
       if (drawer && drawer.classList.contains("open")) {
         drawer.classList.remove("open");

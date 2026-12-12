@@ -299,7 +299,7 @@ export class SUGHumanAnalysisViewer {
     fb.className = 'sug-ha-fallback';
     fb.innerHTML = `
       <img src="${this._url('fallback/human-fallback.png')}" alt="S.u.G AI HUMAN ANALYSIS 3D 静止画プレビュー" />
-      <p class="sug-ha-fallback-note">WebGL非対応環境のため静止画プレビューを表示しています</p>
+      <p class="sug-ha-fallback-note">3D表示が利用できないため静止画プレビューを表示しています</p>
     `;
     this.stageEl.appendChild(fb);
   }
@@ -850,6 +850,9 @@ export class SUGHumanAnalysisViewer {
     try {
       const result = await this.loadingPromises[key];
       return result;
+    } catch (err) {
+      delete this.loadingPromises[key];
+      throw err;
     } finally {
       this.loaderEl.classList.add('is-hidden');
     }
@@ -867,12 +870,21 @@ export class SUGHumanAnalysisViewer {
     });
 
     // Prioritize lightweight body_shell.glb (78.7 KB); lazy-load heavy meshes only when requested
-    if (normalized === 'BODY' || normalized === 'SCAN') {
-      await this._loadGLB('body', 'body_shell.glb', 'BODY SHELL');
-    } else if (normalized === 'MUSCLE') {
-      await this._loadGLB('muscle', 'muscle.glb', 'MUSCLE');
-    } else if (normalized === 'SKELETON') {
-      await this._loadGLB('skeleton', 'skeleton.glb', 'SKELETON');
+    try {
+      if (normalized === 'BODY' || normalized === 'SCAN') {
+        await this._loadGLB('body', 'body_shell.glb', 'BODY SHELL');
+      } else if (normalized === 'MUSCLE') {
+        await this._loadGLB('muscle', 'muscle.glb', 'MUSCLE');
+      } else if (normalized === 'SKELETON') {
+        await this._loadGLB('skeleton', 'skeleton.glb', 'SKELETON');
+      }
+    } catch (err) {
+      console.error('SUGHumanAnalysisViewer model load failed:', err);
+      if (!this.disposed && !this._fallbackRendered) {
+        this._fallbackRendered = true;
+        this._renderFallback();
+      }
+      return;
     }
 
     if (!this.disposed) {

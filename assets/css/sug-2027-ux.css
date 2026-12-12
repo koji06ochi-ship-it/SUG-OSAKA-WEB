@@ -125,9 +125,11 @@ body.sug-opening-lock .site-header { pointer-events: none !important; }
 .zone1-actions .zone-btn b { font-size: 16px !important; text-align: center; }
 
 .home-block { padding: 8px 16px 18px !important; }
-.route-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.route-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .route-card {
-  min-height: 80px;
+  min-width: 0;
+  min-height: 88px;
+  height: auto;
   padding: 12px;
   border-radius: 16px;
   border: 1px solid rgba(255, 30, 138, 0.45);
@@ -139,15 +141,13 @@ body.sug-opening-lock .site-header { pointer-events: none !important; }
   justify-content: center;
   gap: 4px;
 }
-.route-card b { font-size: 15px; font-weight: 800; line-height: 1.3; }
+.route-card b { font-size: 16px; font-weight: 800; line-height: 1.45; min-width: 0; }
 .route-card span {
-  font-size: 12px;
-  line-height: 1.4;
+  font-size: 13px;
+  line-height: 1.55;
   color: #f0e6f2;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  display: block;
+  min-width: 0;
 }
 
 .ai-actions { display: flex; flex-direction: column; margin-top: 8px; }
@@ -219,21 +219,32 @@ body.sug-opening-lock .site-header { pointer-events: none !important; }
 #human-analysis .mp-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
 #screen-interview .talk-char { width: 72% !important; max-width: 320px; height: auto !important; }
-#screen-interview .q-heading { font-size: 22px !important; line-height: 1.4 !important; }
+#screen-interview .talk-stage { display: block; width: 100%; height: auto !important; max-height: none !important; min-width: 0; }
+#screen-interview .talk-row { display: flex; flex-direction: column; width: 100%; align-items: center; gap: 12px; margin: 0 0 16px; }
+#screen-interview .talk-bubble { box-sizing: border-box; width: 100%; max-width: 100%; height: auto; margin: 0; }
+#screen-interview .q-heading { font-size: 22px !important; line-height: 1.5 !important; }
+#screen-interview .console-header { position: static; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin: 16px 0 0; padding: 12px 0 0; }
+#screen-interview .console-header > div { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; gap: 10px !important; }
+#screen-interview #btnFinishEarly, #screen-interview #btnResetInterview, #screen-interview .talk-aux button { min-height: 44px !important; line-height: 1.5 !important; position: static; }
+#screen-interview .talk-aux { display: flex; flex-wrap: wrap; gap: 12px; }
+#screen-interview #interviewBody { min-width: 0; width: 100%; height: auto; }
+#screen-interview .opt-card { height: auto; min-width: 0; font-size: 16px !important; line-height: 1.55 !important; }
+#screen-interview .opt-card > span:first-child { min-width: 0; flex: 1; }
 #screen-interview .opt-grid { display: flex; flex-direction: column; gap: 12px; }
 #screen-interview .opt-card { min-height: 56px !important; }
 
-#screen-apps .app-viewport { overflow: hidden; padding: 12px; }
-.app-slide { display: flex; flex-direction: column; padding-bottom: 12px; }
-.app-slide .app-shot, .app-slide .app-fallback { width: 100%; height: 200px; object-fit: contain; background: #050308; margin: 0; }
-.app-slide .app-fallback { display: grid; place-items: center; color: #ffd0e4; font-weight: 800; }
+#screen-apps .app-viewport { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; overflow: hidden; padding: 12px; min-width: 0; }
+#screen-apps .app-rail { align-items: flex-start; min-width: 0; touch-action: pan-x pan-y; }
+.app-slide { display: flex; flex-direction: column; align-self: flex-start; min-width: 0; height: auto; min-height: 0; justify-content: flex-start; padding-bottom: 12px; }
+.app-slide .app-shot { display: block; width: 100%; height: auto; max-height: 220px; object-fit: contain; background: #050308; margin: 0 !important; }
+.app-slide .app-fallback { display: none; }
 .app-slide .app-copy { padding: 12px 14px 0; }
 .app-slide .app-name { font-size: 22px !important; margin: 0 0 6px !important; }
 .app-slide .app-one {
   font-size: 14px !important; line-height: 1.5 !important; margin: 0 0 12px !important;
-  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  display: block; overflow: visible;
 }
-.app-slide .btn { min-height: 52px !important; width: calc(100% - 28px); margin: 0 14px; font-size: 16px !important; }
+.app-slide .btn { min-height: 52px !important; height: auto; width: calc(100% - 28px); margin: 0 14px; font-size: 16px !important; line-height: 1.5; padding: 10px 12px; white-space: normal; letter-spacing: 0; }
 #screen-apps .app-matrix-tabs { display: none !important; }
 #charShowcase .asset-frame img { width: min(78%, 360px) !important; height: auto !important; object-fit: contain !important; }
 
@@ -285,3 +296,13 @@ body.sug-opening-lock .site-header { pointer-events: none !important; }
   main.app-shell { bottom: 0 !important; }
   .bottom-dock { display: none !important; }
 }
+
+/* Text flow: native Japanese line breaking. */
+.app-screen :is(.sec-h2,.lab-title,.q-heading,.route-card,.ai-btn,.app-one,.app-name,.btn,.opt-card,.sec-ja,.news-card) {
+  word-break: normal; overflow-wrap: normal; line-break: strict; white-space: normal; letter-spacing: normal;
+}
+#ai-coach-top .sec-h2 { font-size: 26px !important; line-height: 1.45 !important; text-wrap: balance; }
+#screen-home .route-card, #screen-home .route-card > * { word-break: normal; overflow-wrap: anywhere; line-break: strict; }
+#screen-apps [data-jump-app] { white-space: normal; line-height: 1.5; text-wrap: balance; }
+#screen-apps .app-name { line-height: 1.4 !important; }
+#screen-apps .app-copy { min-width: 0; }

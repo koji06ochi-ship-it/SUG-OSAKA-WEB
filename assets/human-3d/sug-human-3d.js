@@ -1188,7 +1188,7 @@ export class SUGHumanAnalysisViewer {
    * - worldLandmarks3D (optional): metric 3D world coordinates -> labeled as "3D推定角度"
    * Any disappeared or low-visibility landmark (<= 0.5) immediately reverts to "未測定".
    */
-  setPoseLandmarks(landmarks2D, worldLandmarks3D = null) {
+  setPoseLandmarks(landmarks2D, worldLandmarks3D = null, videoW = 0, videoH = 0) {
     const update = {
       head: '未測定',
       shoulder: '未測定',
@@ -1205,7 +1205,7 @@ export class SUGHumanAnalysisViewer {
       return;
     }
 
-    const vis = (arr, idx) => (arr && arr[idx] && (arr[idx].visibility ?? 1) > 0.5 ? arr[idx] : null);
+    const vis = (arr, idx) => (arr && arr[idx] && (arr[idx].visibility ?? 1) >= 0.5 && (arr[idx].presence ?? 1) >= 0.5 ? arr[idx] : null);
     const ref2D = has2D ? landmarks2D : worldLandmarks3D;
 
     const nose = vis(ref2D, 0);
@@ -1234,7 +1234,7 @@ export class SUGHumanAnalysisViewer {
       const deg = (Math.atan2(ls3.y - rs3.y, Math.hypot(ls3.x - rs3.x, ls3.z - rs3.z)) * 180) / Math.PI;
       update.shoulder = { value: `${deg >= 0 ? '+' : ''}${deg.toFixed(1)}°`, space: '3D' };
     } else if (ls2 && rs2) {
-      const deg = (Math.atan2(ls2.y - rs2.y, ls2.x - rs2.x) * 180) / Math.PI;
+      const deg = (Math.atan2((ls2.y - rs2.y) * (videoH || 1), Math.abs(ls2.x - rs2.x) * (videoW || 1)) * 180) / Math.PI;
       update.shoulder = { value: `${deg >= 0 ? '+' : ''}${deg.toFixed(1)}°`, space: '2D' };
     }
     if ((ls2 && rs2 && lh2 && rh2) || (ls3 && rs3 && lh3 && rh3)) {
@@ -1244,7 +1244,7 @@ export class SUGHumanAnalysisViewer {
       const deg = (Math.atan2(lh3.y - rh3.y, Math.hypot(lh3.x - rh3.x, lh3.z - rh3.z)) * 180) / Math.PI;
       update.pelvis = { value: `${deg >= 0 ? '+' : ''}${deg.toFixed(1)}°`, space: '3D' };
     } else if (lh2 && rh2) {
-      const deg = (Math.atan2(lh2.y - rh2.y, lh2.x - rh2.x) * 180) / Math.PI;
+      const deg = (Math.atan2((lh2.y - rh2.y) * (videoH || 1), Math.abs(lh2.x - rh2.x) * (videoW || 1)) * 180) / Math.PI;
       update.pelvis = { value: `${deg >= 0 ? '+' : ''}${deg.toFixed(1)}°`, space: '2D' };
     }
     if (lh3 && lk3 && la3) {
@@ -1254,10 +1254,10 @@ export class SUGHumanAnalysisViewer {
       const angle = this._angleDeg3D(rh3, rk3, ra3);
       update.knee = { value: `R ${angle.toFixed(0)}°`, space: '3D' };
     } else if (lh2 && lk2 && la2) {
-      const angle = this._angleDeg2D(lh2, lk2, la2);
+      const angle = this._angleDeg2D(lh2, lk2, la2, videoW, videoH);
       update.knee = { value: `L ${angle.toFixed(0)}°`, space: '2D' };
     } else if (rh2 && rk2 && ra2) {
-      const angle = this._angleDeg2D(rh2, rk2, ra2);
+      const angle = this._angleDeg2D(rh2, rk2, ra2, videoW, videoH);
       update.knee = { value: `R ${angle.toFixed(0)}°`, space: '2D' };
     }
     if (la3 || ra3) {
@@ -1269,9 +1269,10 @@ export class SUGHumanAnalysisViewer {
     this.updateMetrics(update, { clearMissing: true });
   }
 
-  _angleDeg2D(a, b, c) {
-    const ba = { x: a.x - b.x, y: a.y - b.y };
-    const bc = { x: c.x - b.x, y: c.y - b.y };
+  _angleDeg2D(a, b, c, videoW = 0, videoH = 0) {
+    const w = videoW > 0 ? videoW : 1, h = videoH > 0 ? videoH : 1;
+    const ba = { x: (a.x - b.x) * w, y: (a.y - b.y) * h };
+    const bc = { x: (c.x - b.x) * w, y: (c.y - b.y) * h };
     const dot = ba.x * bc.x + ba.y * bc.y;
     const mag = Math.hypot(ba.x, ba.y) * Math.hypot(bc.x, bc.y);
     if (!mag) return 0;

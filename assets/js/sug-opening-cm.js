@@ -223,12 +223,8 @@
       });
     });
 
-    if (shouldForcePlay() || !hasSeen()) {
-      openOpening(false);
-    } else {
-      overlay.hidden = true;
-      document.body.classList.remove('sug-opening-lock');
-    }
+    // Always show CM on page load / reload. Do not skip based on sug_opening_seen_v1.
+    openOpening(false);
   }
 
   if (document.readyState === 'loading') {

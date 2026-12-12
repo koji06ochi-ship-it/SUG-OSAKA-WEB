@@ -1578,22 +1578,28 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
       position: relative;
       background: #030407;
       border: 1px solid var(--line-hair);
-      min-height: 280px;
+      aspect-ratio: 3 / 4;
+      max-height: 72dvh;
+      margin-inline: auto;
+      width: min(100%, calc(72dvh * 0.75));
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
     }
-    .mp-viewport video {
+    /* ID selectors: must beat the later generic `.section video` rule, which
+       otherwise forces height:auto/max-height and desyncs video vs canvas. */
+    #mpVideo {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      max-height: none;
+      object-fit: contain;
       transform: scaleX(-1);
       opacity: 0.85;
     }
-    .mp-viewport canvas {
+    #mpCanvas {
       position: absolute;
       inset: 0;
       width: 100%;
@@ -2850,7 +2856,7 @@ body.sug-opening-lock{overflow:hidden}
       <div id="mpSelectedMeasure" class="measure-how">目的を選ぶと、必要な撮影条件を表示します。</div>
 
       <div id="sug-human-analysis-mount" aria-label="AI HUMAN ANALYSIS 3D 人体模型"></div>
-      <p class="sys-note" style="margin:8px 0 12px;">3D人体模型は回転・拡大縮小・部位選択ができます。測定値は2D推定／3D推定角度として区別して表示します。</p>
+      <p class="sys-note" style="margin:8px 0 12px;">3D人体模型は回転・拡大縮小・部位選択ができます。測定値は2D推定／3D推定角度として区別して表示します。いずれも画像解析による推定値で、実測値ではありません。</p>
       <div class="mp-viewport" id="mpViewport">
         <video id="mpVideo" playsinline muted style="display:none;"></video>
         <canvas id="mpCanvas"></canvas>
@@ -2893,7 +2899,7 @@ body.sug-opening-lock{overflow:hidden}
           <li><strong>起動時の目安配信容量：</strong>合計 約8〜11MB（JSバンドル 約0.1〜0.15MB / WASM 約2〜5MB / Liteモデル 約5.5〜5.8MB ※実測転送量は配信環境依存・未検証）</li>
           <li><strong>モデル取得先（読込専用）：</strong><code>cdn.jsdelivr.net</code>（<code>@mediapipe/tasks-vision@0.10.14</code>）、<code>storage.googleapis.com</code>（<code>pose_landmarker_lite.task</code>）</li>
           <li><strong>カメラ映像の送信：</strong>一切なし（端末内メモリ上でのみ解析・保存なし）</li>
-          <li><strong>表示の区別：</strong>未測定（まだ測っていない）／検出失敗（映像はあるが姿勢を取れない）／解析不能（権限拒否・モデル失敗・処理エラー）。数値は実測のみです。</li>
+          <li><strong>表示の区別：</strong>未測定（まだ測っていない）／検出失敗（映像はあるが姿勢を取れない）／解析不能（権限拒否・モデル失敗・処理エラー）。数値は2D画像からの推定値であり、実測値ではありません。検出信頼度が不足する項目は「測定不能」と表示します。</li>
         </ul>
       </details>
     </section>
@@ -5898,14 +5904,17 @@ body.sug-opening-lock{overflow:hidden}
          ② MediaPipe POSE LANDMARKER (Consent-Gated / Local Only / Auto-Stop)
          ========================================================= */
       (function initMediaPipeLab() {
+        const PM = window.SUGPoseMath;
         const consentCheck = document.getElementById("mpConsentCheck");
         const btnStart = document.getElementById("btnMpStart");
         const btnStop = document.getElementById("btnMpStop");
         const video = document.getElementById("mpVideo");
         const canvas = document.getElementById("mpCanvas");
+        const viewport = document.getElementById("mpViewport");
         const standby = document.getElementById("mpStandby");
         const statusText = document.getElementById("mpStatusText");
         const mpSection = document.getElementById("human-analysis");
+        const ctx = canvas.getContext("2d");
 
         const elRElbow = document.getElementById("mRightElbow");
         const elLElbow = document.getElementById("mLeftElbow");
@@ -5916,61 +5925,146 @@ body.sug-opening-lock{overflow:hidden}
         const resultNote = document.getElementById("mpResultNote");
         const metricEls = [elRElbow, elLElbow, elRKnee, elLKnee, elShoulder, elPelvis];
 
-        function setMetrics(text) {
-          metricEls.forEach(function (el) { if (el) el.textContent = text; });
-        }
-        function setResultState(kind, label) {
-          if (!resultNote) return;
-          resultNote.dataset.state = kind;
-          resultNote.textContent = label;
-        }
-        function syncMeasureButtons() {
-          var live = running;
-          btnStart.hidden = live;
-          btnStop.hidden = !live;
-          btnStart.textContent = "測定を開始する";
-          btnStop.textContent = "測定を停止する";
-        }
+        const PAIRS = [
+          [11, 12], [11, 13], [13, 15], [12, 14], [14, 16],
+          [11, 23], [12, 24], [23, 24], [23, 25], [25, 27], [24, 26], [26, 28]
+        ];
+        const POINTS = [11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28];
+        const MIRRORED = true; /* facingMode:"user" + CSS scaleX(-1) */
+        const MIN_INFERENCE_INTERVAL_MS = 1000 / 30;
 
         let stream = null;
-        let poseLandmarker = null;
+        let poseLandmarker = null; /* cached across restarts: model reload is the slow part */
         let running = false;
         let starting = false;
         let generation = 0;
         let rafId = null;
         let lastVideoTime = -1;
+        let lastInferenceAt = 0;
+        let lastLandmarks = null;
+        let lastMetricText = "";
+        let lastMetricAt = 0;
 
-        consentCheck.addEventListener("change", function () {
-          if(!consentCheck.checked) stopAll("同意解除");
-          btnStart.disabled = !consentCheck.checked || running || starting;
-        });
-
-        function calcAngle(a, b, c) {
-          if (!a || !b || !c) return null;
-          const abx = a.x - b.x, aby = a.y - b.y;
-          const cbx = c.x - b.x, cby = c.y - b.y;
-          const dot = abx * cbx + aby * cby;
-          const mag = Math.hypot(abx, aby) * Math.hypot(cbx, cby);
-          if (!mag) return null;
-          const cos = Math.min(1, Math.max(-1, dot / mag));
-          return Math.round((Math.acos(cos) * 180) / Math.PI);
+        function setMetrics(text) {
+          metricEls.forEach(function (el) { if (el && el.textContent !== text) el.textContent = text; });
+          lastMetricText = "";
+        }
+        function setResultState(kind, label) {
+          if (!resultNote) return;
+          if (resultNote.dataset.state !== kind) resultNote.dataset.state = kind;
+          if (resultNote.textContent !== label) resultNote.textContent = label;
+        }
+        function syncMeasureButtons() {
+          btnStart.hidden = running;
+          btnStop.hidden = !running;
+          btnStart.textContent = "測定を開始する";
+          btnStop.textContent = "測定を停止する";
+        }
+        function notifyViewer(lm, world) {
+          if (window.SUGHumanAnalysis && window.SUGHumanAnalysis.setPoseLandmarks) {
+            try {
+              window.SUGHumanAnalysis.setPoseLandmarks(lm, world, video.videoWidth, video.videoHeight);
+            } catch (e) {}
+          }
         }
 
-        function calcTiltDeg(leftPt, rightPt) {
-          if (!leftPt || !rightPt) return null;
-          const dy = leftPt.y - rightPt.y;
-          const dx = Math.abs(leftPt.x - rightPt.x) || 0.0001;
-          return (Math.atan2(dy, dx) * 180 / Math.PI).toFixed(1);
+        /* Canvas backing store = CSS box x devicePixelRatio (capped at 2).
+           Resizing the bitmap every frame reallocates it; only resize on change. */
+        function syncCanvasSize() {
+          const w = viewport.clientWidth, h = viewport.clientHeight;
+          if (!w || !h) return false;
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const bw = Math.round(w * dpr), bh = Math.round(h * dpr);
+          if (canvas.width !== bw || canvas.height !== bh) {
+            canvas.width = bw;
+            canvas.height = bh;
+          }
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          return true;
+        }
+
+        function drawSkeleton(lm) {
+          if (!syncCanvasSize()) return;
+          const boxW = viewport.clientWidth, boxH = viewport.clientHeight;
+          ctx.clearRect(0, 0, boxW, boxH);
+          if (!lm) return;
+          const t = PM.fitTransform({
+            boxW: boxW, boxH: boxH,
+            videoW: video.videoWidth, videoH: video.videoHeight,
+            fit: "contain", mirrored: MIRRORED
+          });
+          if (!t) return;
+          ctx.strokeStyle = "#FF0F63";
+          ctx.lineWidth = 3;
+          ctx.lineCap = "round";
+          PAIRS.forEach(function (p) {
+            const a = lm[p[0]], b = lm[p[1]];
+            if (!PM.isUsable(a) || !PM.isUsable(b)) return;
+            const pa = PM.toDisplay(a, t), pb = PM.toDisplay(b, t);
+            ctx.beginPath();
+            ctx.moveTo(pa.x, pa.y);
+            ctx.lineTo(pb.x, pb.y);
+            ctx.stroke();
+          });
+          ctx.fillStyle = "#F2D785";
+          POINTS.forEach(function (idx) {
+            const pt = lm[idx];
+            if (!PM.isUsable(pt)) return;
+            const pp = PM.toDisplay(pt, t);
+            ctx.beginPath();
+            ctx.arc(pp.x, pp.y, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
+
+        function fmtDeg(v, digits) {
+          return v === null ? "測定不能" : v.toFixed(digits) + "°";
+        }
+
+        function updateMetrics(lm, now) {
+          /* DOM text writes at most 10x/sec and only when changed. */
+          if (now - lastMetricAt < 100) return;
+          const vw = video.videoWidth, vh = video.videoHeight;
+          const values = [
+            fmtDeg(PM.angleDeg(lm[12], lm[14], lm[16], vw, vh), 0),
+            fmtDeg(PM.angleDeg(lm[11], lm[13], lm[15], vw, vh), 0),
+            fmtDeg(PM.angleDeg(lm[24], lm[26], lm[28], vw, vh), 0),
+            fmtDeg(PM.angleDeg(lm[23], lm[25], lm[27], vw, vh), 0),
+            fmtDeg(PM.tiltDeg(lm[11], lm[12], vw, vh), 1),
+            fmtDeg(PM.tiltDeg(lm[23], lm[24], vw, vh), 1)
+          ];
+          const joined = values.join("|");
+          if (joined === lastMetricText) { lastMetricAt = now; return; }
+          lastMetricText = joined;
+          lastMetricAt = now;
+          metricEls.forEach(function (el, i) {
+            if (el && el.textContent !== values[i]) el.textContent = values[i];
+          });
+        }
+
+        function drawPose(landmarks, worldLandmarks) {
+          const now = performance.now();
+          if (!landmarks || !landmarks.length || !landmarks[0]) {
+            lastLandmarks = null;
+            drawSkeleton(null);
+            setMetrics("検出失敗");
+            setResultState("miss", "検出失敗");
+            notifyViewer(null, null); /* clear stale 3D metrics too */
+            return;
+          }
+          const lm = landmarks[0];
+          lastLandmarks = lm;
+          setResultState("live", "推定値（2D）");
+          drawSkeleton(lm);
+          updateMetrics(lm, now);
+          notifyViewer(lm, (worldLandmarks && worldLandmarks[0]) || null);
         }
 
         function stopAll(reason) {
-          generation++; starting=false;
-          if(poseLandmarker){poseLandmarker.close();poseLandmarker=null;}
+          generation++; starting = false;
           running = false;
-          if (rafId) {
-            window.cancelAnimationFrame(rafId);
-            rafId = null;
-          }
+          lastLandmarks = null;
+          if (rafId) { window.cancelAnimationFrame(rafId); rafId = null; }
           if (stream) {
             stream.getTracks().forEach(function (tr) { tr.stop(); });
             stream = null;
@@ -5978,148 +6072,116 @@ body.sug-opening-lock{overflow:hidden}
           video.srcObject = null;
           video.style.display = "none";
           standby.style.display = "block";
-          const ctx = canvas.getContext("2d");
-          if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+          if (syncCanvasSize()) ctx.clearRect(0, 0, viewport.clientWidth, viewport.clientHeight);
           btnStop.disabled = true;
           btnStart.disabled = !consentCheck.checked;
           var failed = reason && /エラー|解析処理|非対応|失敗/.test(reason);
           statusText.textContent = failed ? "解析不能" : ("停止" + (reason ? "（" + reason + "）" : ""));
           setMetrics(failed ? "解析不能" : "未測定");
           setResultState(failed ? "fail" : "idle", failed ? "解析不能" : "未測定");
+          notifyViewer(null, null);
           syncMeasureButtons();
-        }
-
-        function drawPose(landmarks, worldLandmarks) {
-          const ctx = canvas.getContext("2d");
-          if (!ctx) return;
-          canvas.width = video.videoWidth || 640;
-          canvas.height = video.videoHeight || 480;
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          if (!landmarks || !landmarks.length) {
-            setMetrics("検出失敗");
-            setResultState("miss", "検出失敗");
-            return;
-          }
-          setResultState("live", "実測値");
-
-          const lm = landmarks[0];
-          const pairs = [
-            [11, 12], [11, 13], [13, 15], [12, 14], [14, 16],
-            [11, 23], [12, 24], [23, 24], [23, 25], [25, 27], [24, 26], [26, 28]
-          ];
-          ctx.strokeStyle = "#FF0F63";
-          ctx.lineWidth = 3;
-          pairs.forEach(function (p) {
-            const a = lm[p[0]], b = lm[p[1]];
-            if (!a || !b) return;
-            ctx.beginPath();
-            ctx.moveTo((1 - a.x) * canvas.width, a.y * canvas.height);
-            ctx.lineTo((1 - b.x) * canvas.width, b.y * canvas.height);
-            ctx.stroke();
-          });
-
-          ctx.fillStyle = "#F2D785";
-          [11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28].forEach(function (idx) {
-            const pt = lm[idx];
-            if (!pt) return;
-            ctx.beginPath();
-            ctx.arc((1 - pt.x) * canvas.width, pt.y * canvas.height, 4.5, 0, Math.PI * 2);
-            ctx.fill();
-          });
-
-          const rElbow = calcAngle(lm[12], lm[14], lm[16]);
-          const lElbow = calcAngle(lm[11], lm[13], lm[15]);
-          const rKnee = calcAngle(lm[24], lm[26], lm[28]);
-          const lKnee = calcAngle(lm[23], lm[25], lm[27]);
-          const sTilt = calcTiltDeg(lm[11], lm[12]);
-          const pTilt = calcTiltDeg(lm[23], lm[24]);
-
-          elRElbow.textContent = rElbow !== null ? rElbow + "°" : "検出失敗";
-          elLElbow.textContent = lElbow !== null ? lElbow + "°" : "検出失敗";
-          elRKnee.textContent = rKnee !== null ? rKnee + "°" : "検出失敗";
-          elLKnee.textContent = lKnee !== null ? lKnee + "°" : "検出失敗";
-          elShoulder.textContent = sTilt !== null ? sTilt + "°" : "検出失敗";
-          elPelvis.textContent = pTilt !== null ? pTilt + "°" : "検出失敗";
-          if (window.SUGHumanAnalysis && window.SUGHumanAnalysis.setPoseLandmarks) {
-            try { window.SUGHumanAnalysis.setPoseLandmarks(lm, (worldLandmarks && worldLandmarks[0]) || null); } catch (e) {}
-          }
         }
 
         function detectLoop() {
           if (!running || !poseLandmarker) return;
+          rafId = window.requestAnimationFrame(detectLoop);
+          const now = performance.now();
+          if (now - lastInferenceAt < MIN_INFERENCE_INTERVAL_MS) return;
+          if (video.readyState < 2 || video.currentTime === lastVideoTime) return;
+          lastVideoTime = video.currentTime;
+          lastInferenceAt = now;
           try {
-            if (video.readyState >= 2 && video.currentTime !== lastVideoTime) {
-              lastVideoTime = video.currentTime;
-              const res = poseLandmarker.detectForVideo(video, performance.now());
-              drawPose(res.landmarks, res.worldLandmarks);
-            }
+            const res = poseLandmarker.detectForVideo(video, now);
+            drawPose(res.landmarks, res.worldLandmarks);
           } catch (detErr) {
             stopAll("解析処理エラーのため安全停止（通常閲覧・問い合わせは継続可能）");
-            return;
           }
-          rafId = window.requestAnimationFrame(detectLoop);
         }
+
+        consentCheck.addEventListener("change", function () {
+          if (!consentCheck.checked) stopAll("同意解除");
+          btnStart.disabled = !consentCheck.checked || running || starting;
+        });
+
+        /* Mode switch: drop stale values immediately; next frame repopulates. */
+        document.addEventListener("sug-measure-change", function () {
+          lastMetricText = "";
+          lastMetricAt = 0;
+          if (running) setMetrics("測定中");
+        });
+
+        /* Rotation / resize: recompute backing store and redraw last pose. */
+        function onViewportResize() {
+          if (syncCanvasSize() && lastLandmarks) drawSkeleton(lastLandmarks);
+        }
+        if ("ResizeObserver" in window) new ResizeObserver(onViewportResize).observe(viewport);
+        window.addEventListener("orientationchange", onViewportResize);
+        video.addEventListener("loadedmetadata", onViewportResize);
 
         btnStart.addEventListener("click", async function () {
           if (!consentCheck.checked || running || starting || document.hidden) return;
-          const ticket=++generation; starting=true;
-          const active=()=>ticket===generation&&consentCheck.checked&&!document.hidden;
+          const ticket = ++generation; starting = true;
+          const active = () => ticket === generation && consentCheck.checked && !document.hidden;
           if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
             statusText.textContent = "解析不能（このブラウザはカメラAPI非対応です）";
             setResultState("fail", "解析不能");
-            starting=false;return;
+            starting = false; return;
           }
-          btnStop.disabled=false;
+          btnStop.disabled = false;
           btnStart.disabled = true;
           statusText.textContent = "STATUS: カメラ権限確認＆MediaPipeモデル遅延読み込み中...";
           try {
             const acquired = await navigator.mediaDevices.getUserMedia({
-              video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } },
+              video: { facingMode: "user", width: { ideal: 960 }, height: { ideal: 540 } },
               audio: false
             });
-            if(!active()){acquired.getTracks().forEach(tr=>tr.stop());return;}
-            stream=acquired;
+            if (!active()) { acquired.getTracks().forEach(tr => tr.stop()); return; }
+            stream = acquired;
             video.srcObject = stream;
             video.style.display = "block";
             standby.style.display = "none";
             await video.play();
-            if(!active()) return;
+            if (!active()) return;
+            syncCanvasSize();
 
             if (!poseLandmarker) {
               const vision = await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm");
-              if(!active()) return;
+              if (!active()) return;
               const fileset = await vision.FilesetResolver.forVisionTasks(
                 "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
               );
-              if(!active()) return;
+              if (!active()) return;
               const modelUrl = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
+              const options = (delegate) => ({
+                baseOptions: { modelAssetPath: modelUrl, delegate: delegate },
+                runningMode: "VIDEO",
+                numPoses: 1,
+                minPoseDetectionConfidence: 0.5,
+                minPosePresenceConfidence: 0.5,
+                minTrackingConfidence: 0.5
+              });
               let candidate;
               try {
-                candidate = await vision.PoseLandmarker.createFromOptions(fileset, {
-                  baseOptions: { modelAssetPath: modelUrl, delegate: "GPU" },
-                  runningMode: "VIDEO",
-                  numPoses: 1
-                });
+                candidate = await vision.PoseLandmarker.createFromOptions(fileset, options("GPU"));
               } catch (gpuErr) {
-                if(!active()) return;
-                candidate = await vision.PoseLandmarker.createFromOptions(fileset, {
-                  baseOptions: { modelAssetPath: modelUrl, delegate: "CPU" },
-                  runningMode: "VIDEO",
-                  numPoses: 1
-                });
+                if (!active()) return;
+                candidate = await vision.PoseLandmarker.createFromOptions(fileset, options("CPU"));
               }
-              if(!active()){candidate.close();return;}
-              poseLandmarker=candidate;
+              if (!active()) { candidate.close(); return; }
+              poseLandmarker = candidate;
             }
-            if(!active()) return;
-            starting=false;
+            if (!active()) return;
+            starting = false;
             running = true;
+            lastVideoTime = -1;
+            lastInferenceAt = 0;
             btnStop.disabled = false;
             syncMeasureButtons();
             statusText.textContent = "測定中（端末内・外部送信なし）";
             detectLoop();
           } catch (err) {
-            if(ticket!==generation) return;
+            if (ticket !== generation) return;
             stopAll("起動キャンセルまたはオフライン/非対応環境");
           }
         });
@@ -6457,6 +6519,7 @@ body.sug-opening-lock{overflow:hidden}
     if (!m || !banner) return;
     banner.style.display = "block";
     banner.innerHTML = "<strong>" + m.label + "</strong><br>" + m.desc;
+    document.dispatchEvent(new CustomEvent("sug-measure-change", { detail: key }));
     document.querySelectorAll(".mp-metric-box").forEach(function (box) {
       var groups = (box.getAttribute("data-metric") || "").split(" ");
       var on = groups.indexOf(key) >= 0;
@@ -6578,6 +6641,7 @@ body.sug-opening-lock{overflow:hidden}
 })();
 </script>
 
+<script src="assets/js/pose-math.js"></script>
 <script src="instagram-feed.js" defer></script>
 <script src="assets/js/sug-opening-cm.js"></script>
 <script type="module">

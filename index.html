@@ -2455,6 +2455,7 @@ if(!['localhost','127.0.0.1',''].includes(location.hostname)){
 .sug-opening-fallback{position:absolute;inset:0;background:#000;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px}
 .sug-opening-fallback.is-visible{display:flex}
 body.sug-opening-lock{overflow:hidden}
+.sug-opening-earphone{position:absolute;left:12px;top:calc(12px + env(safe-area-inset-top, 0px));z-index:2;background:rgba(0,0,0,.72);color:#fff;border:1px solid #ff1e8a;border-radius:999px;padding:8px 12px;font-size:12px;font-weight:700;letter-spacing:.04em}
 </style>
 
 </head>
@@ -2464,8 +2465,9 @@ body.sug-opening-lock{overflow:hidden}
 <div id="sug-opening-cm" class="sug-opening-overlay" hidden>
   <div class="sug-opening-inner">
     <video data-opening-video playsinline preload="none" poster="assets/img/rrr404-keyvisual.png">
-      <source src="assets/video/S_u_G_OSAKA_FINAL_OPENING_CM.mp4" type="video/mp4">
+      <source src="assets/video/SUG_OPENING_FINAL_V10.mp4" type="video/mp4">
     </video>
+    <div class="sug-opening-earphone" aria-label="イヤホン推奨">🎧 イヤホン推奨｜立体音響</div>
     <div class="sug-opening-controls">
       <button type="button" data-opening-play aria-pressed="false">▶ 再生</button>
       <button type="button" data-opening-sound aria-pressed="false">🔇 音声OFF</button>
@@ -2847,6 +2849,8 @@ body.sug-opening-lock{overflow:hidden}
 
       <div id="mpSelectedMeasure" class="measure-how">目的を選ぶと、必要な撮影条件を表示します。</div>
 
+      <div id="sug-human-analysis-mount" aria-label="AI HUMAN ANALYSIS 3D 人体模型"></div>
+      <p class="sys-note" style="margin:8px 0 12px;">3D人体模型は回転・拡大縮小・部位選択ができます。測定値は2D推定／3D推定角度として区別して表示します。</p>
       <div class="mp-viewport" id="mpViewport">
         <video id="mpVideo" playsinline muted style="display:none;"></video>
         <canvas id="mpCanvas"></canvas>
@@ -3391,7 +3395,8 @@ body.sug-opening-lock{overflow:hidden}
     <div class="sug-story-stage"></div>
     <div class="sug-story-controls"><button type="button" data-prev>前へ</button><a data-instagram href="https://www.instagram.com/ko_ji.sug/" target="_blank" rel="noopener noreferrer">Instagramで見る ↗</a><button type="button" data-next>次へ</button></div>
   </div>
-</dialog><link rel="stylesheet" href="stories.css"><script type="module" src="stories.js?v=20261113"></script></main>
+</dialog><link rel="stylesheet" href="stories.css">
+<link rel="stylesheet" href="assets/human-3d/sug-human-3d.css"><script type="module" src="stories.js?v=20261113"></script></main>
 
 
   <!-- ===== ⑧ R.R.R-404 FLOATING NAVIGATOR HUD ===== -->
@@ -5984,7 +5989,7 @@ body.sug-opening-lock{overflow:hidden}
           syncMeasureButtons();
         }
 
-        function drawPose(landmarks) {
+        function drawPose(landmarks, worldLandmarks) {
           const ctx = canvas.getContext("2d");
           if (!ctx) return;
           canvas.width = video.videoWidth || 640;
@@ -6035,6 +6040,9 @@ body.sug-opening-lock{overflow:hidden}
           elLKnee.textContent = lKnee !== null ? lKnee + "°" : "検出失敗";
           elShoulder.textContent = sTilt !== null ? sTilt + "°" : "検出失敗";
           elPelvis.textContent = pTilt !== null ? pTilt + "°" : "検出失敗";
+          if (window.SUGHumanAnalysis && window.SUGHumanAnalysis.setPoseLandmarks) {
+            try { window.SUGHumanAnalysis.setPoseLandmarks(lm, (worldLandmarks && worldLandmarks[0]) || null); } catch (e) {}
+          }
         }
 
         function detectLoop() {
@@ -6043,7 +6051,7 @@ body.sug-opening-lock{overflow:hidden}
             if (video.readyState >= 2 && video.currentTime !== lastVideoTime) {
               lastVideoTime = video.currentTime;
               const res = poseLandmarker.detectForVideo(video, performance.now());
-              drawPose(res.landmarks);
+              drawPose(res.landmarks, res.worldLandmarks);
             }
           } catch (detErr) {
             stopAll("解析処理エラーのため安全停止（通常閲覧・問い合わせは継続可能）");
@@ -6572,6 +6580,27 @@ body.sug-opening-lock{overflow:hidden}
 
 <script src="instagram-feed.js" defer></script>
 <script src="assets/js/sug-opening-cm.js"></script>
+<script type="module">
+  import { SUGHumanAnalysisViewer } from './assets/human-3d/sug-human-3d.js';
+  const mountEl = document.getElementById('sug-human-analysis-mount');
+  if (mountEl && !window.SUGHumanAnalysis) {
+    const startViewer = () => {
+      if (window.SUGHumanAnalysis) return;
+      try {
+        window.SUGHumanAnalysis = new SUGHumanAnalysisViewer('#sug-human-analysis-mount', {
+          initialMode: 'BODY',
+          autoRotateDelayMs: 5000,
+        });
+      } catch (e) { /* 3D初期化失敗時は既存測定機能を継続 */ }
+    };
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        if (entries.some((en) => en.isIntersecting)) { io.disconnect(); startViewer(); }
+      }, { rootMargin: '240px' });
+      io.observe(mountEl);
+    } else { startViewer(); }
+  }
+</script>
 </body>
 </html>
 

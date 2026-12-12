@@ -2573,12 +2573,12 @@ body.sug-opening-lock{overflow:hidden}
     </section>
 
     <section class="section home-block" id="ai-coach-top">
-      <h2 class="sec-h2" data-en="AI answers questions about your body.">身体の疑問に、AIが答えます。</h2>
+      <h2 class="sec-h2 sug-lines"><span data-en="Questions about the body,">身体の疑問に、</span><span data-en="AI answers.">AIが答えます。</span></h2>
       <div class="ai-actions">
         <a href="https://lin.ee/PA9c6F5" class="ai-btn" target="_blank" rel="noopener" data-en="Sign up and ask">無料登録して相談する</a>
         <p class="ai-note">公式LINEに無料登録すると、続きから相談できます。</p>
-        <a href="https://page.line.me/rtf4729q" class="ai-btn ghost" target="_blank" rel="noopener" data-en="Ask without signing up">登録せず相談する</a>
-        <p class="ai-note">登録の手続きなしで、その場の質問ができます。会員向けの継続管理は含まれません。</p>
+        <a href="https://page.line.me/rtf4729q" class="ai-btn ghost" target="_blank" rel="noopener" data-en="View the LINE page">LINEのページを見る</a>
+        <p class="ai-note">友だち登録の前に公式LINEのページを確認できます。相談の返信は登録後です。</p>
         <a href="https://sug-member.vercel.app/" class="ai-btn ghost" target="_blank" rel="noopener" data-en="Open MEMBER">MEMBERを開く</a>
         <p class="ai-note">会員の記録と身体管理の画面です。相談の登録とは別の入口です。</p>
       </div>
@@ -2763,7 +2763,7 @@ body.sug-opening-lock{overflow:hidden}
             <div style="font-family:var(--font-mono); font-size:10px; letter-spacing:0.12em; color:var(--laser);">DIGITAL MEMBERSHIP // 980 JPY</div>
             <strong style="font-size:14px;">ジムに通わない一般利用者向けデジタルサービス（問い合わせ制）</strong>
           </div>
-          <a href="#digital" class="btn btn-solid-white btn-sm" data-biz-jump="digital">DIGITAL MEMBERSHIPを見る →</a>
+          <a href="#digital" class="btn btn-solid-white btn-sm" data-biz-jump="digital"><span>DIGITAL MEMBERSHIPを見る</span><span class="btn-arr" aria-hidden="true">→</span></a>
         </div>
       </div>
     </section>
@@ -4927,7 +4927,7 @@ body.sug-opening-lock{overflow:hidden}
                 '<div style="font-family:var(--font-mono); font-size:10px; color:var(--laser);">DOMAIN ' + k.code + ' // ' + k.en + '</div>' +
                 '<strong style="font-size:15px; display:block; margin:4px 0;">' + escapeHtml(k.title) + '</strong>' +
                 '<p style="font-size:13px; color:var(--text-secondary); margin:0 0 10px;">' + escapeHtml(k.key_perspective) + '</p>' +
-                '<a href="#education" class="btn btn-ghost btn-sm" data-open-lib="' + k.id + '">詳細・専門用語を開く →</a>' +
+                '<a href="#education" class="btn btn-ghost btn-sm" data-open-lib="' + k.id + '"><span>詳細・専門用語を開く</span><span class="btn-arr" aria-hidden="true">→</span></a>' +
               '</div>';
             }).join("")
           : '<div class="sys-note">回答が未選択のため、特定の領域を推測で断定していません。下の「知識ライブラリー」または「3事業」を直接ご覧ください。</div>';
@@ -5033,7 +5033,7 @@ body.sug-opening-lock{overflow:hidden}
             '<div class="unit-kicker" style="font-family:var(--font-mono); font-size:10.5px; letter-spacing:0.16em; color:var(--laser);">UNIT ' + c.code + ' // ' + escapeHtml(c.role) + '</div>' +
             '<h3 style="font-size:26px; margin:6px 0 8px;">' + escapeHtml(c.name) + '</h3>' +
             '<p style="color:var(--text-secondary); font-size:13.5px; margin:0 0 14px;">' + escapeHtml(c.tagline) + '</p>' +
-            '<button type="button" class="btn btn-ghost btn-sm" data-jump-app="' + c.linkedApp + '">連動アプリ「' + c.linkedApp + '」を表示 →</button>' +
+            '<button type="button" class="btn btn-ghost btn-sm" data-jump-app="' + c.linkedApp + '"><span>連動アプリ「' + c.linkedApp + '」を表示</span><span class="btn-arr" aria-hidden="true">→</span></button>' +
           '</div>';
 
         const jumpAppBtn = charShowcase.querySelector("[data-jump-app]");
@@ -5056,7 +5056,7 @@ body.sug-opening-lock{overflow:hidden}
           return '<button type="button" class="app-key ' + (isAct ? 'active' : '') + '" data-app="' + a.id + '" role="tab" aria-selected="' + isAct + '">' + a.name + '</button>';
         }).join("");
         var slides = RRR404_DATA.apps.map(function (a) {
-          var shot = shots[a.id] ? '<img class="app-shot" src="' + shots[a.id] + '" alt="S.u.G ' + escapeHtml(a.name) + '">' : '<div class="app-fallback">' + escapeHtml(a.name) + '</div>';
+          var shot = shots[a.id] ? '<img class="app-shot" src="' + shots[a.id] + '" alt="S.u.G ' + escapeHtml(a.name) + '">' : '';
           return '<article class="app-slide" data-app-slide="' + a.id + '">' +
             shot +
             '<div class="app-copy"><strong class="app-name">' + escapeHtml(a.name) + '</strong>' +

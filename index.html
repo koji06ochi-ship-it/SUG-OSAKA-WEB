@@ -2546,20 +2546,17 @@ body.sug-opening-lock{overflow:hidden}
   <main id="top" class="app-shell">
 <div class="app-screen is-active" id="screen-home" data-screen="home" role="tabpanel" aria-labelledby="tab-home">
 
-    <section class="section" id="top-visual" style="padding:0; position:relative; overflow:hidden;">
-      <div style="position:relative; min-height:340px; background:#05060a;">
-        <img src="assets/body-system.jpg" alt="S.u.G 人体分析" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.55;">
-        <div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(5,6,10,.25), rgba(5,6,10,.88) 78%);"></div>
-        <img src="assets/rrr404/001_pinkkuma.webp" alt="ピンククマ" style="position:absolute; right:2px; bottom:10px; width:104px; max-width:32vw; filter:drop-shadow(0 0 18px rgba(255,45,150,.65));">
-        <img src="assets/rrr404/000_babykuma.webp" alt="ベビークマ" style="position:absolute; right:92px; bottom:8px; width:72px; max-width:24vw; filter:drop-shadow(0 0 14px rgba(255,255,255,.45));">
-        <div style="position:relative; padding:30px 18px 96px; max-width:560px;">
-          <p style="font-size:12px; letter-spacing:.22em; color:#ff4fa3; margin:0 0 10px;">S.u.G OSAKA // HUMAN SCIENCE × AI</p>
-          <h1 style="font-size:32px; line-height:1.3; margin:0 0 12px;">身体を知る。<br>AIに聞く。</h1>
-          <p style="font-size:15px; line-height:1.7; color:#f0f0f0; margin:0 0 20px; max-width:17em;">姿勢・動き・関節・バランスの身体測定と、食事やトレーニングのAI相談。どちらもここから始められます。</p>
-          <div style="display:flex; flex-direction:column; align-items:flex-start; gap:10px;">
-            <button type="button" class="btn" data-home-scroll="ai-human-analysis-top" style="min-width:190px;">身体測定をはじめる</button>
-            <button type="button" class="btn btn-ghost" data-home-scroll="ai-coach-top" style="min-width:190px; background:rgba(5,6,10,.72);">AIに相談する</button>
-          </div>
+    <section class="hero-wrap">
+      <canvas id="heroCanvas" aria-hidden="true"></canvas>
+      <div class="hero-vignette" aria-hidden="true"></div>
+
+      <div class="hero-inner">
+        <div class="holo-stage" aria-hidden="true"><img src="assets/bg/holo-lab.jpg" alt="" /></div>
+        <h1 class="lab-title"><span data-en="Know your body. ">身体を知る。</span><em data-en="Ask AI.">AIに聞く。</em></h1>
+        <p class="lab-sub" data-en="Body analysis, AI advice, and daily health management.">身体測定・AI相談・日々の身体管理</p>
+        <div class="lab-grid" aria-label="体験する">
+          <button type="button" class="lab-card" data-home-scroll="ai-human-analysis-top"><i class="lab-ico ico-body"></i><b data-en="Body analysis">身体測定</b><span>›</span></button>
+          <button type="button" class="lab-card" data-home-scroll="ai-coach-top"><i class="lab-ico ico-stack"></i><b data-en="Ask AI">AI相談</b><span>›</span></button>
         </div>
       </div>
     </section>
@@ -2619,11 +2616,29 @@ body.sug-opening-lock{overflow:hidden}
 
     <section class="section" id="services-pricing-top">
       <h2>サービス・料金・体験予約</h2>
-      <div class="hero-direct-grid">
-        <a href="#personal" class="direct-cell" data-biz-jump="personal"><strong>PERSONAL MEMBERSHIP</strong><span>体験予約</span></a>
-        <a href="#digital" class="direct-cell" data-biz-jump="digital"><strong>DIGITAL MEMBERSHIP</strong></a>
-        <a href="#business" class="direct-cell" data-biz-jump="business"><strong>CORPORATE PLATFORM</strong></a>
-      </div>
+        <div class="hero-direct-grid" aria-label="3事業ダイレクト導線">
+          <a href="#personal" class="direct-cell c-personal" data-biz-jump="personal">
+            <div>
+              <small>01 // PERSONAL MEMBERSHIP</small>
+              <strong>パーソナル会員・体験予約</strong>
+            </div>
+            <span class="arr">01 →</span>
+          </a>
+          <a href="#digital" class="direct-cell c-personal" data-biz-jump="digital">
+            <div>
+              <small>02 // DIGITAL MEMBERSHIP</small>
+              <strong>980円デジタル・R.R.R-404</strong>
+            </div>
+            <span class="arr">02 →</span>
+          </a>
+          <a href="#business" class="direct-cell c-business" data-biz-jump="business">
+            <div>
+              <small>03 // BUSINESS &amp; PLATFORM</small>
+              <strong>法人向けAIプラットフォーム提供</strong>
+            </div>
+            <span class="arr">03 →</span>
+          </a>
+        </div>
       <a href="#contact" class="btn" style="margin-top:14px; display:inline-block;">体験予約・お問い合わせ</a>
     </section>
 
@@ -2640,18 +2655,23 @@ body.sug-opening-lock{overflow:hidden}
     </section>
 
     <details class="fold" style="margin:32px 16px 48px;">
-      <summary style="font-size:15px; padding:12px;">技術・ラボの詳細を見る</summary>
-      <div style="padding:16px 0;">
-        <!-- 旧ヒーローは折りたたみ内に保持 -->
-        <p class="lab-title" style="font-size:22px;">先進技術を、体験する。</p>
-        <p class="lab-sub">AI・人体分析・デジタル教育の新しい入口</p>
-        <div class="lab-grid">
-          <button type="button" class="lab-card" data-tech="body"><b>骨格を見る</b><span>›</span></button>
-          <button type="button" class="lab-card" data-tech="platform"><b>AIの基盤</b><span>›</span></button>
-          <button type="button" class="lab-card" data-screen-tab="interview"><b>キャラと話す</b><span>›</span></button>
-          <button type="button" class="lab-card" data-screen-tab="apps"><b>アプリを見る</b><span>›</span></button>
+      <summary>技術・ラボの詳細を見る</summary>
+        <div class="lab-grid" aria-label="体験する">
+          <button type="button" class="lab-card" data-tech="body"><i class="lab-ico ico-body"></i><b data-en="See the skeleton">骨格を見る</b><span>›</span></button>
+          <button type="button" class="lab-card" data-tech="platform"><i class="lab-ico ico-stack"></i><b data-en="The AI core">AIの基盤</b><span>›</span></button>
+          <button type="button" class="lab-card" data-screen-tab="interview"><img class="lab-bear" src="assets/rrr404/001_pinkkuma.webp" alt="" /><b data-en="Talk with a character">キャラと話す</b><span>›</span></button>
+          <button type="button" class="lab-card" data-screen-tab="apps"><i class="lab-ico ico-phone"></i><b data-en="See the apps">アプリを見る</b><span>›</span></button>
         </div>
-      </div>
+        <div class="lab-status"><b>FUTURE LAB</b><em data-en="Still image">静止画</em></div>
+        <p class="lab-mod-title">PLATFORM MODULES</p>
+        <div class="lab-mods">
+          <button type="button" class="lab-mod" data-tech="body"><i class="lab-ico ico-body"></i><b data-en="Analysis">解析</b><small>ANALYSIS</small></button>
+          <button type="button" class="lab-mod" data-screen-tab="about"><i class="lab-ico ico-edu"></i><b data-en="Education">教育</b><small>EDUCATION</small></button>
+          <button type="button" class="lab-mod" data-tech="gpu"><i class="lab-ico ico-net"></i><b data-en="Network">ネットワーク</b><small>NETWORK</small></button>
+        </div>
+      <div class="hero-copy">トレーニングだけじゃない。食事・睡眠・回復まで、身体づくりをサポートするパーソナルジム。</div>
+      <p class="hero-copy">「知っている」だけじゃ、足りない。聞いて知っている。見て知っている。やったことがある。それと、理解していることは違う。知識と管理。だから、視点を渡す。だから、プラットフォームがある。どうせやるなら、楽しい努力を。</p>
+      <p><a href="#official-cm">Opening CMを見る</a></p>
     </details>
 
 </div>
